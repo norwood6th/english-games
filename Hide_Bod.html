@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hide Bod &middot; Freedom of the Graveyard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#090e0d; --night2:#101816; --panel:rgba(214,236,226,.045); --line:rgba(190,222,208,.15);
+    --pale:#e5eee9; --fog:#97aaa2; --fog-dim:#5f706a;
+    --moss:#8db886; --ghost:#a8d4c8; --lantern:#e3b65e; --jack:#d0503f; --jack-deep:#7b1f16;
+    --disp:'IM Fell English SC','Palatino Linotype','Book Antiqua',Palatino,Georgia,serif;
+    --body:'Spectral','Palatino Linotype','Book Antiqua',Palatino,Georgia,serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  html{background:#050807}
+  body{font-family:var(--body);color:var(--pale);min-height:100%;-webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(900px 520px at 82% -12%, rgba(168,212,200,.12), transparent 60%),
+      radial-gradient(1000px 700px at 6% 110%, rgba(141,184,134,.10), transparent 60%),
+      linear-gradient(180deg,#0d1513 0%, var(--night) 45%, #050807 100%);
+    background-attachment:fixed}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .wrap{position:relative;z-index:2;max-width:1220px;margin:0 auto;padding:26px 22px 60px}
+  .hide{display:none!important}
+
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:22px}
+  .brand h1{font-family:var(--disp);font-weight:400;font-size:clamp(28px,4vw,42px);letter-spacing:.03em;line-height:1;color:#fff}
+  .brand h1 span{color:var(--ghost)}
+  .brand p{color:var(--fog);font-style:italic;margin-top:6px;font-size:15px}
+  .topright{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .phase-tag{font-family:var(--disp);letter-spacing:.1em;font-size:15px;padding:7px 16px;border:1px solid var(--line);border-radius:999px;color:var(--lantern);background:var(--panel);white-space:nowrap}
+  .castbtn{font-family:var(--disp);letter-spacing:.06em;font-size:14px;padding:8px 16px;border-radius:999px;background:linear-gradient(180deg,#1b2724,#121a18);border:1px solid var(--line);color:var(--ghost)}
+  .castbtn:hover{border-color:var(--ghost);color:#fff}
+  .castbtn.live{border-color:var(--moss);color:var(--moss)}
+  .castbtn:disabled{opacity:.35;cursor:not-allowed}
+
+  button{font-family:var(--body);cursor:pointer;border:none;border-radius:10px;font-size:15px;transition:.16s ease;color:var(--pale)}
+  .btn{padding:12px 20px;background:var(--panel);border:1px solid var(--line)}
+  .btn:hover{border-color:var(--ghost);color:#fff;transform:translateY(-1px)}
+  .btn:disabled{opacity:.34;cursor:not-allowed;transform:none}
+  .btn.primary{background:linear-gradient(180deg,#3d6b5e,#21413a);border:1px solid rgba(168,212,200,.4);font-family:var(--disp);letter-spacing:.05em;font-size:16px;box-shadow:0 8px 24px rgba(40,90,78,.35)}
+  .btn.primary:hover{filter:brightness(1.15)}
+  .btn.danger{background:linear-gradient(180deg,var(--jack),var(--jack-deep));border:none;font-family:var(--disp);letter-spacing:.05em;font-size:16px;box-shadow:0 8px 24px rgba(208,80,63,.3)}
+  .btn.lan{background:linear-gradient(180deg,#2e2716,#1b170d);border:1px solid rgba(227,182,94,.45);color:var(--lantern);font-family:var(--disp);letter-spacing:.04em;font-size:15px}
+  .btn.lan:hover{border-color:var(--lantern);color:#fff}
+  .btn.lan.on{background:rgba(227,182,94,.2);color:#fff;border-color:var(--lantern)}
+  .btn.ghost{background:transparent;border:1px dashed var(--line);color:var(--fog)}
+  .btn.ghost:hover{color:var(--pale);border-color:var(--pale)}
+  .btn.small{padding:7px 13px;font-size:14px}
+
+  .setup{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+  .card h2{font-family:var(--disp);font-weight:400;font-size:24px;margin-bottom:6px}
+  .card .hint{color:var(--fog);font-size:14.5px;margin-bottom:14px;font-style:italic}
+  label{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--fog);margin:14px 0 7px}
+  textarea,select,input[type=number]{width:100%;background:rgba(5,8,7,.6);border:1px solid var(--line);border-radius:10px;color:var(--pale);font-family:var(--body);font-size:15px;padding:11px 13px;resize:vertical}
+  textarea{min-height:200px;line-height:1.55}
+  textarea:focus,select:focus,input:focus{outline:none;border-color:var(--ghost)}
+  .row{display:flex;gap:14px;flex-wrap:wrap} .row>div{flex:1;min-width:120px}
+  .legend{font-size:14.5px;line-height:1.62;color:var(--fog)}
+  .legend b{color:var(--pale);font-weight:600} .legend .gh{color:var(--ghost)} .legend .ln{color:var(--lantern)} .legend .jk{color:var(--jack)}
+  .legend ol{margin:8px 0 0 20px} .legend li{margin-bottom:4px}
+
+  .game{display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start}
+  @media(max-width:920px){.game,.setup{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)!important}}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 16px}
+  .stat .n{font-family:var(--disp);font-size:30px;line-height:1}
+  .stat .l{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--fog);margin-top:6px}
+  .stat.hour .n{color:var(--ghost)} .stat.hn .n{color:var(--jack)} .stat.jk .n{color:var(--lantern)} .stat.pw .n{color:var(--moss)}
+  .note{border-left:3px solid var(--jack);background:rgba(208,80,63,.1);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:15px}
+  .instruct{font-family:var(--disp);font-size:26px;color:#fff;margin-bottom:6px}
+  .instruct.final{color:var(--jack)}
+  .read{border-left:3px solid var(--ghost);background:rgba(168,212,200,.07);border-radius:8px;padding:12px 16px;margin-bottom:10px;font-size:17px;line-height:1.5}
+  .read .rl{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ghost);margin-bottom:4px}
+  .think{color:var(--lantern);font-style:italic;font-size:15.5px;margin-bottom:16px}
+  .sec{margin-top:18px}
+  .sec-h{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--fog);margin-bottom:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .sec-h b{color:var(--pale);font-weight:600;letter-spacing:.08em}
+  .sec-h .sd{text-transform:none;letter-spacing:0;font-size:14px;font-style:italic;color:var(--fog)}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+  .opt:hover{border-color:var(--ghost)}
+  .opt.chosen{border-color:var(--lantern);box-shadow:0 0 0 2px var(--lantern);background:rgba(227,182,94,.08)}
+  .opt.locked{cursor:default}
+  .opt .lt{font-family:var(--disp);font-size:30px;color:var(--ghost);text-align:center}
+  .opt .ol{font-size:16.5px;font-weight:500} .opt .od{font-size:14px;color:var(--fog)}
+  .opt .om{font-size:12.5px;color:var(--fog-dim);margin-top:3px;letter-spacing:.02em}
+  .opt .om .r-safer{color:var(--moss)} .opt .om .r-risky{color:var(--lantern)} .opt .om .r-bold{color:var(--jack)}
+  .opt .side{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+  .opt .champ{font-size:13.5px;color:var(--fog)} .opt .champ b{color:var(--pale);font-weight:500}
+  .opt .tally{width:70px;padding:6px 8px;font-size:14px;text-align:center}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:14.5px;color:var(--pale);cursor:pointer}
+  .chip:hover{border-color:var(--ghost)}
+  .chip.on{background:rgba(168,212,200,.2);border-color:var(--ghost);color:#fff}
+  .chip.st.on{background:rgba(227,182,94,.2);border-color:var(--lantern)}
+  .chip:disabled{opacity:.35;cursor:not-allowed}
+  .chip .suit{color:var(--lantern);font-size:12px;margin-left:6px}
+  .result{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+  .result.win{border-color:var(--moss);background:rgba(141,184,134,.1)} .result.lose{border-color:var(--jack);background:rgba(208,80,63,.1)}
+  .result .rv{font-family:var(--disp);font-size:26px} .result.win .rv{color:var(--moss)} .result.lose .rv{color:var(--jack)}
+  .result .rm{color:var(--fog);margin:4px 0} .result .rt{font-size:15.5px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+  .ttimer{font-family:var(--disp);font-size:24px;color:var(--lantern);min-width:86px;padding:3px 12px;border:1px solid var(--line);border-radius:10px;text-align:center}
+  .ttimer.low{color:var(--jack);border-color:var(--jack)}
+
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:9px}
+  .tile{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 9px 10px;text-align:center;cursor:pointer;min-height:66px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+  .tile:hover{border-color:var(--ghost);transform:translateY(-2px)}
+  .tile .nm{font-size:15px;font-weight:500} .tile .yr{font-size:11.5px;color:var(--fog-dim)}
+  .tile.quiet::before{content:"";position:absolute;top:8px;left:8px;width:7px;height:7px;border-radius:50%;background:var(--lantern);opacity:.7}
+  .tile .spk{position:absolute;top:5px;right:8px;font-size:11.5px;color:var(--moss)}
+  .tile.role{border-color:rgba(227,182,94,.5)}
+  .tile .rtag{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--lantern)}
+
+  .record{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;position:sticky;top:18px}
+  .record h3{font-family:var(--disp);font-weight:400;font-size:20px;margin-bottom:4px}
+  .record .sh{color:var(--fog);font-size:13.5px;font-style:italic;margin-bottom:12px}
+  .log{max-height:56vh;overflow-y:auto;padding-right:6px}
+  .log .e{font-size:14px;line-height:1.5;padding:9px 0;border-bottom:1px dashed rgba(190,222,208,.1)}
+  .log .e:last-child{border-bottom:none}
+  .log .e .tg{font-family:var(--disp);font-size:13px;color:var(--ghost);display:block;margin-bottom:2px}
+  .log .e.bad .tg{color:var(--jack)} .log .e.good .tg{color:var(--moss)} .log .e.talk .tg{color:var(--lantern)} .log .e.teach{color:var(--fog)}
+  .log .empty{color:var(--fog-dim);font-style:italic;font-size:14px}
+
+  .overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(3,6,5,.8);backdrop-filter:blur(6px);padding:24px}
+  .overlay.show{display:flex}
+  .modal{max-width:640px;width:100%;background:linear-gradient(180deg,var(--night2),var(--night));border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.6);max-height:calc(100vh - 48px);overflow-y:auto}
+  .modal h2{font-family:var(--disp);font-weight:400;font-size:32px;margin-bottom:6px;text-align:center}
+  .modal .sub{color:var(--fog);text-align:center;margin-bottom:16px}
+  .endstory{background:rgba(5,8,7,.5);border:1px solid var(--line);border-radius:10px;padding:14px 16px;max-height:36vh;overflow-y:auto;margin-bottom:16px;font-size:14.5px;line-height:1.55}
+  .endstory .line{margin-bottom:7px} .endstory .stg{color:var(--ghost);font-family:var(--disp);margin-right:8px}
+  .modal .row{justify-content:center}
+  .footnote{color:var(--fog-dim);font-size:13px;text-align:center;margin-top:30px;font-style:italic}
+
+  /* =========================================================
+     CLASS VIEW (own window, projected)
+     ========================================================= */
+  #stage{display:none}
+  body.class-mode .wrap{display:none}
+  body.class-mode #stage{display:flex}
+  body.class-mode{overflow:hidden}
+  #stage{position:fixed;inset:0;z-index:3;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;padding:2.4vh 3vw;gap:1.2vh}
+  body.stems-on #stage{padding-right:calc(min(34ch,31vw) + 3.5vw)}
+  .sv{display:flex;flex-direction:column;align-items:center;gap:1.3vh;width:100%}
+  .s-hide{display:none!important}
+  .c-center{justify-content:center;height:100%}
+  .c-top{display:flex;align-items:center;justify-content:center;gap:10px clamp(16px,2.6vw,44px);flex-wrap:wrap;width:100%}
+  .c-block{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .c-lab{font-family:var(--disp);font-size:clamp(13px,1.3vw,19px);letter-spacing:.08em;color:var(--fog)}
+  .c-val{font-family:var(--disp);font-size:clamp(18px,2vw,30px);color:#fff}
+  .dawn{display:flex;gap:6px} .dawn span{width:clamp(14px,1.4vw,22px);height:clamp(14px,1.4vw,22px);border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+  .dawn span.past{background:var(--ghost);border-color:var(--ghost);opacity:.55} .dawn span.now{background:var(--lantern);border-color:var(--lantern);box-shadow:0 0 14px rgba(227,182,94,.6)}
+  .hunt{display:flex;gap:5px} .hunt span{width:clamp(14px,1.4vw,22px);height:clamp(18px,2vw,28px);border-radius:5px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+  .hunt span.on{background:linear-gradient(180deg,var(--jack),var(--jack-deep));border-color:var(--jack);box-shadow:0 0 10px rgba(208,80,63,.45)}
+  .hunt.danger span.on{animation:pulse 1.1s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 22px rgba(208,80,63,.9)}}
+  .c-title{font-family:var(--disp);font-size:clamp(28px,3.6vw,54px);line-height:1.05;color:#fff;margin-top:.4vh}
+  .c-title.final{color:var(--jack)}
+  .c-text{font-size:clamp(16px,1.65vw,25px);line-height:1.36;max-width:64ch}
+  .c-think{font-style:italic;color:var(--lantern);font-size:clamp(14px,1.45vw,21px);max-width:70ch}
+  .c-note{font-size:clamp(14px,1.5vw,21px);color:var(--jack);font-style:italic}
+  .c-opts{display:flex;gap:clamp(10px,1.4vw,22px);justify-content:center;flex-wrap:wrap;width:100%}
+  .c-opt{flex:1 1 0;max-width:430px;min-width:200px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(10px,1.2vw,18px) clamp(12px,1.3vw,20px);text-align:left;display:flex;flex-direction:column;gap:5px;transition:.3s}
+  .c-opt .oh{display:flex;align-items:baseline;gap:10px}
+  .c-opt .lt{font-family:var(--disp);font-size:clamp(24px,2.6vw,40px);color:var(--ghost);line-height:1}
+  .c-opt .ol{font-size:clamp(16px,1.75vw,26px);font-weight:500;line-height:1.2}
+  .c-opt .od{font-size:clamp(13px,1.25vw,18px);color:var(--fog);line-height:1.3}
+  .c-opt .of{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:baseline;margin-top:auto}
+  .c-opt .ri{font-family:var(--disp);font-size:clamp(13px,1.3vw,18px);letter-spacing:.06em}
+  .c-opt .ri.r-safer{color:var(--moss)} .c-opt .ri.r-risky{color:var(--lantern)} .c-opt .ri.r-bold{color:var(--jack)}
+  .c-opt .ch{font-size:clamp(13px,1.25vw,18px);color:var(--fog)} .c-opt .ch b{color:#fff;font-weight:500}
+  .c-opt .vt{font-family:var(--disp);font-size:clamp(14px,1.4vw,20px);color:var(--lantern)}
+  .c-opts.decided .c-opt{opacity:.3;transform:scale(.97)}
+  .c-opts.decided .c-opt.chosen{opacity:1;transform:scale(1.03);border-color:var(--lantern);box-shadow:0 0 40px rgba(227,182,94,.35)}
+  .c-row{display:flex;gap:clamp(10px,1.4vw,22px);justify-content:center;flex-wrap:wrap;align-items:center}
+  .c-pw{display:flex;flex-direction:column;align-items:center;padding:3px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel);min-width:clamp(70px,6.5vw,104px)}
+  .c-pw .pn{font-family:var(--disp);font-size:clamp(14px,1.35vw,20px)} .c-pw .pc{font-size:clamp(11px,1vw,14px);color:var(--fog)}
+  #cPowers{gap:8px}
+  .c-pw.none{opacity:.3} .c-pw.on{border-color:var(--ghost);background:rgba(168,212,200,.18);box-shadow:0 0 26px rgba(168,212,200,.35)}
+  .c-case{font-family:var(--disp);font-size:clamp(16px,1.8vw,26px);color:var(--lantern);border:1px solid rgba(227,182,94,.5);border-radius:12px;padding:6px 18px}
+  .c-meta{display:flex;gap:6px 28px;flex-wrap:wrap;justify-content:center;font-size:clamp(14px,1.5vw,21px);color:var(--fog)}
+  .c-meta b{font-family:var(--disp);font-weight:400;color:var(--lantern);margin-right:6px}
+  .c-invite{font-family:var(--disp);font-size:clamp(18px,2vw,30px);color:#fff;border:1px solid var(--lantern);border-radius:12px;padding:5px 20px;background:rgba(227,182,94,.12)}
+  .c-timer{display:inline-flex;align-items:baseline;gap:14px;background:rgba(8,12,11,.9);border:1px solid var(--lantern);border-radius:14px;padding:6px 22px}
+  .c-timer .tl{font-family:var(--disp);font-size:clamp(14px,1.5vw,21px);color:var(--fog)}
+  .c-timer .tv{font-family:var(--disp);font-size:clamp(28px,3.6vw,52px);line-height:1;color:var(--lantern);min-width:3.2ch}
+  .c-timer.low{border-color:var(--jack)} .c-timer.low .tv{color:var(--jack)}
+  .c-timer.done .tv{color:var(--jack);animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.35}}
+
+  .c-result{display:flex;flex-direction:column;align-items:center;gap:1.4vh;border:1px solid var(--line);border-radius:18px;padding:2.4vh 3vw;background:rgba(8,12,11,.8);min-width:min(900px,90%)}
+  .c-result .rc{font-family:var(--disp);font-size:clamp(16px,1.8vw,26px);color:var(--fog)}
+  .c-result .rc b{color:#fff;font-weight:400}
+  .die{width:clamp(76px,8.4vw,130px);height:clamp(76px,8.4vw,130px);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:clamp(40px,4.6vw,70px);color:var(--lantern);
+    border:3px solid var(--lantern);border-radius:22px;background:rgba(227,182,94,.08);transform:rotate(-4deg)}
+  .die.spin{animation:shake .12s infinite}
+  @keyframes shake{0%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}100%{transform:rotate(-8deg)}}
+  .c-result .rm{font-size:clamp(17px,2vw,28px);color:var(--fog)} .c-result .rm b{color:#fff}
+  .c-result .rv{font-family:var(--disp);font-size:clamp(30px,4vw,58px);line-height:1}
+  .c-result .rt{font-size:clamp(17px,2vw,28px);font-style:italic;max-width:46ch;line-height:1.35}
+  .c-result .rd{font-family:var(--disp);font-size:clamp(16px,1.8vw,25px)}
+  .c-result.win{border-color:var(--moss)} .c-result.win .rv{color:var(--moss)}
+  .c-result.lose{border-color:var(--jack)} .c-result.lose .rv{color:var(--jack)}
+  .c-result .later{opacity:0;transition:opacity .6s}
+  .c-result.landed .later{opacity:1}
+  #stage.flash-win{background:radial-gradient(circle at 50% 50%,rgba(70,120,90,.25),transparent 70%)}
+  #stage.flash-lose{background:radial-gradient(circle at 50% 50%,rgba(140,30,20,.32),transparent 70%)}
+
+  .c-ghosts{display:flex;flex-wrap:wrap;gap:clamp(8px,1vw,14px);justify-content:center;max-width:1500px}
+  .c-gh{background:linear-gradient(180deg,#2c3532,#1b2220);border:1px solid rgba(190,222,208,.2);border-radius:18px 18px 6px 6px;padding:clamp(8px,1vw,14px) clamp(12px,1.3vw,18px);min-width:clamp(120px,11vw,170px)}
+  .c-gh .nm{font-family:var(--disp);font-size:clamp(17px,1.8vw,27px)} .c-gh .yr{font-size:clamp(11px,1vw,15px);color:var(--fog)} .c-gh .ep{font-style:italic;font-size:clamp(11px,1.05vw,15px);color:var(--ghost)}
+
+  .c-stems{position:fixed;top:50%;right:2vw;transform:translateY(-50%);z-index:7;width:min(34ch,31vw);max-height:84vh;overflow:auto;background:rgba(10,15,14,.95);border:1px solid var(--line);border-radius:16px;padding:clamp(12px,1.4vw,20px);display:flex;flex-direction:column;gap:8px;box-shadow:0 18px 50px rgba(0,0,0,.55);text-align:left}
+  .c-stems .st{font-family:var(--disp);font-size:clamp(16px,1.6vw,22px);color:var(--lantern);text-align:center}
+  .c-stems .sl{font-size:clamp(13px,1.35vw,19px);line-height:1.3;background:rgba(214,236,226,.04);border:1px solid var(--line);border-left:3px solid var(--ghost);border-radius:8px;padding:6px 11px}
+  .c-stems .sl i{display:block;font-style:normal;font-size:.68em;letter-spacing:.12em;text-transform:uppercase;color:var(--fog);margin-bottom:2px}
+
+  .c-moon{font-size:clamp(70px,11vw,160px);line-height:1;color:var(--pale);filter:drop-shadow(0 0 40px rgba(168,212,200,.35))}
+  .c-end-t{font-family:var(--disp);font-size:clamp(44px,6.6vw,96px);line-height:1}
+  .c-end-s{font-style:italic;font-size:clamp(18px,2.2vw,30px);color:var(--fog);max-width:40ch}
+  .c-reflect{border:1px solid var(--lantern);border-radius:16px;padding:16px 26px;background:rgba(10,15,14,.9);text-align:left;max-width:min(1000px,90vw)}
+  .c-reflect .st{font-family:var(--disp);font-size:clamp(20px,2.3vw,32px);color:var(--lantern);margin-bottom:6px;text-align:center}
+  .c-reflect li{font-size:clamp(16px,1.9vw,27px);margin:5px 0 5px 1.2em;line-height:1.3}
+  .c-arc{width:min(760px,80vw)}
+  .c-arc .cap{font-style:italic;color:var(--fog);font-size:clamp(13px,1.4vw,19px);margin-bottom:6px}
+  .fog{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.8;
+    background:radial-gradient(50vw 26vh at 20% 92%,rgba(150,180,170,.13),transparent 60%),radial-gradient(46vw 24vh at 78% 95%,rgba(140,170,160,.12),transparent 60%);
+    filter:blur(6px);animation:fogd 30s ease-in-out infinite alternate}
+  @keyframes fogd{from{transform:translateX(-2%)}to{transform:translateX(2%)}}
+  .snd-btn{position:fixed;left:18px;bottom:16px;z-index:30;font-family:var(--body);font-size:13px;background:rgba(8,12,11,.65);color:var(--pale);border:1px solid rgba(190,222,208,.35);border-radius:18px;padding:8px 14px;opacity:.6}
+  .snd-btn:hover{opacity:1} .snd-btn.on{opacity:.3}
+  @media (prefers-reduced-motion:reduce){.fog,.hunt.danger span.on,.die.spin{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Hide <span>Bod</span></h1>
+      <p>The Freedom of the Graveyard. Keep this screen to yourself.</p>
+    </div>
+    <div class="topright">
+      <button id="castBtn" class="castbtn hide" onclick="openClassView()">Open class view &#9656;</button>
+      <button id="undoBtn" class="castbtn hide" onclick="undo()">Undo</button>
+      <div id="phaseTag" class="phase-tag">Setup</div>
+    </div>
+  </header>
+
+  <!-- SETUP -->
+  <section id="setup" class="setup">
+    <div class="card">
+      <h2>Raise the ghosts</h2>
+      <p class="hint">Paste your class list, one name per line. Each student becomes a ghost of the graveyard.</p>
+      <label for="names">The ghosts</label>
+      <textarea id="names">Amara
+Ben
+Chidi
+Dara
+Esme
+Femi
+Gracie
+Hassan
+Imo
+Jay
+Kayla
+Leo
+Mara
+Niko
+Ola
+Priya</textarea>
+      <div class="row">
+        <div><label for="hours">Length of the night</label>
+          <select id="hours"><option value="5">5 hours (shorter lesson)</option><option value="6" selected>6 hours</option><option value="7">7 hours (longer lesson)</option></select></div>
+        <div><label for="level">How hard</label>
+          <select id="level"><option value="gentle">Gentle</option><option value="standard" selected>Standard</option><option value="hard">Hard</option></select></div>
+      </div>
+      <label>Freedom of the Graveyard: powers for the night</label>
+      <div class="row">
+        <div><label for="pFade" style="margin-top:0">Fade</label><input type="number" id="pFade" min="0" max="5" value="2"></div>
+        <div><label for="pHaunt" style="margin-top:0">Haunt</label><input type="number" id="pHaunt" min="0" max="5" value="2"></div>
+        <div><label for="pFear" style="margin-top:0">Fear</label><input type="number" id="pFear" min="0" max="5" value="1"></div>
+        <div><label for="pDream" style="margin-top:0">Dreamwalk</label><input type="number" id="pDream" min="0" max="5" value="1"></div>
+      </div>
+      <div style="margin-top:22px"><button class="btn primary" onclick="startNight()">The sun goes down &#9656;</button></div>
+    </div>
+    <div class="card">
+      <h2>How the night works</h2>
+      <p class="hint">A reminder before you play.</p>
+      <p class="legend">The <b class="jk">man Jack</b> and the Jacks of All Trades have come to the graveyard. Your class are its ghosts. They must keep Bod hidden until dawn.<br><br>Every hour follows the same order:</p>
+      <ol class="legend">
+        <li><b>Read the hour.</b> A new situation and three choices.</li>
+        <li><b>Make the case.</b> One ghost argues for each choice against the timer.</li>
+        <li><b>Open the floor.</b> The class builds, challenges and asks questions.</li>
+        <li><b>Vote.</b> The Chair counts hands. The class can also spend a power.</li>
+        <li><b>Weigh the case.</b> You score the winning argument from 0 to 3. The score is added to the roll.</li>
+        <li><b>Roll.</b> The dice decide whether the man Jack draws closer.</li>
+      </ol>
+      <p class="legend" style="margin-top:12px">If the hunt reaches 10, the man Jack has found Bod, and the class face <b class="jk">the final stand</b>. If Bod is still hidden at dawn, the graveyard wins.</p>
+      <p class="legend" style="margin-top:12px;color:var(--fog-dim)">Tip: tap <span class="ln">Open class view</span> and drag that window onto the projector. Your screen shows the target numbers and which power suits each choice. The class view does not.</p>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="game hide">
+    <div>
+      <div class="stats">
+        <div class="stat hour"><div class="n" id="sHour">1</div><div class="l" id="sHourL">Hour</div></div>
+        <div class="stat hn"><div class="n" id="sHunt">0</div><div class="l">The hunt (of 10)</div></div>
+        <div class="stat jk"><div class="n" id="sJacks">5</div><div class="l">Jacks in the graveyard</div></div>
+        <div class="stat pw"><div class="n" id="sPowers">0</div><div class="l">Powers left</div></div>
+      </div>
+      <div id="main"></div>
+      <div class="sec">
+        <div class="sec-h">The ghosts <span style="text-transform:none;letter-spacing:0;font-size:13.5px;font-style:italic">Tap a student each time they speak. A gold dot marks anyone not yet heard this hour.</span></div>
+        <div class="tiles" id="tiles"></div>
+      </div>
+    </div>
+    <aside class="record">
+      <h3>The night record</h3>
+      <p class="sh">Every choice, every roll and every argument the class chose.</p>
+      <div class="log" id="log"></div>
+      <div style="margin-top:14px"><button class="btn ghost" style="width:100%" id="copyBtn" onclick="copyRecord()">Copy the record</button></div>
+    </aside>
+  </section>
+  <p class="footnote">Hide Bod. A speaking and debate game for The Graveyard Book.</p>
+</div>
+
+<div class="overlay" id="endOverlay">
+  <div class="modal">
+    <h2 id="endTitle"></h2>
+    <p class="sub" id="endSub"></p>
+    <div class="endstory" id="endStory"></div>
+    <div class="row">
+      <button class="btn lan" id="reflectBtn" onclick="toggleReflect()">Show reflection questions</button>
+      <button class="btn primary" onclick="copyRecord()">Copy the record</button>
+      <button class="btn ghost" onclick="closeEnd()">Close</button>
+      <button class="btn" onclick="playAgain()">Play again</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLASS VIEW -->
+<div id="stage">
+  <div class="fog"></div>
+  <div id="cWait" class="sv c-center">
+    <div class="c-moon">&#9790;</div>
+    <div class="c-title">Hide Bod</div>
+    <div class="c-text" style="color:var(--fog)">The sun is going down over the graveyard...</div>
+  </div>
+  <div id="cRoll" class="sv s-hide">
+    <div class="c-title">The ghosts of the graveyard</div>
+    <div class="c-think">Every one of you is a ghost tonight. Find your headstone.</div>
+    <div class="c-ghosts" id="cGhosts"></div>
+  </div>
+  <div id="cHour" class="sv s-hide">
+    <div class="c-top">
+      <div class="c-block"><div class="c-lab" id="cHourL">Hour 1 of 6</div><div class="dawn" id="cDawn"></div></div>
+      <div class="c-block"><div class="c-lab" id="cHuntL">The man Jack</div><div class="hunt" id="cHunt"></div></div>
+      <div class="c-block"><div class="c-lab">Jacks</div><div class="c-val" id="cJacks">5</div></div>
+      <div class="c-block"><div class="c-lab">Powers left</div><div class="c-row" id="cPowers"></div></div>
+    </div>
+    <div class="c-note s-hide" id="cNote"></div>
+    <div class="c-title" id="cTitle"></div>
+    <div class="c-text" id="cText"></div>
+    <div class="c-think" id="cThink"></div>
+    <div class="c-meta" id="cMeta"></div>
+    <div class="c-row"><div class="c-timer s-hide" id="cTimer"><span class="tl" id="cTimerL"></span><span class="tv" id="cTimerV"></span></div><div class="c-invite s-hide" id="cInvite"></div></div>
+    <div class="c-opts" id="cOpts"></div>
+    <div class="c-result s-hide" id="cResult"></div>
+    <div class="c-row" id="cCaseRow"></div>
+  </div>
+  <div id="cEnd" class="sv c-center s-hide">
+    <div class="c-end-t" id="cEndT"></div>
+    <div class="c-end-s" id="cEndS"></div>
+    <div class="c-reflect s-hide" id="cReflect"></div>
+    <div class="c-arc" id="cArc"></div>
+  </div>
+  <div class="c-stems s-hide" id="cStems"></div>
+</div>
+
+<script>
+/* ===================== HELPERS ===================== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const LETTERS=['A','B','C'];
+
+/* ===================== CONTENT ===================== */
+const POWERS={
+  fade:{name:'Fade',desc:'Bod slips out of sight and out of mind.'},
+  haunt:{name:'Haunt',desc:'Cold air, strange noises and false trails.'},
+  fear:{name:'Fear',desc:'A wave of dread that drives the living back.'},
+  dreamwalk:{name:'Dreamwalk',desc:'Bod reaches into a drowsy or sleeping mind.'}
+};
+const PKEYS=['fade','haunt','fear','dreamwalk'];
+const RISK={safer:{label:'Safer',target:8,win:0,lose:2},risky:{label:'Risky',target:11,win:-2,lose:2},bold:{label:'Bold',target:14,win:-3,lose:3}};
+const LEVEL={gentle:{start:1,adj:-1},standard:{start:2,adj:0},hard:{start:3,adj:1}};
+const STRENGTH=[[0,'No clear reason given'],[1,'Clear reasons'],[2,'Reasons backed by evidence from the novel'],[3,'Evidence, and the case answered a challenge']];
+const EPITAPHS=["Kind to strangers.","Grew the best roses on the street.","Could whistle any tune.","Fixed every clock in town.","Never said no to a cup of tea.","Taught three generations to read.","Sailed twice around the world.","Lost at cards, won at life.","Walked to school in all weathers.","Painted the sea every morning.","Always early, never late.","Asked very good questions.","Kept bees and kept secrets.","Sang badly, sang often.","Never lost an argument.","Fond of dogs and puddles.","Wrote letters to everyone.","Climbed every tree in the parish.","Rest now, after a long walk.","Gone to find a better pie.","Missed by all, especially the cat.","Brave in small ways, every day.","Laughed at their own jokes.","Knew the name of every star.","Never once forgot a birthday.","Read every book in the house.","Won the village pie contest twice.","Mended what others broke.","Told the truth, even when it was hard."];
+const STEMS={
+  Propose:["I think we should choose ___, because ___.","Option ___ is the best choice, because ___."],
+  Evidence:["In the novel, Bod ___, which shows that ___.","When Silas ___, he showed us that ___.","This reminds me of the chapter where ___."],
+  Build:["I agree with ___, and I would add that ___.","Building on ___'s point, ___."],
+  Challenge:["I disagree with ___, because ___.","That plan could go wrong if ___.","The risk with option ___ is ___."],
+  Question:["What happens if ___?","Why is option ___ safer than option ___?"],
+  Summarise:["The strongest argument so far is ___, because ___.","Most people seem to think ___, but ___."]
+};
+const REFLECT=[
+  "Which argument tonight was the most convincing? What made it work?",
+  "When did we use evidence from the novel? Which piece was strongest?",
+  "Which decision would you change? What would you argue instead?",
+  "Silas and Miss Lupescu both taught Bod. Whose lessons helped most tonight?"
+];
+
+const SC={
+ gates:{title:'Dusk at the Gates',
+  text:"The sun has set. Five men in good coats wait at the graveyard gates, and one of them is the man Jack. The gates are locked, but locks have never stopped him. Where should Bod be when the Jacks come in?",
+  think:"Where in the graveyard has Bod felt safest? What happened there?",
+  options:[
+   {label:"Hide in the Owens’ tomb",desc:"Stay close to Mr and Mrs Owens, deep in the old stones.",risk:'safer',suits:'fade',
+    win:"Bod curls up in the dark of the family tomb. The Jacks walk straight past the door.",lose:"Bod’s breathing echoes off the stone. A Jack stops at the tomb door and listens for a long time."},
+   {label:"Watch from the old chapel",desc:"Climb high in the chapel to see where each Jack goes.",risk:'risky',suits:'fade',
+    win:"From the chapel, Bod watches the Jacks split up. Now the ghosts know where to steer them.",lose:"A loose slate slides off the chapel roof and smashes on the path. Every Jack turns towards the sound."},
+   {label:"Rattle the gates",desc:"Every ghost shakes the railings at once.",risk:'bold',suits:'haunt',
+    win:"The gates shriek and groan with no one touching them. Two of the Jacks refuse to come in until midnight.",lose:"The rattling only tells the man Jack that the graveyard is awake. He smiles and climbs the wall."}]},
+ scarlett:{title:'A Familiar Voice',
+  text:"Scarlett has come back to the graveyard, and she does not know that the Jacks are here. She is calling Bod’s name near the Frobisher tomb, and her voice carries in the cold air.",
+  think:"How much can Bod trust Scarlett? What happened between them in the novel?",
+  options:[
+   {label:"Hide Scarlett with Bod",desc:"Pull her into the hiding place and keep her quiet.",risk:'safer',suits:'fade',
+    win:"Scarlett squeezes in beside Bod. She is frightened, but she stays silent.",lose:"Scarlett gasps when Bod appears out of nowhere, and the sound carries across the graves."},
+   {label:"Guide her out by the far gate",desc:"Ghosts nudge her along with cold air and flickering lights.",risk:'risky',suits:'haunt',
+    win:"Cold air pushes Scarlett gently towards the far gate. She runs, and she is safe.",lose:"Scarlett runs the wrong way, straight towards a Jack, who follows her footsteps back towards Bod."},
+   {label:"Ask Scarlett to mislead the Jacks",desc:"She tells them she saw a boy run out to the road, while Bod stays hidden.",risk:'bold',suits:'fade',
+    win:"Scarlett points the Jacks towards the road. They hurry away, and the graveyard grows quiet.",lose:"Scarlett’s voice shakes as she lies. The man Jack looks at her for a long moment, then turns back towards the graves."}]},
+ potters:{title:'Potter’s Field',
+  text:"In the corner of the graveyard where the unmarked graves lie, Liza Hempstock is waiting. She says she can help, but the Jacks are getting closer with every minute.",
+  think:"Liza was once called a witch and treated cruelly. Why does she choose to help Bod?",
+  options:[
+   {label:"Hide among the unmarked graves",desc:"Nobody looks closely at Potter’s Field.",risk:'safer',suits:'fade',
+    win:"Bod lies still among the nettles and the nameless graves. The Jacks look straight over him.",lose:"Bod brushes a nettle and gasps. Somewhere close, a Jack stops and turns."},
+   {label:"Ask Liza to call the Jacks away",desc:"Her voice can sound as if it comes from anywhere.",risk:'risky',suits:'haunt',
+    win:"A girl’s laugh echoes from the far side of the graveyard. Two Jacks set off after it.",lose:"Liza’s voice comes from too close. The Jacks spread out across Potter’s Field."},
+   {label:"Turn the field against the Jacks",desc:"Liza and the ghosts fill Potter’s Field with dread.",risk:'bold',suits:'fear',
+    win:"A terrible cold settles over Potter’s Field. The Jacks back away and refuse to cross it.",lose:"The Jacks feel the dread, but the man Jack only walks faster. Fear has never stopped him."}]},
+ egyptian:{title:'Fog on the Egyptian Walk',
+  text:"Thick fog rolls along the Egyptian Walk, between the tall stone doorways. Two of the Jacks have split off from the others and are coming this way, close enough to hear.",
+  think:"The Jacks work as a group. Are they stronger together or apart? Use the novel to explain.",
+  options:[
+   {label:"Fade between the doorways",desc:"Become part of the fog and let them pass.",risk:'safer',suits:'fade',
+    win:"Bod becomes part of the fog. The two Jacks pass so close that Bod could touch their coats.",lose:"A Jack walks right into Bod in the fog. Bod twists away and runs, but now they know someone is here."},
+   {label:"Set the two Jacks against each other",desc:"Whisper to each one in the other’s voice.",risk:'risky',suits:'haunt',
+    win:"Each Jack hears the other whisper something cruel. They stop trusting each other and split up again.",lose:"The Jacks are not fooled. They call the others over to search the fog together."},
+   {label:"Frighten them out of the fog",desc:"Fill the fog with shapes and cold breath.",risk:'bold',suits:'fear',jacks:-1,
+    win:"The fog fills with shapes and cold breath. One Jack runs for the gates and does not come back.",lose:"The Jacks hold their ground. One of them laughs, and the sound is worse than any ghost."}]},
+ mother:{title:'Mother Slaughter Wants a Fight',
+  text:"Old Mother Slaughter is furious. She says the dead have hidden for long enough and should show themselves to the Jacks. Some ghosts agree with her. Others say the living must never see them.",
+  think:"Do the ghosts in the novel always follow their own rules? Give an example.",
+  options:[
+   {label:"Stay hidden, as the dead always have",desc:"Keep the old rules, whatever happens.",risk:'safer',suits:'fade',
+    win:"The ghosts stay out of sight. The Jacks find nothing but stones and silence.",lose:"While the ghosts argue, nobody is watching the paths. A Jack slips past them towards Bod."},
+   {label:"Show only a glimpse",desc:"One ghost appears for a moment, then vanishes.",risk:'risky',suits:'haunt',
+    win:"A pale face appears at a tomb window and vanishes. The Jacks stop, unsure of what they saw, and waste precious time.",lose:"The glimpse tells the man Jack that the graveyard is protecting someone."},
+   {label:"The whole graveyard rises",desc:"Every ghost appears at once.",risk:'bold',suits:'fear',jacks:-1,
+    win:"Every ghost appears at once. Even the Jacks step back, and one of them runs and keeps running.",lose:"The Jacks have met strange things before. They are shaken, but they do not leave."}]},
+ silas:{title:'Silas Is Far Away',
+  text:"Silas is not here. He is far away, keeping a promise. Tonight Bod has to decide for himself, using everything Silas and Miss Lupescu taught him.",
+  think:"What did Silas teach Bod? What did Miss Lupescu teach him? Which lesson matters most tonight?",
+  options:[
+   {label:"Do what Silas would say: stay still and wait",desc:"Patience has kept Bod safe before.",risk:'safer',suits:'fade',
+    win:"Bod waits, as still as a stone angel. The Jacks pass by.",lose:"Waiting gives the Jacks time. They search grave by grave, and they are getting closer."},
+   {label:"Slip into a tired Jack’s thoughts",desc:"One Jack is half asleep on a bench. Learn the plan from inside his mind.",risk:'risky',suits:'dreamwalk',
+    win:"Inside the Jack’s drowsy thoughts, Bod sees the whole plan. The ghosts know exactly which paths to block.",lose:"The Jack jerks awake with Bod’s face in his mind. Now he knows what the boy looks like."},
+   {label:"Take the fight to the Jacks",desc:"Use every trick Bod has learned, all at once.",risk:'bold',suits:'fear',
+    win:"The hunters become the hunted. The Jacks gather by the gates, nervous and angry.",lose:"Bod is brave, but he is one boy against five grown men. He barely escapes."}]},
+ scent:{title:'The Man Jack Stops',
+  text:"The man Jack has stopped in the middle of the path. He is breathing in slowly, as if he can smell the boy who escaped him all those years ago. He turns his head one way, and then the other.",
+  think:"Why does the man Jack want to find Bod so badly? What does the novel tell us?",
+  options:[
+   {label:"Hold perfectly still",desc:"Do not move. Do not even blink.",risk:'safer',suits:'fade',
+    win:"Bod does not move or blink. The man Jack walks on.",lose:"Bod cannot help it: he shivers. The man Jack’s head turns towards the sound."},
+   {label:"Move to a new hiding place now",desc:"Ghosts cover the sound of Bod’s footsteps.",risk:'risky',suits:'haunt',
+    win:"Under a wind full of whispers, Bod slips away to a new hiding place.",lose:"Bod moves too soon. The man Jack sees a shape between the graves."},
+   {label:"Fill his mind with a false memory",desc:"Dreamwalk into his thoughts and make him remember the wrong place.",risk:'bold',suits:'dreamwalk',
+    win:"For a moment the man Jack is sure the boy is hiding by the road. He sets off the wrong way.",lose:"The man Jack feels Bod inside his thoughts and pushes back hard. Now he is certain the boy is near."}]},
+ ghoulgate:{title:'The Ghoul-Gate',
+  text:"Near the old cracked grave is the ghoul-gate, the door to Ghûlheim. On the right night it opens under anyone who stands on it. Tonight is the right night, and a Jack is walking straight towards it.",
+  think:"What did Bod learn the hard way when he went through the ghoul-gate?",
+  options:[
+   {label:"Keep well away from it",desc:"Bod remembers what lies on the other side.",risk:'safer',suits:'fade',
+    win:"Bod keeps his distance. The Jack walks round the grave and on into the dark.",lose:"Avoiding the ghoul-gate means crossing an open path. A Jack spots the movement."},
+   {label:"Steer the Jack towards it",desc:"Ghosts whisper from the far side of the grave.",risk:'risky',suits:'haunt',jacks:-1,
+    win:"The Jack steps towards the whispers and onto the grave. It opens beneath him, and he is gone.",lose:"The Jack stops one step short of the grave and frowns at it, as if he knows something is wrong."},
+   {label:"Use Bod as the bait",desc:"Let the Jack see Bod beyond the grave, then Fade.",risk:'bold',suits:'fade',jacks:-1,
+    win:"The Jack lunges for Bod and lands on the ghoul-gate. It swallows him whole.",lose:"The Jack is too quick. He goes round the grave, not over it, and Bod has to run."}]},
+ sleer:{title:'Under the Hill',
+  text:"Deep under the hill, in the barrow, the Sleer waits for its master to return. It has waited for thousands of years. Bod knows the way down. So, perhaps, could the man Jack.",
+  think:"What does the Sleer want? How could that help Bod, or hurt him?",
+  options:[
+   {label:"Keep well away from the hill",desc:"Some places are best left alone.",risk:'safer',suits:'fade',
+    win:"The hill keeps its secret, and so does Bod.",lose:"Bod’s path round the hill is long and open. The Jacks gain ground."},
+   {label:"Hide in the barrow’s entrance",desc:"The Jacks may not want to follow into the dark.",risk:'risky',suits:'fade',
+    win:"The Jacks peer into the black mouth of the barrow and decide to search elsewhere.",lose:"The dark does not frighten the man Jack. He takes a step inside."},
+   {label:"Lead the man Jack down to the Sleer",desc:"Let the Sleer find the master it has waited for.",risk:'bold',suits:'fear',target:15,trap:true,
+    win:"Bod leads the man Jack down into the barrow. The Sleer wraps around him, delighted to have a master at last, and does not let go.",lose:"The tunnels twist in the dark. Bod barely finds his way out again, with the man Jack close behind."}]},
+ last:{title:'The Last Hour Before Dawn',
+  text:"The sky is turning grey at the edges. Dawn is close, and the man Jack knows it. He will make one last, desperate search of the graveyard.",
+  think:"Why does it matter that the night is nearly over? What changes for the Jacks at dawn?",
+  options:[
+   {label:"Fade and hold your nerve until sunrise",desc:"Stay invisible, whatever happens.",risk:'safer',suits:'fade',
+    win:"Bod holds on, invisible and silent, as the first light touches the graves.",lose:"The man Jack walks closer and closer to Bod’s hiding place as the sky grows lighter."},
+   {label:"Send him chasing shadows",desc:"Every ghost lays a false trail at once.",risk:'risky',suits:'haunt',
+    win:"The man Jack runs from shadow to shadow until the sun comes up.",lose:"He ignores the false trails. He has learned the graveyard’s tricks."},
+   {label:"Face him",desc:"Show him that the graveyard is not afraid.",risk:'bold',suits:'fear',
+    win:"The man Jack sees every ghost standing with Bod. For the first time tonight, he backs away.",lose:"The man Jack does not back away. He comes forward."}]}
+};
+const POOL=['scarlett','potters','egyptian','mother','silas','scent','ghoulgate','sleer'];
+const FINAL={title:'The Final Stand',final:true,
+  text:"There is nowhere left to hide. The man Jack stands between the graves, and Bod is in front of him. Every ghost in the graveyard gathers round. Whatever the class chooses now decides how the night ends.",
+  think:"How does the man Jack’s story end in the novel? Could Bod do the same thing here?",
+  options:[
+   {label:"Lead him to the Sleer",desc:"Run for the hill and the barrow beneath it.",risk:'bold',suits:'fear',target:13,
+    win:"Bod runs for the hill, and the man Jack follows him down into the dark. The Sleer finds its master at last.",lose:"Bod runs for the hill, but the man Jack reaches the barrow first and blocks the way."},
+   {label:"Lure him onto the ghoul-gate",desc:"Leap the cracked grave and hope he follows.",risk:'bold',suits:'haunt',target:13,
+    win:"Bod leaps over the cracked grave. The man Jack follows, and the ghoul-gate opens beneath him.",lose:"The man Jack sees the trap and steps round it."},
+   {label:"Fade, and trust the graveyard",desc:"Disappear completely and let the ghosts do the rest.",risk:'bold',suits:'fade',target:15,
+    win:"Bod Fades completely. The man Jack searches until sunrise and finds nothing at all.",lose:"Bod Fades, but the man Jack has seen him now, and he will not stop looking."}]};
+
+/* ===================== STATE ===================== */
+function fresh(){ return {phase:'setup',ghosts:[],opts:{hours:6,level:'standard'},hour:1,hunt:2,jacks:5,powers:{fade:2,haunt:2,fear:1,dreamwalk:1},
+  deck:[],cur:null,champs:[],chair:null,champQueue:[],choice:null,tally:['','',''],power:null,strength:null,roll:null,pendingEnd:null,
+  note:'',log:[],stemsOn:false,stems:[],timer:null,invite:null,showRoll:false,end:null,reflect:false,history:[]}; }
+let S=fresh(), undoStack=[];
+function snap(){ undoStack.push(JSON.stringify(S)); if(undoStack.length>50)undoStack.shift(); }
+function act(fn){ snap(); fn(); render(); }
+function undo(){ if(!undoStack.length)return; S=JSON.parse(undoStack.pop()); $('endOverlay').classList.toggle('show',S.phase==='end'); if(S.phase==='end')fillEnd(); render(); }
+function addLog(type,tag,text){ S.log.push({type,tag,text}); }
+function scen(){ return S.phase==='final'?FINAL:SC[S.cur]; }
+function opt(i){ return scen().options[i]; }
+function target(o){ return (o.target!=null?o.target:RISK[o.risk].target)+LEVEL[S.opts.level].adj; }
+function powersLeft(){ return PKEYS.reduce((a,k)=>a+S.powers[k],0); }
+
+/* ===================== START ===================== */
+function startNight(){
+  const names=$('names').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(names.length<4){ alert('Add at least four names to play.'); return; }
+  const num=id=>clamp(parseInt($(id).value,10)||0,0,5);
+  act(()=>{
+    S=fresh();
+    S.opts={hours:parseInt($('hours').value,10),level:$('level').value};
+    S.powers={fade:num('pFade'),haunt:num('pHaunt'),fear:num('pFear'),dreamwalk:num('pDream')};
+    const eps=shuffle(EPITAPHS);
+    S.ghosts=names.map((n,i)=>{ const born=1580+Math.floor(Math.random()*300), age=18+Math.floor(Math.random()*72);
+      return {id:i,name:n,born,died:Math.min(1935,born+age),epitaph:eps[i%eps.length],spoke:0,spokeHour:0,champ:0}; });
+    S.deck=['gates'].concat(shuffle(POOL).slice(0,S.opts.hours-2)).concat(['last']);
+    S.hunt=LEVEL[S.opts.level].start; S.history=[S.hunt];
+    S.phase='night'; S.hour=1;
+    addLog('night','Sunset','The man Jack and the Jacks of All Trades have come to the graveyard. The ghosts must keep Bod hidden until dawn.');
+    setupHour();
+  });
+}
+function setupHour(){
+  if(S.phase!=='final') S.cur=S.deck[S.hour-1];
+  S.choice=null; S.tally=['','','']; S.power=null; S.strength=null; S.roll=null; S.timer=null; S.invite=null; S.stemsOn=false;
+  S.ghosts.forEach(g=>g.spokeHour=0);
+  drawChamps(); drawChair(); S.stems=drawStems();
+}
+function nextFromQueue(exclude){
+  if(!S.champQueue.length) S.champQueue=shuffle(S.ghosts.map(g=>g.id));
+  let idx=S.champQueue.findIndex(id=>!exclude.includes(id));
+  if(idx<0){ S.champQueue=S.champQueue.concat(shuffle(S.ghosts.map(g=>g.id))); idx=S.champQueue.findIndex(id=>!exclude.includes(id)); }
+  if(idx<0) return pick(S.ghosts).id;
+  return S.champQueue.splice(idx,1)[0];
+}
+function drawChamps(){ const out=[]; for(let i=0;i<3;i++){ const id=nextFromQueue(out); out.push(id); } S.champs=out; }
+function drawChair(){ const pool=S.ghosts.filter(g=>!S.champs.includes(g.id)); S.chair=pick(pool.length?pool:S.ghosts).id; }
+function drawStems(){ return ['Propose','Evidence','Build','Challenge','Question','Summarise'].map(c=>({cat:c,text:pick(STEMS[c])})); }
+
+/* ===================== HOUR ACTIONS ===================== */
+function choose(i){ if(S.roll)return; act(()=>{ S.choice=(S.choice===i?null:i); }); }
+function setTally(i,v){ S.tally[i]=v; pushClass(); }
+function choosePower(k){ if(S.roll)return; if(S.powers[k]<=0&&S.power!==k)return; act(()=>{ S.power=(S.power===k?null:k); }); }
+function chooseStrength(n){ if(S.roll)return; act(()=>{ S.strength=(S.strength===n?null:n); }); }
+function rollDice(){
+  if(S.choice==null||S.strength==null||S.roll)return;
+  act(()=>{
+    const o=opt(S.choice), sc=scen(), final=S.phase==='final';
+    const d20=1+Math.floor(Math.random()*20);
+    const pb=S.power?(S.power===o.suits?5:2):0;
+    if(S.power) S.powers[S.power]--;
+    const extra=final?powersLeft():0;
+    const total=d20+pb+S.strength+extra, tg=target(o), success=total>=tg;
+    let delta=0, jacksDelta=0;
+    if(!final){ delta=success?(o.winHunt!=null?o.winHunt:RISK[o.risk].win):(o.loseHunt!=null?o.loseHunt:RISK[o.risk].lose);
+      if(success&&o.jacks) jacksDelta=o.jacks; }
+    S.hunt=clamp(S.hunt+delta,0,10); S.jacks=Math.max(1,S.jacks+jacksDelta);
+    S.history.push(S.hunt);
+    if(final) S.pendingEnd=success?'saved':'lost';
+    else if(success&&o.trap) S.pendingEnd='trapped';
+    S.roll={key:Date.now(),d20,pb,power:S.power,extra,st:S.strength,total,target:tg,success,delta,jacksDelta,text:success?o.win:o.lose};
+    S.timer=null; S.stemsOn=false;
+    const tl=S.tally.filter(x=>x!=='').length?` (votes: ${S.tally.map((x,i)=>LETTERS[i]+' '+(x===''?'0':x)).join(', ')})`:'';
+    const tag=final?'The final stand':'Hour '+S.hour;
+    addLog('talk',tag,`${sc.title}. The ghosts chose \u2018${o.label}\u2019${tl}. ${S.power?'They spent '+POWERS[S.power].name+'. ':''}Strength of the case: ${S.strength} (${STRENGTH[S.strength][1].toLowerCase()}).`);
+    addLog(success?'good':'bad',tag,`Rolled ${d20}, total ${total}, needed ${tg}. ${S.roll.text}`+(final?'':` The hunt is now ${S.hunt} of 10.`));
+  });
+}
+function nextHour(){ if(!S.roll)return; act(()=>{
+  if(S.pendingEnd){ endGame(S.pendingEnd); return; }
+  if(S.hunt>=10){ toFinal(); return; }
+  if(S.hour>=S.opts.hours){ endGame('dawn'); return; }
+  S.hour++; S.hunt=Math.min(10,S.hunt+1); S.history.push(S.hunt);
+  S.note='The night wears on. The man Jack moves one step closer.';
+  if(S.hunt>=10){ toFinal(); return; }
+  setupHour();
+}); }
+function toFinal(){
+  S.phase='final'; S.note='The man Jack has found Bod.';
+  addLog('bad','The hunt','The hunt has reached 10. The man Jack has found Bod. The final stand begins.');
+  setupHour();
+}
+function champTimer(i){ const ch=S.ghosts[S.champs[i]]; startTimer(45,(ch?ch.name:'Speaker')+' argues for '+LETTERS[i]); }
+function redrawChamps(){ act(()=>{ drawChamps(); drawChair(); }); }
+function tapGhost(id){ act(()=>{ const g=S.ghosts[id]; g.spoke++; g.spokeHour++; if(S.invite===g.name)S.invite=null; }); }
+function inviteVoice(){ act(()=>{ const q=S.ghosts.filter(g=>g.spokeHour===0); S.invite=pick(q.length?q:S.ghosts).name; }); }
+function toggleStems(){ act(()=>{ S.stemsOn=!S.stemsOn; }); }
+function newStems(){ act(()=>{ S.stems=drawStems(); S.stemsOn=true; }); }
+function toggleRoll(){ act(()=>{ S.showRoll=!S.showRoll; }); }
+
+/* ===================== TIMER ===================== */
+function startTimer(sec,label){ S.timer={end:Date.now()+sec*1000,label}; render(); }
+function stopTimer(){ S.timer=null; render(); }
+function fmt(ms){ const s=Math.max(0,Math.ceil(ms/1000)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function tickTeacher(){ const el=$('tTimer'); if(!el||!S.timer)return; const left=S.timer.end-Date.now(); el.textContent=left>0?fmt(left):'Time'; el.classList.toggle('low',left<=5000); }
+
+/* ===================== END ===================== */
+const ENDS={
+  dawn:['Bod Survives the Night','The sun rises over the graveyard. The Jacks have gone, and Bod is still here.'],
+  trapped:['The Hunt Is Over','The Sleer has the master it waited for, and the man Jack will never leave the hill. Bod is safe.'],
+  saved:['Bod Is Safe','The graveyard stood together in the final stand, and the man Jack is gone.'],
+  lost:['The Man Jack Finds Bod','The graveyard could not keep Bod hidden tonight. How could the night have gone differently?']
+};
+function endGame(kind){
+  S.phase='end'; S.end={kind,title:ENDS[kind][0],sub:ENDS[kind][1]}; S.timer=null; S.stemsOn=false; S.reflect=false; S.showRoll=false;
+  addLog(kind==='lost'?'bad':'good','The end',ENDS[kind][1]);
+  const quiet=S.ghosts.filter(g=>g.spoke===0).map(g=>g.name);
+  addLog('teach','Voices (teacher only)',`${S.ghosts.length-quiet.length} of ${S.ghosts.length} students were counted speaking at least once.`+(quiet.length?` Not counted: ${joinNames(quiet)}.`:''));
+  fillEnd(); $('endOverlay').classList.add('show');
+}
+function joinNames(a){ if(!a.length)return ''; if(a.length===1)return a[0]; return a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
+function fillEnd(){ if(!S.end)return; $('endTitle').textContent=S.end.title; $('endTitle').style.color=S.end.kind==='lost'?'var(--jack)':'var(--moss)';
+  $('endSub').textContent=S.end.sub; $('endStory').innerHTML=S.log.map(e=>`<div class="line"><span class="stg">${esc(e.tag)}</span>${esc(e.text)}</div>`).join('');
+  $('reflectBtn').textContent=S.reflect?'Hide reflection questions':'Show reflection questions'; }
+function closeEnd(){ $('endOverlay').classList.remove('show'); }
+function toggleReflect(){ S.reflect=!S.reflect; fillEnd(); render(); }
+function playAgain(){ S=fresh(); undoStack=[]; $('endOverlay').classList.remove('show'); render(); }
+
+/* ===================== RECORD ===================== */
+function renderLog(){ const el=$('log'); if(!S.log.length){ el.innerHTML='<div class="empty">The sun has not set yet.</div>'; return; }
+  el.innerHTML=S.log.map(e=>`<div class="e ${e.type}"><span class="tg">${esc(e.tag)}</span>${esc(e.text)}</div>`).join(''); el.scrollTop=el.scrollHeight; }
+function copyRecord(){
+  const txt='HIDE BOD: the night record\n\n'+S.log.map(e=>`[${e.tag}] ${e.text}`).join('\n');
+  const done=()=>{ const b=$('copyBtn'); if(b){ const o=b.textContent; b.textContent='Copied'; setTimeout(()=>b.textContent=o,1500); } };
+  function fallback(){ const t=document.createElement('textarea'); t.value=txt; document.body.appendChild(t); t.select(); try{document.execCommand('copy');}catch(e){} t.remove(); done(); }
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(fallback); else fallback();
+}
+
+/* ===================== RENDER (teacher) ===================== */
+function huntWord(h){ return h>=10?'He has found Bod':h>=9?'Very close':h>=6?'Close':h>=3?'Searching':'Far away'; }
+function render(){
+  const ph=S.phase, inGame=['night','final','end'].includes(ph);
+  $('setup').classList.toggle('hide',ph!=='setup'); $('game').classList.toggle('hide',!inGame);
+  $('castBtn').classList.toggle('hide',ph==='setup'); $('undoBtn').classList.toggle('hide',ph==='setup'); $('undoBtn').disabled=!undoStack.length;
+  $('phaseTag').textContent=ph==='setup'?'Setup':ph==='final'?'The final stand':ph==='end'?'The end':'Hour '+S.hour+' of '+S.opts.hours;
+  if(inGame) renderGame();
+  pushClass();
+}
+function renderGame(){
+  const ph=S.phase;
+  $('sHour').textContent=ph==='final'?'!':S.hour; $('sHourL').textContent=ph==='final'?'Final stand':'Hour (of '+S.opts.hours+')';
+  $('sHunt').textContent=S.hunt; $('sJacks').textContent=S.jacks; $('sPowers').textContent=powersLeft();
+  const M=$('main');
+  if(ph==='end'){
+    M.innerHTML=`<div class="instruct">${esc(S.end.title)}.</div><p class="think" style="color:var(--fog)">${esc(S.end.sub)}</p>
+      <div class="actions"><button class="btn primary" onclick="fillEnd();$('endOverlay').classList.add('show')">Show the ending</button>
+      <button class="btn lan" onclick="toggleReflect()">${S.reflect?'Hide':'Show'} reflection questions</button><button class="btn ghost" onclick="playAgain()">Play again</button></div>`;
+  } else {
+    const sc=scen(), final=ph==='final', R=S.roll;
+    let h='';
+    if(S.note) h+=`<div class="note">${esc(S.note)}</div>`;
+    h+=`<div class="instruct${final?' final':''}">${final?'':'Hour '+S.hour+'. '}${esc(sc.title)}</div>`;
+    h+=`<div class="read"><span class="rl">Read aloud</span>${esc(sc.text)}</div><div class="think">Think about the novel: ${esc(sc.think)}</div>`;
+    h+=`<div class="actions" style="margin-top:0"><button class="btn lan small${S.showRoll?' on':''}" onclick="toggleRoll()">${S.showRoll?'Hide the ghosts':'Show the ghosts'} on the class view</button></div>`;
+    // 1. make the case
+    h+=`<div class="sec"><div class="sec-h"><b>1. Make the case</b><span class="sd">One ghost argues for each choice. After the vote, tap the choice the class made.</span></div><div class="opts">`;
+    sc.options.forEach((o,i)=>{
+      const ch=S.ghosts[S.champs[i]];
+      h+=`<div class="opt${S.choice===i?' chosen':''}${R?' locked':''}" onclick="choose(${i})"><div class="lt">${LETTERS[i]}</div>
+        <div><div class="ol">${esc(o.label)}</div><div class="od">${esc(o.desc)}</div>
+        <div class="om"><span class="r-${o.risk}">${RISK[o.risk].label}</span> &middot; needs ${target(o)} &middot; suits ${POWERS[o.suits].name}${o.jacks?' &middot; success removes a Jack':''}${o.trap?' &middot; success ends the hunt':''}</div></div>
+        <div class="side"><div class="champ">Argued by <b>${esc(ch?ch.name:'')}</b></div>
+        <button class="btn lan small" onclick="event.stopPropagation();champTimer(${i})">45 sec case</button>
+        <input class="tally" type="number" min="0" placeholder="votes" value="${esc(S.tally[i])}" onclick="event.stopPropagation()" oninput="setTally(${i},this.value)"></div></div>`;
+    });
+    h+=`</div><div class="actions"><button class="btn ghost small" onclick="redrawChamps()">Choose new speakers</button><span class="champ" style="color:var(--fog)">Chair this hour: <b style="color:var(--pale)">${esc(S.ghosts[S.chair].name)}</b>, who runs the debate and counts the vote.</span></div></div>`;
+    // 2. open the floor
+    h+=`<div class="sec"><div class="sec-h"><b>2. Open the floor</b><span class="sd">${S.invite?`The Chair has invited ${esc(S.invite)} to speak.`:'The Chair calls on speakers. Use the stems to help students build and challenge.'}</span></div><div class="actions" style="margin-top:0">
+      <button class="btn lan${S.stemsOn?' on':''}" onclick="toggleStems()">${S.stemsOn?'Hide':'Show'} sentence stems</button><button class="btn lan" onclick="newStems()">New stems</button>
+      <button class="btn lan" onclick="inviteVoice()">Invite a new voice</button>
+      <button class="btn lan small" onclick="startTimer(60,'Open floor')">1 min</button><button class="btn lan small" onclick="startTimer(120,'Open floor')">2 min</button>
+      ${S.timer?'<div class="ttimer" id="tTimer"></div><button class="btn ghost small" onclick="stopTimer()">Stop timer</button>':''}</div></div>`;
+    // 3. power
+    const so=S.choice!=null?opt(S.choice).suits:null;
+    h+=`<div class="sec"><div class="sec-h"><b>3. Spend a power?</b><span class="sd">Ask the class whether this choice needs one. ${final?'A suited power adds 5 and any other adds 2. In the final stand, every unspent power also adds 1.':'A suited power adds 5. Any other power adds 2.'}</span></div><div class="chips">`;
+    PKEYS.forEach(k=>{ h+=`<button class="chip${S.power===k?' on':''}" onclick="choosePower('${k}')"${(S.powers[k]<=0&&S.power!==k)||R?' disabled':''}>${POWERS[k].name} ×${S.powers[k]}${so===k?'<span class="suit">suits this choice</span>':''}</button>`; });
+    h+=`</div></div>`;
+    // 4. strength
+    h+=`<div class="sec"><div class="sec-h"><b>4. Weigh the case</b><span class="sd">How strong was the winning argument? This is added to the roll.</span></div><div class="chips">`;
+    STRENGTH.forEach(([n,l])=>{ h+=`<button class="chip st${S.strength===n?' on':''}" onclick="chooseStrength(${n})"${R?' disabled':''}>+${n} ${l}</button>`; });
+    h+=`</div></div>`;
+    // 5. roll
+    h+=`<div class="sec"><div class="sec-h"><b>5. Roll</b><span class="sd">${S.choice==null?'Mark the chosen option first. ':''}${S.strength==null?'Weigh the case first.':''}</span></div>`;
+    if(!R){ h+=`<div class="actions" style="margin-top:0"><button class="btn ${final?'danger':'primary'}" onclick="rollDice()"${S.choice==null||S.strength==null?' disabled':''}>Roll the dice ▸</button></div>`; }
+    else {
+      const parts=[`d20 ${R.d20}`]; if(R.pb)parts.push(`${POWERS[R.power].name} ${R.pb}`); parts.push(`case ${R.st}`); if(R.extra)parts.push(`unspent powers ${R.extra}`);
+      h+=`<div class="result ${R.success?'win':'lose'}"><div class="rv">${R.success?(final?'The graveyard wins':'Bod stays hidden'):(final?'The man Jack wins':'The man Jack draws closer')}</div>
+        <div class="rm">${parts.join(' + ')} = ${R.total}. Needed ${R.target}.${final?'':' Hunt '+(R.delta>0?'+':'')+R.delta+'.'}${R.jacksDelta?' One Jack is gone.':''}</div><div class="rt">${esc(R.text)}</div></div>`;
+      const label=S.pendingEnd?'See the ending ▸':(S.hunt>=10?'Face the final stand ▸':(S.hour>=S.opts.hours?'Dawn breaks ▸':'Next hour ▸'));
+      h+=`<div class="actions"><button class="btn primary" onclick="nextHour()">${label}</button></div>`;
+    }
+    h+=`</div>`;
+    M.innerHTML=h; tickTeacher();
+  }
+  // ghost tiles
+  const box=$('tiles'); box.innerHTML='';
+  S.ghosts.forEach(g=>{ const t=document.createElement('div');
+    const role=ph!=='end'&&(S.champs.includes(g.id)?'Speaker '+LETTERS[S.champs.indexOf(g.id)]:(S.chair===g.id?'Chair':''));
+    t.className='tile'+(g.spokeHour===0&&ph!=='end'?' quiet':'')+(role?' role':'');
+    t.innerHTML=`${g.spokeHour?`<span class="spk">spoke ×${g.spokeHour}</span>`:''}<div class="nm">${esc(g.name)}</div>${role?`<div class="rtag">${role}</div>`:`<div class="yr">${g.born}–${g.died}</div>`}`;
+    t.onclick=()=>tapGhost(g.id); box.appendChild(t); });
+  renderLog();
+}
+
+/* ===================== CLASS VIEW LINK ===================== */
+let classWin=null;
+function classState(){
+  const ph=S.phase, sc=(ph==='night'||ph==='final')?scen():null;
+  return {type:'bod-state',phase:ph,hour:S.hour,hours:S.opts.hours,hunt:S.hunt,jacks:S.jacks,powers:S.powers,note:S.note,
+    scen:sc?{title:sc.title,text:sc.text,think:sc.think,final:!!sc.final,options:sc.options.map(o=>({label:o.label,desc:o.desc,risk:o.risk}))}:null,
+    champs:S.champs.map(id=>S.ghosts[id]?S.ghosts[id].name:''),chair:S.chair!=null&&S.ghosts[S.chair]?S.ghosts[S.chair].name:null,
+    choice:S.choice,tally:S.tally,power:S.power,strength:S.strength!=null?STRENGTH[S.strength]:null,
+    roll:S.roll?Object.assign({},S.roll,{powerName:S.roll.power?POWERS[S.roll.power].name:null,label:S.choice!=null?opt(S.choice).label:''}):null,
+    stemsOn:S.stemsOn,stems:S.stems,timer:S.timer,invite:S.invite,
+    voices:{heard:S.ghosts.filter(g=>g.spokeHour>0).length,total:S.ghosts.length},
+    showRoll:S.showRoll,ghosts:S.showRoll?S.ghosts.map(g=>({name:g.name,years:g.born+'–'+g.died,ep:g.epitaph})):[],
+    end:ph==='end'?S.end:null,reflect:S.reflect,history:S.history};
+}
+function pushClass(){ if(classWin&&!classWin.closed){ try{ classWin.postMessage(classState(),'*'); }catch(e){} } }
+function openClassView(){
+  const url=location.href.split('#')[0]+'#class';
+  classWin=window.open(url,'bodClassView','width=1280,height=800');
+  if(!classWin){ alert('Your browser blocked the new window. Allow pop-ups for this page, then tap Open class view again.'); return; }
+  const b=$('castBtn'); b.classList.add('live'); b.textContent='Class view is live';
+}
+window.addEventListener('message',e=>{ if(e.data&&e.data.type==='class-ready') pushClass(); });
+
+/* ===================== SOUND (class view) ===================== */
+let _ac=null,_sfx=false,_rev=null,_hb=null;
+function actx(){ if(!_ac){ try{ _ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ _ac=null; } } return _ac; }
+function verb(){ const ac=actx(); if(!ac)return null; if(_rev)return _rev; const c=ac.createConvolver(), len=Math.floor(ac.sampleRate*2.4), b=ac.createBuffer(2,len,ac.sampleRate);
+  for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6); }
+  c.buffer=b; const w=ac.createGain(); w.gain.value=.45; c.connect(w); w.connect(ac.destination); _rev=c; return c; }
+function tone(f,type,t,a,pk,d,wet){ const ac=actx(); if(!ac)return; const o=ac.createOscillator(); o.type=type; o.frequency.setValueAtTime(f,t);
+  const g=ac.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(pk,t+a); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g); g.connect(ac.destination); if(wet){ const r=verb(); if(r)g.connect(r); } o.start(t); o.stop(t+d+.1); }
+function sfxHour(){ const ac=actx(); if(!ac||!_sfx)return; const t=ac.currentTime; tone(110,'sine',t,.4,.22,3.2,true); tone(164.8,'sine',t+.2,.4,.12,3,true); tone(659.3,'sine',t+.6,.01,.08,1.6,true); }
+function sfxRattle(){ const ac=actx(); if(!ac||!_sfx)return; const t=ac.currentTime; for(let i=0;i<9;i++){ const dt=i*.12+Math.random()*.05, n=Math.floor(ac.sampleRate*.03), b=ac.createBuffer(1,n,ac.sampleRate), d=b.getChannelData(0);
+  for(let j=0;j<n;j++) d[j]=(Math.random()*2-1)*Math.pow(1-j/n,3); const s=ac.createBufferSource(); s.buffer=b; const bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1800+Math.random()*1400; const g=ac.createGain(); g.gain.value=.5; s.connect(bp); bp.connect(g); g.connect(ac.destination); s.start(t+dt); } }
+function sfxWin(){ const ac=actx(); if(!ac||!_sfx)return; const t=ac.currentTime; [523.3,659.3,784].forEach((f,i)=>tone(f,'sine',t+i*.12,.01,.2,1.8,true)); }
+function sfxLose(){ const ac=actx(); if(!ac||!_sfx)return; const t=ac.currentTime; tone(82.4,'sawtooth',t,.02,.25,1.6,true); tone(77.8,'sine',t,.02,.4,2,true); }
+function sfxChime(){ const ac=actx(); if(!ac||!_sfx)return; const t=ac.currentTime; tone(880,'sine',t,.005,.22,1.2,true); tone(1318.5,'sine',t+.12,.005,.16,1.2,true); }
+function sfxEnd(win){ const ac=actx(); if(!ac||!_sfx)return; const t=ac.currentTime; if(win){ [261.6,329.6,392,523.3].forEach((f,i)=>tone(f,'sine',t+i*.15,.02,.22,2.4,true)); } else { tone(98,'sine',t,.01,.5,2.8,true); tone(116.5,'sine',t,.05,.3,2.6,true); } }
+function beat(){ const ac=actx(); if(!ac||!_sfx)return; const t=ac.currentTime; [[0,.45],[.28,.3]].forEach(([dt,pk])=>{ const o=ac.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(70,t+dt); o.frequency.exponentialRampToValueAtTime(40,t+dt+.14);
+  const g=ac.createGain(); g.gain.setValueAtTime(.0001,t+dt); g.gain.exponentialRampToValueAtTime(pk,t+dt+.01); g.gain.exponentialRampToValueAtTime(.0001,t+dt+.22); o.connect(g); g.connect(ac.destination); o.start(t+dt); o.stop(t+dt+.26); }); }
+function hb(on){ if(on&&!_hb&&_sfx){ _hb=setInterval(beat,1250); } if(!on&&_hb){ clearInterval(_hb); _hb=null; } }
+function toggleSound(){ if(!_sfx){ const ac=actx(); if(ac&&ac.state==='suspended'){ try{ac.resume();}catch(e){} } _sfx=true; sfxChime(); if(D)hb(D.hunt>=7&&D.phase!=='end'); } else { _sfx=false; hb(false); } setSnd(); }
+function setSnd(){ const b=$('sndBtn'); if(!b)return; b.textContent=_sfx?'🔊 sound on':'🔇 tap for sound'; b.classList.toggle('on',_sfx); }
+
+/* ===================== CLASS VIEW RENDER ===================== */
+let D=null,_lastScene=null,_rollKey=null,_rollT=null,_lastTimerEnd=null,_timerDone=false,_endSounded=false;
+function cshow(id){ ['cWait','cRoll','cHour','cEnd'].forEach(v=>$(v).classList.toggle('s-hide',v!==id)); }
+function renderClass(d){
+  D=d;
+  hb(_sfx&&d.hunt>=7&&(d.phase==='night'||d.phase==='final'));
+  const sp=$('cStems');
+  if(d.stemsOn&&d.stems.length&&(d.phase==='night'||d.phase==='final')){ sp.innerHTML='<div class="st">Sentence stems</div>'+d.stems.map(s=>`<div class="sl"><i>${s.cat}</i>${esc(s.text)}</div>`).join(''); sp.classList.remove('s-hide'); document.body.classList.add('stems-on'); }
+  else { sp.classList.add('s-hide'); document.body.classList.remove('stems-on'); }
+  updateTimer();
+  if(d.phase==='end'&&d.end){
+    if(!_endSounded){ _endSounded=true; sfxEnd(d.end.kind!=='lost'); }
+    $('cEndT').textContent=d.end.title; $('cEndT').style.color=d.end.kind==='lost'?'var(--jack)':'var(--moss)'; $('cEndS').textContent=d.end.sub;
+    const rf=$('cReflect'); if(d.reflect){ rf.innerHTML='<div class="st">Talk about it</div><ol>'+REFLECT.map(q=>`<li>${q}</li>`).join('')+'</ol>'; rf.classList.remove('s-hide'); $('cArc').classList.add('s-hide'); }
+    else { rf.classList.add('s-hide'); $('cArc').classList.remove('s-hide'); $('cArc').innerHTML='<div class="cap">The hunt through the night. The higher the line, the closer the man Jack came.</div>'+arcSVG(d.history); }
+    $('stage').classList.remove('flash-win','flash-lose');
+    cshow('cEnd'); return;
+  }
+  _endSounded=false;
+  if(d.showRoll&&d.ghosts.length){ $('cGhosts').innerHTML=d.ghosts.map(g=>`<div class="c-gh"><div class="nm">${esc(g.name)}</div><div class="yr">${g.years}</div><div class="ep">${esc(g.ep)}</div></div>`).join(''); cshow('cRoll'); return; }
+  if(!d.scen){ cshow('cWait'); return; }
+  const sceneKey=d.phase+':'+d.hour+':'+d.scen.title;
+  if(sceneKey!==_lastScene){ _lastScene=sceneKey; sfxHour(); }
+  $('cHourL').textContent=d.scen.final?'The final stand':'Hour '+d.hour+' of '+d.hours;
+  $('cDawn').innerHTML=Array.from({length:d.hours},(_,i)=>`<span class="${(i+1<d.hour||(d.scen.final&&i+1<=d.hour))?'past':(i+1===d.hour&&!d.scen.final?'now':'')}"></span>`).join('');
+  $('cHuntL').textContent='The man Jack: '+huntWord(d.hunt);
+  const hu=$('cHunt'); hu.innerHTML=Array.from({length:10},(_,i)=>`<span class="${i<d.hunt?'on':''}"></span>`).join(''); hu.classList.toggle('danger',d.hunt>=7);
+  $('cJacks').textContent=d.jacks;
+  const nt=$('cNote'); if(d.note&&!d.roll){ nt.textContent=d.note; nt.classList.remove('s-hide'); } else nt.classList.add('s-hide');
+  $('cTitle').textContent=d.scen.title; $('cTitle').classList.toggle('final',d.scen.final);
+  $('cText').textContent=d.scen.text; $('cThink').textContent='Think about the novel: '+d.scen.think;
+  $('cMeta').innerHTML=d.chair?`<span><b>Chair</b>${esc(d.chair)}</span><span><b>Voices heard</b>${d.voices.heard} of ${d.voices.total}</span>`:'';
+  const inv=$('cInvite'); if(d.invite&&!d.roll){ inv.textContent='The Chair invites '+d.invite+' to speak.'; inv.classList.remove('s-hide'); } else inv.classList.add('s-hide');
+  const ops=$('cOpts'), res=$('cResult');
+  if(d.roll){
+    ops.classList.add('s-hide'); $('cText').classList.add('s-hide'); $('cThink').classList.add('s-hide'); $('cMeta').classList.add('s-hide');
+    runRoll(d);
+  } else {
+    _rollKey=null; clearTimeout(_rollT); res.classList.add('s-hide'); $('stage').classList.remove('flash-win','flash-lose');
+    ops.classList.remove('s-hide'); $('cText').classList.remove('s-hide'); $('cThink').classList.remove('s-hide'); $('cMeta').classList.remove('s-hide');
+    ops.classList.toggle('decided',d.choice!=null);
+    ops.innerHTML=d.scen.options.map((o,i)=>`<div class="c-opt${d.choice===i?' chosen':''}"><div class="oh"><span class="lt">${LETTERS[i]}</span><span class="ol">${esc(o.label)}</span></div><div class="od">${esc(o.desc)}</div>
+      <div class="of"><span class="ri r-${o.risk}">${RISK[o.risk].label}</span>${d.tally[i]!==''&&d.tally[i]!=null?`<span class="vt">${esc(d.tally[i])} votes</span>`:''}<span class="ch">Argued by <b>${esc(d.champs[i]||'')}</b></span></div></div>`).join('');
+  }
+  $('cPowers').innerHTML=PKEYS.map(k=>`<div class="c-pw${d.powers[k]<=0&&d.power!==k?' none':''}${d.power===k?' on':''}"><span class="pn">${POWERS[k].name}</span><span class="pc">${d.power===k?'spending, ':''}${d.powers[k]} left</span></div>`).join('');
+  $('cCaseRow').innerHTML=d.strength&&!d.roll?`<div class="c-case">Strength of the case: +${d.strength[0]} · ${esc(d.strength[1])}</div>`:'';
+  cshow('cHour');
+}
+function runRoll(d){
+  const r=d.roll, res=$('cResult');
+  if(_rollKey===r.key) return; _rollKey=r.key; clearTimeout(_rollT);
+  const parts=[`d20 <b>?</b>`]; if(r.pb)parts.push(`${r.powerName} <b>+${r.pb}</b>`); parts.push(`case <b>+${r.st}</b>`); if(r.extra)parts.push(`unspent powers <b>+${r.extra}</b>`);
+  const final=d.scen.final;
+  const verdict=r.success?(final?'The graveyard wins':'Bod stays hidden'):(final?'The man Jack wins':'The man Jack draws closer');
+  const move=final?'':(r.delta>0?`The man Jack moves ${r.delta} ${r.delta===1?'step':'steps'} closer.`:r.delta<0?`The man Jack falls ${-r.delta} ${r.delta===-1?'step':'steps'} behind.`:'The man Jack comes no closer.')+(r.jacksDelta?' One Jack is gone from the graveyard.':'');
+  res.className='c-result'; res.innerHTML=`<div class="rc">The ghosts chose <b>${esc(r.label)}</b></div><div class="die spin" id="die">?</div>
+    <div class="rm" id="rmath">${parts.join(' + ')} &middot; needs <b>${r.target}</b></div>
+    <div class="later rv">${verdict}</div><div class="later rt">${esc(r.text)}</div><div class="later rd">${move}</div>`;
+  res.classList.remove('s-hide');
+  sfxRattle();
+  const die=$('die'); let n=0; const spin=setInterval(()=>{ die.textContent=1+Math.floor(Math.random()*20); if(++n>14)clearInterval(spin); },95);
+  _rollT=setTimeout(()=>{ clearInterval(spin); die.textContent=r.d20; die.classList.remove('spin');
+    const p2=[`d20 <b>${r.d20}</b>`]; if(r.pb)p2.push(`${r.powerName} <b>+${r.pb}</b>`); p2.push(`case <b>+${r.st}</b>`); if(r.extra)p2.push(`unspent powers <b>+${r.extra}</b>`);
+    $('rmath').innerHTML=`${p2.join(' + ')} = <b>${r.total}</b> &middot; needed <b>${r.target}</b>`;
+    res.classList.add('landed',r.success?'win':'lose'); $('stage').classList.add(r.success?'flash-win':'flash-lose');
+    if(r.success) sfxWin(); else sfxLose();
+  },1600);
+}
+function arcSVG(h){
+  const W=760,H=200,pl=40,pr=16,pt=16,pb=30,n=h.length,X=i=>pl+(n<=1?(W-pl-pr)/2:i*(W-pl-pr)/(n-1)),Y=v=>pt+(H-pt-pb)*(1-v/10);
+  const line=h.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+  const dots=h.map((v,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="4" fill="${v>=10?'#d0503f':'#e3b65e'}"/>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><line x1="${pl}" y1="${Y(10)}" x2="${W-pr}" y2="${Y(10)}" stroke="#d0503f" stroke-dasharray="5 5" opacity=".6"/><text x="${pl-8}" y="${Y(10)+4}" fill="#d0503f" font-size="12" text-anchor="end">10</text><text x="${pl-8}" y="${Y(0)+4}" fill="#97aaa2" font-size="12" text-anchor="end">0</text><line x1="${pl}" y1="${Y(0)}" x2="${W-pr}" y2="${Y(0)}" stroke="#5f706a"/><path d="${line}" fill="none" stroke="#e3b65e" stroke-width="3" stroke-linejoin="round"/>${dots}<text x="${pl}" y="${H-8}" fill="#97aaa2" font-size="12">Sunset</text><text x="${W-pr}" y="${H-8}" fill="#97aaa2" font-size="12" text-anchor="end">The end</text></svg>`;
+}
+function updateTimer(){
+  const el=$('cTimer'); if(!D||!D.timer||D.roll){ el.classList.add('s-hide'); _lastTimerEnd=null; return; }
+  if(_lastTimerEnd!==D.timer.end){ _lastTimerEnd=D.timer.end; _timerDone=false; }
+  const left=D.timer.end-Date.now();
+  $('cTimerL').textContent=D.timer.label||''; $('cTimerV').textContent=left>0?fmt(left):'Time';
+  el.classList.toggle('low',left>0&&left<=5000); el.classList.toggle('done',left<=0); el.classList.remove('s-hide');
+  if(left<=0&&!_timerDone){ _timerDone=true; sfxChime(); }
+}
+function initClass(){
+  document.body.classList.add('class-mode');
+  const b=document.createElement('button'); b.id='sndBtn'; b.className='snd-btn'; b.onclick=toggleSound; document.body.appendChild(b); setSnd();
+  window.addEventListener('message',e=>{ const d=e.data; if(d&&d.type==='bod-state') renderClass(d); });
+  setInterval(updateTimer,250);
+  try{ if(window.opener) window.opener.postMessage({type:'class-ready'},'*'); }catch(e){}
+}
+if(location.hash==='#class'){ initClass(); }
+else { setInterval(tickTeacher,250); render(); }
+</script>
+</body>
+</html>

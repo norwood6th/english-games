@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find the Jacks &middot; Inquest Moderator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0c0a09; --ink2:#16110f; --panel:rgba(233,225,208,.045); --line:rgba(233,225,208,.15);
+    --bone:#ece4d3; --fog:#a69d8c; --fog-dim:#6f685d;
+    --ox:#c22f39; --ox-deep:#701219; --brass:#cfa85c; --moss:#93b98d; --ghost:#b7c9d4;
+    --disp:'IM Fell English SC','Palatino Linotype','Book Antiqua',Palatino,Georgia,serif;
+    --body:'Spectral','Palatino Linotype','Book Antiqua',Palatino,Georgia,serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  html{background:#070605}
+  body{font-family:var(--body);color:var(--bone);min-height:100%;-webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(900px 520px at 80% -12%, rgba(207,168,92,.12), transparent 60%),
+      radial-gradient(1100px 700px at 8% 6%, rgba(194,47,57,.09), transparent 55%),
+      linear-gradient(180deg,#110e0c 0%, var(--ink) 45%, #070605 100%);
+    background-attachment:fixed}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .wrap{position:relative;z-index:2;max-width:1200px;margin:0 auto;padding:26px 22px 60px}
+  .hide{display:none!important}
+
+  /* header */
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;
+    border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:22px}
+  .brand h1{font-family:var(--disp);font-weight:400;font-size:clamp(28px,4vw,42px);letter-spacing:.04em;line-height:1;color:#fff}
+  .brand h1 span{color:var(--ox)}
+  .brand p{color:var(--fog);font-style:italic;margin-top:6px;font-size:15px}
+  .topright{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .phase-tag{font-family:var(--disp);letter-spacing:.12em;font-size:15px;padding:7px 16px;border:1px solid var(--line);
+    border-radius:999px;color:var(--brass);background:var(--panel);white-space:nowrap}
+  .phase-tag.night{color:var(--ghost)}
+  .castbtn{font-family:var(--disp);letter-spacing:.06em;font-size:14px;padding:8px 16px;border-radius:999px;
+    background:linear-gradient(180deg,#2a211d,#1a1411);border:1px solid var(--line);color:var(--brass)}
+  .castbtn:hover{border-color:var(--brass);color:#fff}
+  .castbtn.live{border-color:var(--moss);color:var(--moss)}
+  .castbtn:disabled{opacity:.35;cursor:not-allowed}
+
+  /* buttons */
+  button{font-family:var(--body);cursor:pointer;border:none;border-radius:10px;font-size:15px;transition:.16s ease;color:var(--bone)}
+  .btn{padding:12px 20px;background:var(--panel);border:1px solid var(--line)}
+  .btn:hover{border-color:var(--brass);color:#fff;transform:translateY(-1px)}
+  .btn:disabled{opacity:.34;cursor:not-allowed;transform:none}
+  .btn.primary{background:linear-gradient(180deg,var(--ox),var(--ox-deep));border:none;font-family:var(--disp);
+    letter-spacing:.06em;font-size:16px;box-shadow:0 8px 24px rgba(194,47,57,.3)}
+  .btn.primary:hover{filter:brightness(1.12)}
+  .btn.primary:disabled{box-shadow:none;filter:none}
+  .btn.brass{background:linear-gradient(180deg,#2e2516,#1c160d);border:1px solid rgba(207,168,92,.45);color:var(--brass);font-family:var(--disp);letter-spacing:.05em;font-size:15px}
+  .btn.brass:hover{border-color:var(--brass);color:#fff}
+  .btn.brass.on{background:rgba(207,168,92,.2);color:#fff;border-color:var(--brass)}
+  .btn.ghost{background:transparent;border:1px dashed var(--line);color:var(--fog)}
+  .btn.ghost:hover{color:var(--bone);border-color:var(--bone)}
+  .btn.small{padding:8px 14px;font-size:14px}
+
+  /* setup */
+  .setup{display:grid;grid-template-columns:1.25fr 1fr;gap:24px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px}
+  .card h2{font-family:var(--disp);font-weight:400;font-size:24px;letter-spacing:.03em;margin-bottom:6px}
+  .card .hint{color:var(--fog);font-size:14.5px;margin-bottom:14px;font-style:italic}
+  label{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--fog);margin:14px 0 7px}
+  textarea,select{width:100%;background:rgba(7,6,5,.6);border:1px solid var(--line);border-radius:10px;color:var(--bone);
+    font-family:var(--body);font-size:15px;padding:12px 14px;resize:vertical}
+  textarea{min-height:200px;line-height:1.55}
+  textarea:focus,select:focus{outline:none;border-color:var(--brass)}
+  .toggle{display:flex;align-items:center;gap:12px;background:rgba(7,6,5,.45);border:1px solid var(--line);border-radius:10px;
+    padding:11px 14px;margin-top:8px;cursor:pointer}
+  .toggle input{width:auto;accent-color:var(--ox)}
+  .toggle .tt{font-size:15px;color:var(--bone)} .toggle .td{font-size:13px;color:var(--fog);font-style:italic}
+  .legend{font-size:14.5px;line-height:1.62;color:var(--fog)}
+  .legend b{color:var(--bone);font-weight:600}
+  .legend .ox{color:var(--ox)} .legend .br{color:var(--brass)}
+  .legend ol{margin:8px 0 0 20px} .legend li{margin-bottom:4px}
+  .warn{background:rgba(194,47,57,.12);border-left:3px solid var(--ox);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14.5px}
+
+  /* game layout */
+  .game{display:grid;grid-template-columns:1fr 330px;gap:24px;align-items:start}
+  @media(max-width:900px){.game,.setup{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)!important}}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 16px}
+  .stat .n{font-family:var(--disp);font-size:32px;line-height:1}
+  .stat .l{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--fog);margin-top:6px}
+  .stat.alive .n{color:var(--moss)} .stat.jack .n{color:var(--ox)} .stat.dead .n{color:var(--ghost)} .stat.rnd .n{color:var(--brass)}
+  .banner{background:linear-gradient(90deg,rgba(194,47,57,.15),transparent);border-left:3px solid var(--ox);border-radius:8px;
+    padding:12px 16px;margin-bottom:16px;font-size:15.5px}
+  .banner b{color:var(--ox)}
+  .instruct{font-family:var(--disp);font-size:22px;letter-spacing:.02em;color:#fff;margin-bottom:4px}
+  .subinstruct{color:var(--fog);font-style:italic;font-size:15px;margin-bottom:14px;line-height:1.5}
+  .read{border-left:3px solid var(--brass);background:rgba(207,168,92,.07);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:17px;line-height:1.5}
+  .read .rl{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin-bottom:4px;font-style:normal}
+  .result{display:flex;align-items:center;gap:18px;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:16px}
+  .result .big{font-family:var(--disp);font-size:34px;line-height:1}
+  .result.isjack{border-color:var(--ox);background:rgba(194,47,57,.12)} .result.isjack .big{color:var(--ox)}
+  .result.notjack{border-color:var(--moss);background:rgba(147,185,141,.08)} .result.notjack .big{color:var(--moss)}
+  .result .how{color:var(--fog);font-size:15px}
+  .stagebar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .stagebar span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--fog-dim)}
+  .stagebar span.on{color:#fff;border-color:var(--brass);background:rgba(207,168,92,.16)}
+  .stagebar span.done{color:var(--fog)}
+
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+  .tile{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 10px 12px;
+    text-align:center;font-size:15.5px;min-height:76px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+  .tile.selectable{cursor:pointer}
+  .tile.selectable:hover{border-color:var(--brass);transform:translateY(-2px)}
+  .tile .nm{font-weight:500}
+  .tile .rl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--fog)}
+  .tile.r-jack{background:linear-gradient(180deg,rgba(194,47,57,.16),var(--panel))} .tile.r-jack .rl{color:var(--ox)}
+  .tile.r-lupescu .rl{color:var(--brass)} .tile.r-silas .rl{color:var(--ghost)} .tile.r-bod .rl{color:var(--moss)}
+  .tile.dead{opacity:.42;filter:grayscale(.5)} .tile.dead .nm{text-decoration:line-through;text-decoration-color:var(--fog-dim)}
+  .tile.sel-target{box-shadow:0 0 0 2px var(--ox),0 8px 22px rgba(194,47,57,.3);border-color:var(--ox)}
+  .tile.sel-check{box-shadow:0 0 0 2px var(--brass);border-color:var(--brass)}
+  .tile.sel-guard{box-shadow:0 0 0 2px var(--ghost);border-color:var(--ghost)}
+  .tile.accused{box-shadow:0 0 0 2px var(--ox);border-color:var(--ox)}
+  .tile.focus{box-shadow:0 0 0 3px var(--brass);border-color:var(--brass)}
+  .tile.quiet::before{content:"";position:absolute;top:8px;left:8px;width:7px;height:7px;border-radius:50%;background:var(--brass);opacity:.7}
+  .tile .spk{position:absolute;top:6px;right:8px;font-size:11.5px;color:var(--moss)}
+  .tile .tag{position:absolute;top:6px;right:8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+  .tile .tag.t{color:var(--ox)} .tile .tag.c{color:var(--brass)} .tile .tag.g{color:var(--ghost)}
+  .tile.unavail{opacity:.4}
+
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;align-items:center}
+  .act-label{width:100%;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--fog-dim);margin-top:6px}
+  .ttimer{font-family:var(--disp);font-size:26px;color:var(--brass);min-width:90px;padding:4px 12px;border:1px solid var(--line);border-radius:10px;text-align:center}
+  .ttimer.low{color:var(--ox);border-color:var(--ox)}
+
+  .record{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;position:sticky;top:18px}
+  .record h3{font-family:var(--disp);font-weight:400;font-size:20px;margin-bottom:4px}
+  .record .sh{color:var(--fog);font-size:13.5px;font-style:italic;margin-bottom:12px}
+  .log{max-height:52vh;overflow-y:auto;padding-right:6px}
+  .log .e{font-size:14px;line-height:1.5;padding:9px 0;border-bottom:1px dashed rgba(233,225,208,.1)}
+  .log .e:last-child{border-bottom:none}
+  .log .e .tg{font-family:var(--disp);font-size:13px;letter-spacing:.05em;color:var(--brass);display:block;margin-bottom:2px}
+  .log .e.death .tg{color:var(--ox)} .log .e.secret .tg{color:var(--ghost)} .log .e.verdict .tg{color:var(--ox)}
+  .log .e.secret{color:var(--fog)}
+  .log .empty{color:var(--fog-dim);font-style:italic;font-size:14px}
+
+  /* overlays */
+  .overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(5,4,3,.8);backdrop-filter:blur(6px);padding:24px}
+  .overlay.show{display:flex}
+  .modal{max-width:640px;width:100%;background:linear-gradient(180deg,var(--ink2),var(--ink));border:1px solid var(--line);border-radius:18px;
+    padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.6);max-height:calc(100vh - 48px);overflow-y:auto}
+  .modal h2{font-family:var(--disp);font-weight:400;font-size:32px;margin-bottom:6px;text-align:center}
+  .modal .sub{color:var(--fog);text-align:center;margin-bottom:16px}
+  .endstory{background:rgba(7,6,5,.5);border:1px solid var(--line);border-radius:10px;padding:14px 16px;max-height:36vh;overflow-y:auto;margin-bottom:16px;font-size:14.5px;line-height:1.55}
+  .endstory .line{margin-bottom:7px} .endstory .stg{color:var(--brass);font-family:var(--disp);margin-right:8px}
+  .modal .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+  .footnote{color:var(--fog-dim);font-size:13px;text-align:center;margin-top:30px;font-style:italic}
+
+  /* print slips */
+  #slips{display:none}
+  @media print{
+    body{background:#fff!important;color:#000}
+    body::after,.wrap,.overlay,#studentStage{display:none!important}
+    #slips{display:block!important;color:#000;font-family:Georgia,serif}
+    .slip-title{font-size:18px;margin:0 0 4px} .slip-hint{font-size:12px;margin:0 0 10px}
+    .slip-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+    .slip{border:1px solid #000;display:grid;grid-template-columns:1fr 2px 1.7fr;break-inside:avoid;page-break-inside:avoid;min-height:30mm}
+    .slip-name{font-size:16px;font-weight:bold;padding:8px;display:flex;align-items:center;justify-content:center;text-align:center}
+    .slip-fold{border-left:1px dashed #000}
+    .slip-role{padding:7px 9px;font-size:10.5px;line-height:1.35}
+    .slip-role b{display:block;font-size:13px;margin-bottom:2px}
+  }
+
+  /* =========================================================
+     CLASS VIEW (own window, projected)
+     ========================================================= */
+  #studentStage{display:none}
+  body.student-mode .wrap{display:none}
+  body.student-mode #studentStage{display:flex}
+  body.student-mode{overflow:hidden}
+  #studentStage{position:fixed;inset:0;z-index:3;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;padding:3vh 4vw 14vh;gap:1.8vh;overflow:hidden}
+  .sv{display:flex;flex-direction:column;align-items:center;gap:1.7vh;width:100%}
+  .s-hide{display:none!important}
+  .s-phase{font-family:var(--disp);letter-spacing:.1em;font-size:clamp(22px,3vw,42px);color:var(--brass)}
+  .s-phase.night{color:var(--ghost)}
+  .s-banner{font-style:italic;font-size:clamp(16px,1.9vw,27px);line-height:1.3;max-width:62ch}
+  .s-banner b{font-style:normal;color:var(--ox)}
+  .s-moon{font-size:clamp(80px,13vw,180px);line-height:1;color:var(--bone);filter:drop-shadow(0 0 40px rgba(236,228,211,.35));animation:glow 6s ease-in-out infinite}
+  @keyframes glow{0%,100%{filter:drop-shadow(0 0 26px rgba(236,228,211,.25))}50%{filter:drop-shadow(0 0 56px rgba(236,228,211,.5))}}
+  .s-night-text{font-family:var(--disp);font-size:clamp(20px,2.6vw,34px);color:var(--fog)}
+  .s-roles{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;font-size:clamp(15px,1.6vw,22px);color:var(--fog)}
+  .s-roles b{color:var(--bone);font-weight:600}
+  .s-steps{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .s-steps span{font-family:var(--disp);font-size:clamp(13px,1.3vw,19px);padding:6px 16px;border-radius:999px;border:1px solid var(--line);color:var(--fog-dim)}
+  .s-steps span.on{color:#fff;border-color:var(--brass);background:rgba(207,168,92,.18)}
+  .s-steps span.done{color:var(--fog)}
+  .s-grid{display:flex;flex-wrap:wrap;gap:clamp(8px,1.1vw,16px);justify-content:center;max-width:1500px}
+  .s-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(7px,1vw,14px) clamp(12px,1.4vw,22px);
+    min-width:clamp(100px,10vw,160px);font-size:clamp(16px,1.7vw,25px);position:relative}
+  .s-card .rl{font-family:var(--disp);font-size:clamp(12px,1.1vw,16px);letter-spacing:.06em;color:var(--fog);margin-top:4px}
+  .s-card.accused{border-color:var(--ox);box-shadow:0 0 0 3px var(--ox),0 0 36px rgba(194,47,57,.4);animation:acc 1.4s infinite}
+  @keyframes acc{50%{box-shadow:0 0 0 3px var(--ox),0 0 56px rgba(194,47,57,.6)}}
+  .s-card.r-jack{background:linear-gradient(180deg,rgba(194,47,57,.2),var(--panel))} .s-card.r-jack .rl{color:var(--ox)}
+  .s-card.dead{opacity:.55} .s-card.dead .nm{text-decoration:line-through;text-decoration-color:var(--fog-dim)}
+  .s-roster{display:flex;flex-wrap:wrap;gap:6px 26px;justify-content:center;font-size:clamp(16px,1.8vw,26px)}
+  .s-roster b{font-family:var(--disp);font-weight:400;color:var(--brass);letter-spacing:.04em;margin-right:8px}
+  .s-voices{font-size:clamp(14px,1.5vw,20px);color:var(--fog)}
+  .s-voices b{color:var(--moss)}
+  .s-invite{font-family:var(--disp);font-size:clamp(18px,2.1vw,30px);color:#fff;border:1px solid var(--brass);border-radius:12px;padding:6px 22px;background:rgba(207,168,92,.12)}
+  .s-live{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center}
+  .s-live:empty{display:none}
+  .s-focus-l{font-family:var(--disp);letter-spacing:.1em;font-size:clamp(16px,2vw,28px);color:var(--fog)}
+  .s-focus-n{font-family:var(--disp);font-size:clamp(46px,8vw,120px);line-height:1;color:#fff}
+  .s-focus-s{font-style:italic;font-size:clamp(17px,2.2vw,30px);color:var(--fog);max-width:40ch}
+  .s-focus-names{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+
+  .s-timer{display:inline-flex;align-items:baseline;gap:16px;
+    background:rgba(12,10,9,.9);border:1px solid var(--brass);border-radius:16px;padding:8px 26px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  .s-timer .tl{font-family:var(--disp);font-size:clamp(14px,1.6vw,22px);color:var(--fog)}
+  .s-timer .tv{font-family:var(--disp);font-size:clamp(28px,3.8vw,56px);line-height:1;color:var(--brass);min-width:3.2ch}
+  .s-timer.low{border-color:var(--ox)} .s-timer.low .tv{color:var(--ox)}
+  .s-timer.done .tv{color:var(--ox);animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.35}}
+
+  .s-stems{position:fixed;top:50%;right:2vw;transform:translateY(-50%);z-index:7;width:min(36ch,34vw);max-height:74vh;overflow:auto;
+    background:rgba(14,11,10,.95);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,1.5vw,22px);display:flex;flex-direction:column;gap:9px;
+    box-shadow:0 18px 50px rgba(0,0,0,.55);text-align:left}
+  .s-stems .st{font-family:var(--disp);font-size:clamp(16px,1.6vw,22px);color:var(--brass);text-align:center;margin-bottom:2px}
+  .s-stems .sl{font-size:clamp(14px,1.45vw,20px);line-height:1.3;background:rgba(233,225,208,.04);border:1px solid var(--line);border-left:3px solid var(--brass);border-radius:8px;padding:7px 12px}
+  .s-stems .sl i{display:block;font-style:normal;font-size:.68em;letter-spacing:.12em;text-transform:uppercase;color:var(--fog);margin-bottom:2px}
+  body.stems-on #studentStage{padding-right:calc(min(36ch,34vw) + 4vw)}
+
+  /* reveal */
+  .s-reveal .r-eye{font-family:var(--disp);letter-spacing:.12em;font-size:clamp(16px,2vw,26px);color:var(--fog-dim)}
+  .s-reveal .r-name{font-family:var(--disp);font-size:clamp(46px,7vw,100px);line-height:1;color:#fff}
+  .s-reveal.building .r-name{animation:rp 1.7s ease-in-out infinite}
+  @keyframes rp{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.035)}}
+  .s-reveal .r-dots{display:flex;gap:14px}
+  .s-reveal .r-dots span{width:13px;height:13px;border-radius:50%;background:var(--brass);opacity:.2;animation:rd 1.4s infinite}
+  .s-reveal .r-dots span:nth-child(2){animation-delay:.22s} .s-reveal .r-dots span:nth-child(3){animation-delay:.44s}
+  @keyframes rd{50%{opacity:.9;transform:translateY(-7px)}}
+  .s-reveal .r-verdict{font-family:var(--disp);font-size:clamp(34px,5.4vw,76px);line-height:1.05;opacity:0}
+  .s-reveal .r-sub{font-style:italic;font-size:clamp(17px,2.1vw,28px);color:var(--fog);max-width:42ch;opacity:0}
+  .s-reveal.is-jack .r-dots,.s-reveal.is-town .r-dots{visibility:hidden}
+  .s-reveal.is-jack .r-verdict{opacity:1;color:var(--ox);animation:slam .55s cubic-bezier(.2,1.4,.3,1);text-shadow:0 0 34px rgba(194,47,57,.55)}
+  .s-reveal.is-town .r-verdict{opacity:1;color:var(--ghost);animation:rise .8s ease-out}
+  .s-reveal.is-jack .r-sub,.s-reveal.is-town .r-sub{opacity:1;transition:opacity .6s .3s}
+  @keyframes slam{0%{transform:scale(1.7);opacity:0}55%{transform:scale(.93)}100%{transform:scale(1);opacity:1}}
+  @keyframes rise{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}
+  #studentStage.wash-jack{background:radial-gradient(circle at 50% 42%,rgba(150,16,26,.45),transparent 70%)}
+  #studentStage.wash-town{background:radial-gradient(circle at 50% 42%,rgba(60,80,104,.4),transparent 72%)}
+
+  .s-end-t{font-family:var(--disp);font-size:clamp(46px,7vw,100px);line-height:1}
+  .s-end-s{font-style:italic;font-size:clamp(18px,2.3vw,30px);color:var(--fog);max-width:34ch}
+  .s-reflect{border:1px solid var(--brass);border-radius:16px;padding:18px 26px;background:rgba(14,11,10,.9);text-align:left;max-width:min(1000px,90vw)}
+  .s-reflect .st{font-family:var(--disp);font-size:clamp(20px,2.4vw,32px);color:var(--brass);margin-bottom:8px;text-align:center}
+  .s-reflect li{font-size:clamp(17px,2vw,28px);margin:6px 0 6px 1.2em;line-height:1.3}
+
+  .s-graves{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center;align-items:flex-end;
+    padding:10px 3vw 14px;max-height:16vh;overflow:hidden;pointer-events:none}
+  .grave{transform:rotate(var(--tilt,0deg));transform-origin:bottom center;display:flex;flex-direction:column;align-items:center;gap:1px;
+    padding:8px 13px 6px;min-width:64px;border-radius:15px 15px 4px 4px;background:linear-gradient(180deg,#3b3a37,#262422);
+    border:1px solid rgba(233,225,208,.18);border-bottom:3px solid rgba(0,0,0,.35);box-shadow:0 6px 16px rgba(0,0,0,.45);color:#d4ccbd}
+  .grave .gn{font-family:var(--disp);font-size:clamp(13px,1.25vw,18px)}
+  .grave .gr{font-size:clamp(9px,.85vw,12px);letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+  .grave.jack{background:linear-gradient(180deg,#5c222b,#33131a);border-color:rgba(194,47,57,.5);color:#f2c6cc}
+  .snd-btn{position:fixed;left:18px;bottom:16px;z-index:30;font-family:var(--body);font-size:13px;background:rgba(10,8,7,.65);color:#e9e1d0;
+    border:1px solid rgba(233,225,208,.35);border-radius:18px;padding:8px 14px;opacity:.6}
+  .snd-btn:hover{opacity:1} .snd-btn.on{opacity:.3}
+  @media (prefers-reduced-motion:reduce){.s-moon,.s-card.accused,.s-reveal .r-name{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Find the <span>Jacks</span></h1>
+      <p>An inquest for the old town. Keep this screen to yourself.</p>
+    </div>
+    <div class="topright">
+      <button id="castBtn" class="castbtn hide" onclick="openStudentView()">Open class view &#9656;</button>
+      <button id="undoBtn" class="castbtn hide" onclick="undo()">Undo</button>
+      <div id="phaseTag" class="phase-tag">Setup</div>
+    </div>
+  </header>
+
+  <!-- SETUP -->
+  <section id="setup" class="setup">
+    <div class="card">
+      <h2>Gather the town</h2>
+      <p class="hint">Paste your class list, one name per line.</p>
+      <label for="names">The town</label>
+      <textarea id="names">Amara
+Ben
+Chidi
+Dara
+Esme
+Femi
+Gracie
+Hassan
+Imo
+Jay
+Kayla
+Leo
+Mara
+Niko</textarea>
+      <label for="jackCount">Jacks of All Trades</label>
+      <select id="jackCount"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+      <p class="legend" style="margin-top:6px;font-size:13.5px">About one Jack for every seven students works well.</p>
+      <div class="toggle" onclick="flip('optLupescu')"><input type="checkbox" id="optLupescu" checked onclick="event.stopPropagation()">
+        <div><div class="tt">Miss Lupescu</div><div class="td">Each night she sniffs out one person and learns whether they are a Jack.</div></div></div>
+      <div class="toggle" onclick="flip('optSilas')"><input type="checkbox" id="optSilas" checked onclick="event.stopPropagation()">
+        <div><div class="tt">Silas</div><div class="td">Each night he guards one person. The Jacks cannot take them that night.</div></div></div>
+      <div class="toggle" onclick="flip('optBod')"><input type="checkbox" id="optBod" checked onclick="event.stopPropagation()">
+        <div><div class="tt">Bod hides among the town</div><div class="td">If the Jacks take Bod, they win. Bod Fades and survives the first attack.</div></div></div>
+      <div style="margin-top:22px"><button class="btn primary" onclick="dealGame()">Deal the roles &#9656;</button></div>
+    </div>
+    <div class="card">
+      <h2>How the inquest works</h2>
+      <p class="hint">A reminder before you play.</p>
+      <p class="legend">
+        The <b class="ox">Jacks of All Trades</b> have come to the old town to find Bod. They look like anyone. Each night they take one person. Each day the town holds an inquest to unmask them.<br><br>
+        Every day follows the same order:
+      </p>
+      <ol class="legend">
+        <li><b>Debate.</b> The Chair opens the inquest and chooses who speaks.</li>
+        <li><b>Accusations.</b> Anyone may accuse, but someone must second it. Up to three go on trial.</li>
+        <li><b>Defences.</b> Each accused student gets a timed defence.</li>
+        <li><b>Ghost summary.</b> A student who has joined the graveyard sums up both sides.</li>
+        <li><b>Vote.</b> Hands up. The town casts out one person, or spares them all.</li>
+      </ol>
+      <p class="legend" style="margin-top:14px">The town wins when every Jack is unmasked. The Jacks win if they equal the rest of the town, or if they take Bod.</p>
+      <p class="legend" style="margin-top:14px;color:var(--fog-dim)">Tip: once the roles are dealt, tap <span class="br">Open class view</span> and drag that window onto the projector. It shows the town, the timer and the sentence stems, but never the secret roles.</p>
+    </div>
+  </section>
+
+  <!-- ROLES -->
+  <section id="roles" class="hide">
+    <div class="card">
+      <h2>The roles</h2>
+      <p class="hint">Only you can see this. Tap a student to change their role.</p>
+      <div id="roleSummary" class="legend"></div>
+      <div id="roleWarn" class="warn hide"></div>
+      <div class="tiles" id="roleTiles" style="margin-top:14px"></div>
+      <div class="actions">
+        <button class="btn primary" id="beginBtn" onclick="beginGame()">Night falls &#9656;</button>
+        <button class="btn" onclick="act(assignRoles)">Deal again</button>
+        <button class="btn brass" onclick="printSlips()">Print role slips</button>
+        <button class="btn ghost" onclick="backToSetup()">Back to the class list</button>
+      </div>
+      <p class="legend" style="margin-top:16px">To share roles, print the slips, fold each one so the role is hidden, and hand them out face down. Students must keep their role secret until they leave the game.</p>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="game hide">
+    <div>
+      <div class="stats">
+        <div class="stat alive"><div class="n" id="sAlive">0</div><div class="l">In the town</div></div>
+        <div class="stat jack"><div class="n" id="sJacks">0</div><div class="l">Jacks left</div></div>
+        <div class="stat dead"><div class="n" id="sDead">0</div><div class="l">In the graveyard</div></div>
+        <div class="stat rnd"><div class="n" id="sRound">1</div><div class="l" id="sRoundL">Night</div></div>
+      </div>
+      <div id="banner" class="banner hide"></div>
+      <div id="stagebar" class="stagebar hide"></div>
+      <div class="instruct" id="instruct"></div>
+      <div class="subinstruct" id="subinstruct"></div>
+      <div id="read" class="read hide"></div>
+      <div id="result" class="result hide"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="actions" id="actions"></div>
+    </div>
+    <aside class="record">
+      <h3>The town record</h3>
+      <p class="sh">Every night and every verdict. Lines marked secret are for your eyes only.</p>
+      <div class="log" id="log"></div>
+      <div style="margin-top:14px"><button class="btn ghost" style="width:100%" id="copyBtn" onclick="copyRecord()">Copy the record</button></div>
+    </aside>
+  </section>
+
+  <p class="footnote">Find the Jacks. A speaking and debate game for The Graveyard Book.</p>
+</div>
+
+<!-- END OVERLAY -->
+<div class="overlay" id="endOverlay">
+  <div class="modal">
+    <h2 id="endTitle"></h2>
+    <p class="sub" id="endSub"></p>
+    <div class="endstory" id="endStory"></div>
+    <div class="row">
+      <button class="btn brass" id="reflectBtn" onclick="toggleReflect()">Show reflection questions</button>
+      <button class="btn primary" onclick="copyRecord()">Copy the record</button>
+      <button class="btn ghost" onclick="closeEnd()">Close</button>
+      <button class="btn" onclick="playAgain()">Play again</button>
+    </div>
+  </div>
+</div>
+
+<div id="slips"></div>
+
+<!-- CLASS VIEW -->
+<div id="studentStage">
+  <div id="vWait" class="sv">
+    <div class="s-moon">&#9790;</div>
+    <div class="s-phase">Find the Jacks</div>
+    <div class="s-night-text">Waiting for night to fall...</div>
+  </div>
+  <div id="vNight" class="sv s-hide">
+    <div class="s-moon">&#9790;</div>
+    <div class="s-phase night" id="vNightLabel">Night</div>
+    <div class="s-night-text">The old town sleeps. Heads down, eyes closed.</div>
+    <div class="s-night-text" style="color:var(--ox)">Somewhere, a Jack is awake.</div>
+  </div>
+  <div id="vDay" class="sv s-hide">
+    <div class="s-phase" id="vDayLabel">Day</div>
+    <div class="s-banner" id="vBanner"></div>
+    <div class="s-steps" id="vSteps"></div>
+    <div class="s-roster" id="vRoster"></div>
+    <div class="s-live"><div class="s-timer s-hide" id="vTimer"><span class="tl" id="vTimerL"></span><span class="tv" id="vTimerV"></span></div><div class="s-invite s-hide" id="vInvite"></div></div>
+    <div id="vFocus" class="sv s-hide"></div>
+    <div class="s-grid" id="vGrid"></div>
+    <div class="s-voices" id="vVoices"></div>
+  </div>
+  <div id="vReveal" class="sv s-reveal s-hide">
+    <div class="r-eye" id="rEye">The town has spoken</div>
+    <div class="r-name" id="rName"></div>
+    <div class="r-dots"><span></span><span></span><span></span></div>
+    <div class="r-verdict" id="rVerdict"></div>
+    <div class="r-sub" id="rSub"></div>
+  </div>
+  <div id="vEnd" class="sv s-hide">
+    <div class="s-end-t" id="vEndT"></div>
+    <div class="s-end-s" id="vEndS"></div>
+    <div class="s-reflect s-hide" id="vReflect"></div>
+    <div class="s-grid" id="vEndGrid"></div>
+  </div>
+  <div class="s-stems s-hide" id="vStems"></div>
+  <div class="s-graves" id="vGraves"></div>
+</div>
+
+<script>
+/* ===================== HELPERS ===================== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
+const fill=(t,n)=>t.split('[name]').join(n);
+function joinNames(a){ if(!a.length)return ''; if(a.length===1)return a[0]; return a.slice(0,-1).join(', ')+' and '+a[a.length-1]; }
+function flip(id){ const c=$(id); c.checked=!c.checked; }
+
+/* ===================== CONTENT ===================== */
+const ROLES={
+  town:{name:'Townsperson',short:'Town',desc:'You are an ordinary member of the old town. You do not know who the Jacks are. Listen carefully, ask questions and vote to unmask them.'},
+  jack:{name:'Jack of All Trades',short:'Jack',desc:'You are one of the Jacks of All Trades. Each night, wake with the other Jacks and silently choose someone to take. By day, blend in. The Jacks win if they take Bod, or if they equal the rest of the town.'},
+  lupescu:{name:'Miss Lupescu',short:'Lupescu',desc:'You are Miss Lupescu, a Hound of God. Each night, point at one person. Your teacher will nod if they are a Jack and shake their head if they are not. Use what you learn carefully.'},
+  silas:{name:'Silas',short:'Silas',desc:'You are Silas, Bod’s guardian. Each night, point at one person to guard. The Jacks cannot take them that night. You cannot guard the same person two nights in a row.'},
+  bod:{name:'Bod',short:'Bod',desc:'You are Bod. The Jacks are hunting you. If they take you, or the town casts you out, the Jacks win. The first time the Jacks come for you, you will Fade and survive. Should you tell the town who you are?'}
+};
+const ROLE_ORDER=['town','jack','lupescu','silas','bod'];
+const ROLE_PHRASE={town:'a townsperson',jack:'a Jack of All Trades',lupescu:'Miss Lupescu',silas:'Silas',bod:'Bod'};
+
+const NIGHT_DEATH=[
+  "[name]'s front door was found wide open at dawn, and the house was empty.",
+  "A cold wind blew down [name]'s street in the night. By morning, [name] was gone.",
+  "Only [name]'s scarf was found, caught on the graveyard railings.",
+  "The lamplighter saw a tall man in a dark coat outside [name]'s window. Now [name] is gone.",
+  "[name]'s chair is empty at breakfast. Somewhere in the town, a Jack is smiling.",
+  "Footprints lead from [name]'s gate towards the old town, and then simply stop."
+];
+const DAWN_DEATH=[
+  "Dawn. <b>[name]</b> has been taken, and now rests in the graveyard.",
+  "Morning comes grey and cold. <b>[name]</b> did not live to see it.",
+  "The town wakes and slowly understands that <b>[name]</b> is missing."
+];
+const DAWN_SAFE=[
+  "Dawn. The Jacks came for someone in the night, but found only shadows. Everyone wakes.",
+  "Morning. Somebody had a very narrow escape last night, and nobody is saying who.",
+  "Dawn. Footprints circle a house and stop at the door. Whoever lives there is still here."
+];
+const STEMS={
+  Accuse:["I suspect ___, because ___.","My evidence against ___ is that ___.","Mr Frost seemed kind too. ___ worries me because ___."],
+  Build:["I agree with ___, and I would add that ___.","Building on what ___ said, ___.","That links to what ___ noticed earlier: ___."],
+  Challenge:["I disagree with ___, because ___.","That does not prove ___ is a Jack, because ___.","Another way to see it is ___."],
+  Question:["___, why did you ___?","What evidence do you have that ___?","If ___ is a Jack, why would they ___?"],
+  Defend:["I am not a Jack, and here is my evidence: ___.","If I were a Jack, I would not have ___.","The person who gains most from accusing me is ___."],
+  Summarise:["So far, the strongest case is against ___, because ___.","The town seems to agree that ___, but not that ___.","The best argument I have heard today is ___."]
+};
+const STAGES=[['debate','Debate'],['accuse','Accusations'],['defence','Defences'],['summary','Ghost summary'],['vote','Vote']];
+const REFLECT=[
+  "Which argument changed your mind? Why did it work?",
+  "Who was the most convincing speaker? What exactly did they do?",
+  "Mr Frost fooled Bod in the novel. How did our Jacks fool the town?",
+  "What would you say differently next time?"
+];
+
+/* ===================== STATE ===================== */
+function fresh(){ return {phase:'setup',players:[],opts:{jacks:2,lupescu:true,silas:true,bod:true},round:1,nightStep:0,
+  night:{target:null,check:null,guard:null},lastGuard:null,bodFaded:false,day:null,dawnText:'',log:[],stemsOn:false,stems:[],
+  timer:null,reveal:null,end:null,reflect:false,chairsUsed:[],ghostsUsed:[]}; }
+let S=fresh();
+let undoStack=[];
+function snap(){ undoStack.push(JSON.stringify(S)); if(undoStack.length>50)undoStack.shift(); }
+function act(fn){ snap(); fn(); render(); }
+function undo(){ if(!undoStack.length)return; S=JSON.parse(undoStack.pop()); $('endOverlay').classList.toggle('show',S.phase==='end'); if(S.phase==='end')fillEnd(); render(); }
+function addLog(type,tag,text){ S.log.push({type,tag,text}); }
+
+/* ===================== SETUP AND ROLES ===================== */
+function dealGame(){
+  const names=$('names').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(names.length<5){ alert('Add at least five names to play.'); return; }
+  const o={jacks:parseInt($('jackCount').value,10),lupescu:$('optLupescu').checked,silas:$('optSilas').checked,bod:$('optBod').checked};
+  const specials=(o.lupescu?1:0)+(o.silas?1:0)+(o.bod?1:0);
+  if(o.jacks*2>=names.length){ alert('There are too many Jacks for this many students. Choose fewer Jacks.'); return; }
+  if(o.jacks+specials>=names.length){ alert('There are too many special roles for this many students. Add names or switch a role off.'); return; }
+  act(()=>{
+    S.opts=o;
+    S.players=names.map((n,i)=>({id:i,name:n,role:'town',alive:true,cause:null,spoke:0,spokeToday:0}));
+    assignRoles();
+    S.phase='roles';
+  });
+}
+function assignRoles(){
+  S.players.forEach(p=>p.role='town');
+  const ids=shuffle(S.players.map(p=>p.id)); let k=0;
+  for(let i=0;i<S.opts.jacks;i++) S.players[ids[k++]].role='jack';
+  if(S.opts.lupescu) S.players[ids[k++]].role='lupescu';
+  if(S.opts.silas) S.players[ids[k++]].role='silas';
+  if(S.opts.bod) S.players[ids[k++]].role='bod';
+}
+function cycleRole(id){ act(()=>{ const p=S.players[id]; p.role=ROLE_ORDER[(ROLE_ORDER.indexOf(p.role)+1)%ROLE_ORDER.length]; }); }
+function roleCount(r){ return S.players.filter(p=>p.role===r).length; }
+function rolesProblem(){
+  const j=roleCount('jack');
+  if(j===0) return 'There must be at least one Jack.';
+  if(j*2>=S.players.length) return 'There are too many Jacks. The Jacks would win straight away.';
+  for(const r of ['lupescu','silas','bod']) if(roleCount(r)>1) return 'Only one student can be '+ROLES[r].name+'.';
+  return '';
+}
+function backToSetup(){ act(()=>{ S.phase='setup'; }); }
+function printSlips(){
+  const box=$('slips');
+  box.innerHTML='<h1 class="slip-title">Find the Jacks: role slips</h1><p class="slip-hint">Cut along the solid lines. Fold along the dashed line so the role is hidden inside.</p><div class="slip-grid">'+
+    S.players.map(p=>`<div class="slip"><div class="slip-name">${esc(p.name)}</div><div class="slip-fold"></div><div class="slip-role"><b>${ROLES[p.role].name}</b>${ROLES[p.role].desc}</div></div>`).join('')+'</div>';
+  window.print();
+}
+function beginGame(){
+  const pr=rolesProblem(); if(pr){ alert(pr); return; }
+  act(()=>{
+    S.round=1; S.log=[]; S.bodFaded=false; S.lastGuard=null; S.chairsUsed=[]; S.ghostsUsed=[];
+    S.players.forEach(p=>{p.alive=true;p.cause=null;p.spoke=0;p.spokeToday=0;});
+    addLog('start','The night begins','The Jacks of All Trades have come to the old town, looking for Bod. They look like anyone. Tonight, they begin their search.');
+    startNight();
+  });
+}
+
+/* ===================== NIGHT ===================== */
+function startNight(){ S.phase='night'; S.nightStep=0; S.night={target:null,check:null,guard:null}; S.day=null; S.timer=null; S.reveal=null; S.stemsOn=false; }
+function hasLiving(r){ return S.players.some(p=>p.role===r&&p.alive); }
+function nightSteps(){ const st=['sleep','jacks']; if(hasLiving('lupescu'))st.push('lupescu'); if(hasLiving('silas'))st.push('silas'); st.push('wake'); return st; }
+function curStep(){ return nightSteps()[S.nightStep]; }
+const CLOSE={jacks:'Jacks, close your eyes.',lupescu:'Miss Lupescu, close your eyes.',silas:'Silas, close your eyes.'};
+function nightRead(){
+  const steps=nightSteps(), k=steps[S.nightStep], prev=steps[S.nightStep-1], pre=(prev&&CLOSE[prev])?CLOSE[prev]+' ':'';
+  if(k==='sleep') return 'Everyone, heads down and eyes closed. The old town goes to sleep.';
+  if(k==='jacks') return 'Jacks, open your eyes. Look at each other. Silently agree on one person to take tonight, and point to them.';
+  if(k==='lupescu') return pre+'Miss Lupescu, open your eyes. Point at one person whose secret you want to sniff out.';
+  if(k==='silas') return pre+'Silas, open your eyes. Point at one person to guard tonight.';
+  return pre+'Everyone, open your eyes. The night is over.';
+}
+function nightSelectable(p){
+  const k=curStep(); if(!p.alive)return false;
+  if(k==='jacks') return p.role!=='jack';
+  if(k==='lupescu') return p.role!=='lupescu';
+  if(k==='silas') return p.id!==S.lastGuard;
+  return false;
+}
+function nightPick(id){ act(()=>{ const k=curStep();
+  if(k==='jacks') S.night.target=(S.night.target===id?null:id);
+  else if(k==='lupescu') S.night.check=(S.night.check===id?null:id);
+  else if(k==='silas') S.night.guard=(S.night.guard===id?null:id); }); }
+function nightReady(){ const k=curStep(); if(k==='jacks')return S.night.target!=null; if(k==='lupescu')return S.night.check!=null; if(k==='silas')return S.night.guard!=null; return true; }
+function nextNightStep(){ if(!nightReady())return; act(()=>{
+  const k=curStep();
+  if(k==='lupescu'){ const c=S.players[S.night.check]; addLog('secret','Night '+S.round+' (secret)',`Miss Lupescu sniffed out ${c.name}: ${c.role==='jack'?'a Jack':'not a Jack'}.`); }
+  S.nightStep++; }); }
+function dawn(){ act(()=>{
+  const t=S.players[S.night.target];
+  S.lastGuard=S.night.guard;
+  let died=null;
+  if(S.night.guard===t.id){ addLog('secret','Night '+S.round+' (secret)',`The Jacks came for ${t.name}, but Silas was guarding them.`); }
+  else if(t.role==='bod'&&!S.bodFaded){ S.bodFaded=true; addLog('secret','Night '+S.round+' (secret)',`The Jacks came for ${t.name}, but Bod Faded and slipped away. Bod cannot Fade again.`); }
+  else { t.alive=false; t.cause='night'; died=t; }
+  if(died){ S.dawnText=fill(pick(DAWN_DEATH),esc(died.name)); addLog('death','Night '+S.round,fill(pick(NIGHT_DEATH),died.name)+` ${died.name} was ${ROLE_PHRASE[died.role]}.`); }
+  else { S.dawnText=pick(DAWN_SAFE); addLog('night','Night '+S.round,'The Jacks came for someone in the night, but found only shadows.'); }
+  if(died&&died.role==='bod'){ endGame('bodTaken'); return; }
+  if(checkWin()) return;
+  startDay();
+}); }
+
+/* ===================== DAY ===================== */
+function pickChair(){ const alive=S.players.filter(p=>p.alive); const fresh=alive.filter(p=>!S.chairsUsed.includes(p.id)); const c=pick(fresh.length?fresh:alive); S.chairsUsed.push(c.id); return c.id; }
+function pickGhost(){ const dead=S.players.filter(p=>!p.alive); if(!dead.length)return null; const fresh=dead.filter(p=>!S.ghostsUsed.includes(p.id)); const g=pick(fresh.length?fresh:dead); S.ghostsUsed.push(g.id); return g.id; }
+function startDay(){
+  S.phase='day'; S.players.forEach(p=>p.spokeToday=0);
+  S.day={stage:'debate',chair:pickChair(),ghost:pickGhost(),accused:[],defIdx:0,condemned:null,invite:null};
+  S.stems=drawStems('debate'); S.timer=null; S.reveal=null;
+}
+function drawStems(stage){
+  if(stage==='defence') return STEMS.Defend.map(t=>({cat:'Defend',text:t})).concat([{cat:'Challenge',text:pick(STEMS.Challenge)}]);
+  if(stage==='summary') return STEMS.Summarise.map(t=>({cat:'Summarise',text:t}));
+  if(stage==='accuse') return STEMS.Accuse.map(t=>({cat:'Accuse',text:t})).concat([{cat:'Question',text:pick(STEMS.Question)}]);
+  return ['Accuse','Build','Challenge','Question','Summarise'].map(c=>({cat:c,text:pick(STEMS[c])}));
+}
+function setStage(st){ S.day.stage=st; S.timer=null; S.day.invite=null; S.stems=drawStems(st); }
+function dayTap(id){
+  const st=S.day.stage, p=S.players[id];
+  if(st==='debate'){ act(()=>{ p.spoke++; p.spokeToday++; if(S.day.invite===p.name)S.day.invite=null; }); return; }
+  if(st==='accuse'){ if(!p.alive)return; act(()=>{ const a=S.day.accused, i=a.indexOf(id); if(i>=0)a.splice(i,1); else if(a.length<3)a.push(id); }); return; }
+  if(st==='defence'||st==='summary'){ act(()=>{ p.spoke++; p.spokeToday++; }); return; }
+  if(st==='vote'){ if(!S.day.accused.includes(id))return; act(()=>{ S.day.condemned=(S.day.condemned===id?null:id); }); }
+}
+function toAccuse(){ act(()=>setStage('accuse')); }
+function toDebate(){ act(()=>setStage('debate')); }
+function toDefence(){ if(!S.day.accused.length)return; act(()=>{ setStage('defence'); S.day.defIdx=0;
+  addLog('day','Day '+S.round,`${joinNames(S.day.accused.map(id=>S.players[id].name))} ${S.day.accused.length>1?'are':'is'} put on trial.`); }); }
+function nextDefendant(){ act(()=>{ if(S.day.defIdx<S.day.accused.length-1){ S.day.defIdx++; S.timer=null; } else if(S.day.ghost!=null) setStage('summary'); else { setStage('vote'); S.stemsOn=false; } }); }
+function toVote(){ act(()=>{ setStage('vote'); S.stemsOn=false; }); }
+function castOut(){ const id=S.day.condemned; if(id==null)return; act(()=>{
+  const p=S.players[id]; p.alive=false; p.cause='verdict';
+  const verb=p.role==='jack'?'The mask slipped.':(p.role==='bod'?'The town has cast out the one person it should have protected.':'The real Jacks are still here.');
+  addLog('verdict','Day '+S.round,`The town cast out ${p.name}. ${p.name} was ${ROLE_PHRASE[p.role]}. ${verb}`);
+  S.day.stage='verdict'; S.timer=null; S.stemsOn=false;
+  S.reveal={key:Date.now(),name:p.name,role:p.role,spared:false};
+}); }
+function spareAll(){ act(()=>{ addLog('verdict','Day '+S.round,'The town could not agree. No one was cast out today.'); S.day.stage='verdict'; S.timer=null; S.stemsOn=false; S.reveal={key:Date.now(),spared:true}; }); }
+function afterVerdict(){ act(()=>{
+  const r=S.reveal;
+  if(r&&!r.spared&&r.role==='bod'){ endGame('bodCast'); return; }
+  if(checkWin()) return;
+  S.round++; startNight();
+}); }
+function inviteVoice(){ act(()=>{ const alive=S.players.filter(p=>p.alive); const quiet=alive.filter(p=>p.spokeToday===0); S.day.invite=pick(quiet.length?quiet:alive).name; }); }
+function toggleStems(){ act(()=>{ S.stemsOn=!S.stemsOn; }); }
+function newStems(){ act(()=>{ S.stems=drawStems(S.day.stage); S.stemsOn=true; }); }
+
+/* ===================== TIMER ===================== */
+function startTimer(sec,label){ S.timer={end:Date.now()+sec*1000,total:sec,label}; render(); }
+function stopTimer(){ S.timer=null; render(); }
+function fmt(ms){ const s=Math.max(0,Math.ceil(ms/1000)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function tickTeacher(){ const el=$('tTimer'); if(!el||!S.timer)return; const left=S.timer.end-Date.now(); el.textContent=left>0?fmt(left):'Time'; el.classList.toggle('low',left<=5000); }
+
+/* ===================== WIN AND END ===================== */
+function checkWin(){
+  const alive=S.players.filter(p=>p.alive), j=alive.filter(p=>p.role==='jack').length;
+  if(j===0){ endGame('town'); return true; }
+  if(j>=alive.length-j){ endGame('jacks'); return true; }
+  return false;
+}
+function endGame(kind){
+  const T={town:['The Town Survives',S.players.some(p=>p.role==='bod')?'Every Jack has been unmasked. Bod is safe, for now.':'Every Jack has been unmasked. The old town can sleep again.'],
+    jacks:['The Jacks Win','The Jacks now equal the rest of the town. No one is left to stop them.'],
+    bodTaken:['The Jacks Win','The Jacks found Bod in the night. The graveyard could not keep Bod safe.'],
+    bodCast:['The Jacks Win','The town cast out Bod by mistake. Bod has nowhere left to hide.']}[kind];
+  S.phase='end'; S.end={kind,title:T[0],sub:T[1]}; S.timer=null; S.stemsOn=false; S.reflect=false;
+  addLog(kind==='town'?'start':'death','The end',T[1]);
+  const quiet=S.players.filter(p=>p.spoke===0).map(p=>p.name);
+  addLog('secret','Voices (teacher only)',`${S.players.length-quiet.length} of ${S.players.length} students were counted speaking at least once.`+(quiet.length?` Not counted: ${joinNames(quiet)}.`:''));
+  fillEnd(); $('endOverlay').classList.add('show');
+}
+function fillEnd(){
+  if(!S.end)return;
+  $('endTitle').textContent=S.end.title; $('endTitle').style.color=S.end.kind==='town'?'var(--moss)':'var(--ox)';
+  $('endSub').textContent=S.end.sub;
+  $('endStory').innerHTML=S.log.map(e=>`<div class="line"><span class="stg">${esc(e.tag)}</span>${esc(e.text)}</div>`).join('');
+  $('reflectBtn').textContent=S.reflect?'Hide reflection questions':'Show reflection questions';
+}
+function closeEnd(){ $('endOverlay').classList.remove('show'); }
+function toggleReflect(){ S.reflect=!S.reflect; fillEnd(); render(); }
+function playAgain(){ S=fresh(); undoStack=[]; $('endOverlay').classList.remove('show'); render(); }
+
+/* ===================== RECORD ===================== */
+function renderLog(){
+  const el=$('log');
+  if(!S.log.length){ el.innerHTML='<div class="empty">The night has not begun.</div>'; return; }
+  el.innerHTML=S.log.map(e=>`<div class="e ${e.type}"><span class="tg">${esc(e.tag)}</span>${esc(e.text)}</div>`).join('');
+  el.scrollTop=el.scrollHeight;
+}
+function copyRecord(){
+  const txt='FIND THE JACKS: the town record\n\n'+S.log.map(e=>`[${e.tag}] ${e.text}`).join('\n');
+  const done=()=>{ const b=$('copyBtn'); if(b){ const o=b.textContent; b.textContent='Copied'; setTimeout(()=>b.textContent=o,1500); } };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(fallback); else fallback();
+  function fallback(){ const t=document.createElement('textarea'); t.value=txt; document.body.appendChild(t); t.select(); try{document.execCommand('copy');}catch(e){} t.remove(); done(); }
+}
+
+/* ===================== RENDER (teacher) ===================== */
+function render(){
+  const ph=S.phase;
+  $('setup').classList.toggle('hide',ph!=='setup');
+  $('roles').classList.toggle('hide',ph!=='roles');
+  $('game').classList.toggle('hide',!['night','day','end'].includes(ph));
+  $('castBtn').classList.toggle('hide',ph==='setup');
+  $('undoBtn').classList.toggle('hide',ph==='setup'); $('undoBtn').disabled=!undoStack.length;
+  const pt=$('phaseTag');
+  pt.className='phase-tag'+(ph==='night'?' night':'');
+  pt.textContent={setup:'Setup',roles:'The roles',night:'Night '+S.round,day:'Day '+S.round,end:'The end'}[ph];
+  if(ph==='roles') renderRoles();
+  if(['night','day','end'].includes(ph)) renderGame();
+  pushStudent();
+}
+function renderRoles(){
+  const c={}; ROLE_ORDER.forEach(r=>c[r]=roleCount(r));
+  const parts=[`<b class="ox">${c.jack} Jack${c.jack===1?'':'s'}</b>`];
+  ['lupescu','silas','bod'].forEach(r=>{ if(c[r]) parts.push(`<b>${ROLES[r].name}</b>`); });
+  parts.push(`${c.town} townsfolk`);
+  $('roleSummary').innerHTML=parts.join(' &middot; ');
+  const pr=rolesProblem(); $('roleWarn').textContent=pr; $('roleWarn').classList.toggle('hide',!pr); $('beginBtn').disabled=!!pr;
+  const box=$('roleTiles'); box.innerHTML='';
+  S.players.forEach(p=>{ const t=document.createElement('div'); t.className='tile selectable r-'+p.role;
+    t.innerHTML=`<div class="nm">${esc(p.name)}</div><div class="rl">${ROLES[p.role].name}</div>`; t.onclick=()=>cycleRole(p.id); box.appendChild(t); });
+}
+function renderGame(){
+  const ph=S.phase, alive=S.players.filter(p=>p.alive);
+  $('sAlive').textContent=alive.length;
+  $('sJacks').textContent=alive.filter(p=>p.role==='jack').length;
+  $('sDead').textContent=S.players.length-alive.length;
+  $('sRound').textContent=S.round; $('sRoundL').textContent=ph==='night'?'Night':'Day';
+  const ban=$('banner'); if(ph==='day'&&S.dawnText){ ban.innerHTML=S.dawnText; ban.classList.remove('hide'); } else ban.classList.add('hide');
+  const ins=$('instruct'), sub=$('subinstruct'), read=$('read'), res=$('result'), bar=$('stagebar');
+  read.classList.add('hide'); res.classList.add('hide'); bar.classList.add('hide');
+  const A=$('actions'); A.innerHTML='';
+  const add=(label,cls,fn,dis)=>{ const b=document.createElement('button'); b.className='btn '+cls; b.textContent=label; b.onclick=fn; if(dis)b.disabled=true; A.appendChild(b); return b; };
+  const lab=t=>{ const d=document.createElement('div'); d.className='act-label'; d.textContent=t; A.appendChild(d); };
+  const timerBtns=(list)=>{ list.forEach(([s,l])=>add(l,'brass small',()=>startTimer(s,currentTimerLabel()))); if(S.timer){ const t=document.createElement('div'); t.className='ttimer'; t.id='tTimer'; A.appendChild(t); add('Stop timer','ghost small',stopTimer); tickTeacher(); } };
+  let selectable=()=>false, onTap=null, decorate=()=>'';
+
+  if(ph==='night'){
+    const k=curStep();
+    ins.textContent={sleep:'Night falls.',jacks:'The Jacks wake.',lupescu:'Miss Lupescu wakes.',silas:'Silas wakes.',wake:'The night ends.'}[k];
+    sub.textContent={sleep:'Dim the lights. Wait until every head is down.',jacks:'Tap the person the Jacks point to.',lupescu:'Tap the person Miss Lupescu points to, then nod or shake your head.',silas:'Tap the person Silas points to. He cannot guard the same person two nights in a row.',wake:'When every eye is open, let dawn break.'}[k];
+    read.innerHTML='<span class="rl">Read aloud</span>'+esc(nightRead()); read.classList.remove('hide');
+    if(k==='lupescu'&&S.night.check!=null){ const c=S.players[S.night.check], j=c.role==='jack';
+      res.className='result '+(j?'isjack':'notjack'); res.innerHTML=`<div class="big">${j?'A Jack':'Not a Jack'}</div><div class="how">${esc(c.name)}. ${j?'Nod your head.':'Shake your head.'}</div>`; res.classList.remove('hide'); }
+    selectable=nightSelectable; onTap=nightPick;
+    decorate=p=>{ let c=''; if(S.night.target===p.id)c+=' sel-target'; if(S.night.check===p.id&&k==='lupescu')c+=' sel-check'; if(S.night.guard===p.id&&k==='silas')c+=' sel-guard'; return c; };
+    if(k==='wake') add('Dawn breaks ▸','primary',dawn);
+    else add(k==='sleep'?'Wake the Jacks ▸':'Next ▸','primary',nextNightStep,!nightReady());
+  }
+  else if(ph==='day'){
+    const d=S.day, st=d.stage, chair=S.players[d.chair], ghost=d.ghost!=null?S.players[d.ghost]:null;
+    if(st!=='verdict'){
+      bar.innerHTML=STAGES.filter(s=>s[0]!=='summary'||ghost).map(s=>{ const order=STAGES.findIndex(x=>x[0]===st), me=STAGES.findIndex(x=>x[0]===s[0]); return `<span class="${s[0]===st?'on':(me<order?'done':'')}">${s[1]}</span>`; }).join('');
+      bar.classList.remove('hide');
+    }
+    const inv=d.invite?` The Chair has invited ${d.invite} to speak.`:'';
+    if(st==='debate'){
+      ins.textContent='Day '+S.round+'. The inquest opens.';
+      sub.textContent=`${chair.name} is today's Chair. They open the debate and choose who speaks next. Tap a student each time they speak to count their voice. A gold dot marks anyone not yet heard today.${inv}`;
+      selectable=()=>true; onTap=dayTap;
+      add('Next: accusations ▸','primary',toAccuse);
+      lab('Speaking'); add(S.stemsOn?'Hide sentence stems':'Show sentence stems','brass'+(S.stemsOn?' on':''),toggleStems); add('New stems','brass',newStems); add('Invite a new voice','brass',inviteVoice);
+      lab('Timer'); timerBtns([[60,'1 min'],[120,'2 min']]);
+    } else if(st==='accuse'){
+      ins.textContent='Accusations.';
+      sub.textContent=`Anyone may accuse, but someone else must second it. Tap up to three students to put them on trial. ${d.accused.length} of 3 chosen.${inv}`;
+      selectable=p=>p.alive; onTap=dayTap;
+      add('Next: defences ▸','primary',toDefence,!d.accused.length);
+      add('Back to the debate','ghost',toDebate);
+      lab('Speaking'); add(S.stemsOn?'Hide sentence stems':'Show sentence stems','brass'+(S.stemsOn?' on':''),toggleStems); add('Invite a new voice','brass',inviteVoice);
+    } else if(st==='defence'){
+      const def=S.players[d.accused[d.defIdx]];
+      ins.textContent='Defence: '+def.name+'.';
+      sub.textContent=`${def.name} answers the accusation while everyone else listens. Defendant ${d.defIdx+1} of ${d.accused.length}.`;
+      selectable=()=>true; onTap=dayTap;
+      const last=d.defIdx>=d.accused.length-1;
+      add(last?(ghost?'Next: ghost summary ▸':'Next: the vote ▸'):'Next defendant ▸','primary',nextDefendant);
+      lab('Timer'); timerBtns([[30,'30 sec'],[60,'60 sec']]);
+      lab('Speaking'); add(S.stemsOn?'Hide sentence stems':'Show sentence stems','brass'+(S.stemsOn?' on':''),toggleStems);
+    } else if(st==='summary'){
+      ins.textContent='The ghost speaks.';
+      sub.textContent=`${ghost.name} speaks for the graveyard. They sum up the strongest case for and against each person on trial. Ghosts must not reveal anything secret.`;
+      selectable=()=>true; onTap=dayTap;
+      add('Next: the vote ▸','primary',toVote);
+      lab('Timer'); timerBtns([[45,'45 sec'],[60,'60 sec']]);
+      lab('Speaking'); add(S.stemsOn?'Hide sentence stems':'Show sentence stems','brass'+(S.stemsOn?' on':''),toggleStems);
+    } else if(st==='vote'){
+      ins.textContent='The vote.';
+      sub.textContent='Read each name on trial and count the hands. Tap the student the town casts out, or spare them all if there is no clear majority.';
+      selectable=p=>d.accused.includes(p.id); onTap=dayTap;
+      const c=d.condemned!=null?S.players[d.condemned]:null;
+      add(c?'Cast out '+c.name+' ▸':'Cast out ▸','primary',castOut,!c);
+      add('Spare them all','ghost',spareAll);
+    } else if(st==='verdict'){
+      ins.textContent='The verdict.';
+      sub.textContent=S.reveal&&!S.reveal.spared?'Let the reveal play on the class screen, then let night fall.':'No one is cast out today.';
+      const r=S.reveal, ending=(r&&!r.spared&&r.role==='bod')||wouldEnd();
+      add(ending?'See the ending ▸':'Night falls ▸','primary',afterVerdict);
+    }
+    decorate=p=>{ let c=''; if(d.accused.includes(p.id))c+=' accused'; if(st==='defence'&&d.accused[d.defIdx]===p.id)c+=' focus'; if(st==='vote'&&d.condemned===p.id)c+=' sel-target'; if(p.alive&&p.spokeToday===0&&['debate','accuse'].includes(st))c+=' quiet'; return c; };
+  }
+  else if(ph==='end'){
+    ins.textContent=S.end.title+'.'; sub.textContent=S.end.sub;
+    add('Show the ending','primary',()=>{ fillEnd(); $('endOverlay').classList.add('show'); });
+    add(S.reflect?'Hide reflection questions':'Show reflection questions','brass',toggleReflect);
+    add('Play again','ghost',playAgain);
+  }
+
+  const box=$('tiles'); box.innerHTML='';
+  S.players.forEach(p=>{
+    const t=document.createElement('div'); const can=ph!=='end'&&selectable(p);
+    const needsPick=ph==='night'&&['jacks','lupescu','silas'].includes(curStep());
+    t.className='tile r-'+p.role+(p.alive?'':' dead')+(can?' selectable':'')+(needsPick&&!can&&p.alive?' unavail':'')+decorate(p);
+    let tag='';
+    if(ph==='night'){ if(S.night.target===p.id)tag='<span class="tag t">Target</span>'; else if(S.night.guard===p.id)tag='<span class="tag g">Guarded</span>'; else if(S.night.check===p.id)tag='<span class="tag c">Checked</span>'; }
+    else if(ph==='day'&&p.spokeToday) tag=`<span class="spk">spoke ×${p.spokeToday}</span>`;
+    t.innerHTML=`${tag}<div class="nm">${esc(p.name)}</div><div class="rl">${p.alive?ROLES[p.role].name:'Graveyard · '+ROLES[p.role].short}</div>`;
+    if(can&&onTap) t.onclick=()=>onTap(p.id);
+    box.appendChild(t);
+  });
+  renderLog();
+}
+function wouldEnd(){ const alive=S.players.filter(p=>p.alive), j=alive.filter(p=>p.role==='jack').length; return j===0||j>=alive.length-j; }
+function currentTimerLabel(){ if(S.phase!=='day')return ''; const d=S.day; if(d.stage==='defence')return S.players[d.accused[d.defIdx]].name+' defends'; if(d.stage==='summary')return S.players[d.ghost].name+' sums up'; return 'The debate'; }
+
+/* ===================== CLASS VIEW LINK ===================== */
+let studentWin=null;
+function studentState(){
+  const d=S.day, ph=S.phase, alive=S.players.filter(p=>p.alive);
+  return {type:'jacks-state',phase:ph,round:S.round,dawn:S.dawnText,
+    players:S.players.map(p=>({name:p.name,alive:p.alive,cause:p.cause,role:(!p.alive||ph==='end')?p.role:null,accused:!!(d&&d.accused.includes(p.id))})),
+    roles:{jacks:S.players.filter(p=>p.role==='jack').length,lupescu:S.players.some(p=>p.role==='lupescu'),silas:S.players.some(p=>p.role==='silas'),bod:S.players.some(p=>p.role==='bod')},
+    stage:d?d.stage:null, chair:d&&d.chair!=null?S.players[d.chair].name:null, ghost:d&&d.ghost!=null?S.players[d.ghost].name:null,
+    defendant:d&&d.stage==='defence'?S.players[d.accused[d.defIdx]].name:null,
+    accusedNames:d?d.accused.map(id=>S.players[id].name):[],
+    invite:d?d.invite:null, stemsOn:S.stemsOn&&ph==='day'&&d&&d.stage!=='verdict', stems:S.stems,
+    voices:{heard:alive.filter(p=>p.spokeToday>0).length,total:alive.length},
+    timer:S.timer, reveal:ph==='day'&&d&&d.stage==='verdict'?S.reveal:null, end:S.end&&ph==='end'?S.end:null, reflect:S.reflect};
+}
+function pushStudent(){ if(studentWin&&!studentWin.closed){ try{ studentWin.postMessage(studentState(),'*'); }catch(e){} } }
+function openStudentView(){
+  const url=location.href.split('#')[0]+'#class';
+  studentWin=window.open(url,'jacksClassView','width=1280,height=800');
+  if(!studentWin){ alert('Your browser blocked the new window. Allow pop-ups for this page, then tap Open class view again.'); return; }
+  const b=$('castBtn'); b.classList.add('live'); b.textContent='Class view is live';
+}
+window.addEventListener('message',e=>{ if(e.data&&e.data.type==='class-ready') pushStudent(); });
+
+/* ===================== SOUND (class view) ===================== */
+let _ac=null,_sfx=false,_rev=null;
+function actx(){ if(!_ac){ try{ _ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ _ac=null; } } return _ac; }
+function verb(){ const ac=actx(); if(!ac)return null; if(_rev)return _rev; const c=ac.createConvolver(), len=Math.floor(ac.sampleRate*2.4), b=ac.createBuffer(2,len,ac.sampleRate);
+  for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6); }
+  c.buffer=b; const w=ac.createGain(); w.gain.value=.45; c.connect(w); w.connect(ac.destination); _rev=c; return c; }
+function tone(f,type,t,a,pk,d,wet){ const ac=actx(); if(!ac)return; const o=ac.createOscillator(); o.type=type; o.frequency.setValueAtTime(f,t);
+  const g=ac.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(pk,t+a); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g); g.connect(ac.destination); if(wet){ const r=verb(); if(r)g.connect(r); } o.start(t); o.stop(t+d+.1); }
+function sfxToll(){ const ac=actx(); if(!ac||!_sfx)return; const t=ac.currentTime; tone(98,'sine',t,.01,.5,2.6,true); tone(147,'sine',t,.01,.18,2.0,true); tone(233,'sine',t,.01,.06,1.4,true); }
+function sfxBell(){ const ac=actx(); if(!ac||!_sfx)return; const t=ac.currentTime; [523.3,784,1046.5].forEach((f,i)=>tone(f,'sine',t+i*.015,.005,.18/(i+1),1.8,true)); }
+function sfxKnock(){ const ac=actx(); if(!ac||!_sfx)return; const t=ac.currentTime; [0,.18].forEach(dt=>{ const o=ac.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(190,t+dt); o.frequency.exponentialRampToValueAtTime(80,t+dt+.06);
+  const g=ac.createGain(); g.gain.setValueAtTime(.0001,t+dt); g.gain.exponentialRampToValueAtTime(.55,t+dt+.004); g.gain.exponentialRampToValueAtTime(.0001,t+dt+.14); o.connect(g); g.connect(ac.destination); const r=verb(); if(r)g.connect(r); o.start(t+dt); o.stop(t+dt+.16); }); }
+function sfxChime(){ const ac=actx(); if(!ac||!_sfx)return; const t=ac.currentTime; tone(880,'sine',t,.005,.22,1.2,true); tone(1318.5,'sine',t+.12,.005,.16,1.2,true); }
+function sfxBuild(){ const ac=actx(); if(!ac||!_sfx)return; const t=ac.currentTime; const o=ac.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(55,t); o.frequency.linearRampToValueAtTime(52,t+3.2);
+  const g=ac.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.32,t+2.6); g.gain.exponentialRampToValueAtTime(.08,t+3.3); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+3.4);
+  [[1.0,740],[1.9,622],[2.6,466]].forEach(s=>tone(s[1],'sine',t+s[0],.008,.22,1.6,true)); }
+function sfxJack(){ const ac=actx(); if(!ac||!_sfx)return; const t=ac.currentTime; tone(73.4,'sawtooth',t,.02,.32,1.8,true); tone(110,'sawtooth',t,.02,.18,1.6,true); tone(155.6,'triangle',t+.05,.02,.14,1.4,true); }
+function sfxTown(){ const ac=actx(); if(!ac||!_sfx)return; const t=ac.currentTime; tone(392,'sine',t,.05,.2,2.2,true); tone(311.1,'sine',t+.35,.05,.18,2.2,true); tone(261.6,'sine',t+.7,.05,.18,2.6,true); }
+function sfxEnd(win){ const ac=actx(); if(!ac||!_sfx)return; const t=ac.currentTime; if(win){ [261.6,329.6,392,523.3].forEach((f,i)=>tone(f,'sine',t+i*.14,.02,.22,2.4,true)); } else { tone(98,'sine',t,.01,.5,2.8,true); tone(116.5,'sine',t,.05,.3,2.6,true); tone(138.6,'triangle',t+.1,.05,.16,2.2,true); } }
+function toggleSound(){ if(!_sfx){ const ac=actx(); if(ac&&ac.state==='suspended'){ try{ac.resume();}catch(e){} } _sfx=true; sfxBell(); } else _sfx=false; setSnd(); }
+function setSnd(){ const b=$('sndBtn'); if(!b)return; b.textContent=_sfx?'🔊 sound on':'🔇 tap for sound'; b.classList.toggle('on',_sfx); }
+
+/* ===================== CLASS VIEW RENDER ===================== */
+let D=null,_lastPhase=null,_lastAcc=0,_revKey=null,_revT=null,_timerDone=false,_lastTimerEnd=null,_endSounded=false;
+function show(id){ ['vWait','vNight','vDay','vReveal','vEnd'].forEach(v=>$(v).classList.toggle('s-hide',v!==id)); }
+function sCard(p,showRole){ const r=(showRole||!p.alive)&&p.role; return `<div class="s-card${p.alive?'':' dead'}${r==='jack'?' r-jack':''}${p.accused&&p.alive?' accused':''}"><div class="nm">${esc(p.name)}</div>${r?`<div class="rl">${ROLES[r].name}</div>`:''}</div>`; }
+function renderClass(d){
+  D=d; const st=$('studentStage');
+  if(!(d.phase==='day'&&d.reveal)) st.classList.remove('wash-jack','wash-town');
+  // sounds on transitions
+  if(_sfx){
+    if(d.phase==='night'&&_lastPhase!=='night') sfxToll();
+    if(d.phase==='day'&&_lastPhase==='night') sfxBell();
+    const acc=d.accusedNames.length; if(d.phase==='day'&&acc>_lastAcc) sfxKnock();
+  }
+  _lastAcc=d.accusedNames.length;
+  if(d.phase==='end'&&!_endSounded){ _endSounded=true; sfxEnd(d.end&&d.end.kind==='town'); }
+  if(d.phase!=='end') _endSounded=false;
+  _lastPhase=d.phase;
+  // graves
+  const dead=d.players.filter(p=>!p.alive);
+  $('vGraves').innerHTML=dead.map((p,i)=>`<div class="grave${p.role==='jack'?' jack':''}" style="--tilt:${((i*37)%7-3)}deg"><span class="gn">${esc(p.name)}</span><span class="gr">${ROLES[p.role].short}</span></div>`).join('');
+  // stems
+  const sp=$('vStems');
+  if(d.stemsOn&&d.stems&&d.stems.length){ sp.innerHTML='<div class="st">Sentence stems</div>'+d.stems.map(s=>`<div class="sl"><i>${s.cat}</i>${esc(s.text)}</div>`).join(''); sp.classList.remove('s-hide'); document.body.classList.add('stems-on'); }
+  else { sp.classList.add('s-hide'); document.body.classList.remove('stems-on'); }
+  updateTimer();
+
+  if(d.phase==='end'&&d.end){
+    $('vEndT').textContent=d.end.title; $('vEndT').style.color=d.end.kind==='town'?'var(--moss)':'var(--ox)';
+    $('vEndS').textContent=d.end.sub;
+    const rf=$('vReflect'); if(d.reflect){ rf.innerHTML='<div class="st">Talk about it</div><ol>'+REFLECT.map(q=>`<li>${q}</li>`).join('')+'</ol>'; rf.classList.remove('s-hide'); $('vEndGrid').classList.add('s-hide'); }
+    else { rf.classList.add('s-hide'); $('vEndGrid').classList.remove('s-hide'); }
+    $('vEndGrid').innerHTML=d.players.map(p=>sCard(p,true)).join('');
+    $('vGraves').innerHTML='';
+    show('vEnd'); return;
+  }
+  if(d.phase==='night'){ $('vNightLabel').textContent='Night '+d.round; show('vNight'); return; }
+  if(d.phase==='day'&&d.reveal){ runReveal(d.reveal); return; }
+  if(d.phase==='day'){
+    _revKey=null;
+    $('vDayLabel').textContent='Day '+d.round+' · The Inquest';
+    $('vBanner').innerHTML=d.dawn||'';
+    $('vSteps').innerHTML=STAGES.filter(s=>s[0]!=='summary'||d.ghost).map(s=>{ const o=STAGES.findIndex(x=>x[0]===d.stage), me=STAGES.findIndex(x=>x[0]===s[0]); return `<span class="${s[0]===d.stage?'on':(me<o?'done':'')}">${s[1]}</span>`; }).join('');
+    $('vRoster').innerHTML=`<span><b>Chair</b>${esc(d.chair||'')}</span>`+(d.ghost?`<span><b>Ghost speaker</b>${esc(d.ghost)}</span>`:'');
+    const inv=$('vInvite'); if(d.invite){ inv.textContent='The Chair invites '+d.invite+' to speak.'; inv.classList.remove('s-hide'); } else inv.classList.add('s-hide');
+    const f=$('vFocus'), g=$('vGrid');
+    if(d.stage==='defence'){
+      f.innerHTML=`<div class="s-focus-l">On trial</div><div class="s-focus-n">${esc(d.defendant)}</div><div class="s-focus-s">Defend yourself. Everyone else listens in silence.</div>`;
+      f.classList.remove('s-hide'); g.classList.add('s-hide'); $('vBanner').classList.add('s-hide');
+    } else if(d.stage==='summary'){
+      f.innerHTML=`<div class="s-focus-l">The graveyard speaks</div><div class="s-focus-n">${esc(d.ghost)}</div><div class="s-focus-s">Sum up the strongest case for and against each person on trial.</div><div class="s-focus-names">${d.accusedNames.map(n=>`<div class="s-card accused"><div class="nm">${esc(n)}</div></div>`).join('')}</div>`;
+      f.classList.remove('s-hide'); g.classList.add('s-hide'); $('vBanner').classList.add('s-hide');
+    } else if(d.stage==='vote'){
+      f.innerHTML=`<div class="s-focus-l">The vote</div><div class="s-focus-s" style="font-style:normal;color:#fff">Hands up. Who should the town cast out?</div><div class="s-focus-names">${d.accusedNames.map(n=>`<div class="s-card accused" style="font-size:clamp(24px,3vw,44px)"><div class="nm">${esc(n)}</div></div>`).join('')}</div>`;
+      f.classList.remove('s-hide'); g.classList.add('s-hide'); $('vBanner').classList.add('s-hide');
+    } else {
+      f.classList.add('s-hide'); g.classList.remove('s-hide'); $('vBanner').classList.remove('s-hide');
+      g.innerHTML=d.players.filter(p=>p.alive).map(p=>sCard(p,false)).join('');
+    }
+    $('vVoices').innerHTML=`Voices heard today: <b>${d.voices.heard}</b> of ${d.voices.total}`;
+    $('vVoices').classList.toggle('s-hide',!['debate','accuse'].includes(d.stage));
+    show('vDay'); return;
+  }
+  show('vWait');
+}
+function runReveal(r){
+  if(_revKey===r.key) return; _revKey=r.key; clearTimeout(_revT);
+  const w=$('vReveal'); show('vReveal'); $('studentStage').classList.remove('wash-jack','wash-town');
+  if(r.spared){ w.className='sv s-reveal is-town'; $('rEye').textContent='The town has spoken'; $('rName').textContent='No one'; $('rVerdict').textContent='The town could not agree'; $('rSub').textContent='No one is cast out today. The Jacks are still among you.'; return; }
+  $('rEye').textContent='The town casts out'; $('rName').textContent=r.name; $('rVerdict').textContent=''; $('rSub').textContent='';
+  w.className='sv s-reveal building'; sfxBuild();
+  _revT=setTimeout(()=>{
+    const jack=r.role==='jack';
+    w.className='sv s-reveal '+(jack?'is-jack':'is-town'); $('studentStage').classList.add(jack?'wash-jack':'wash-town');
+    $('rVerdict').textContent=jack?r.name+' was a Jack':(r.role==='bod'?r.name+' was Bod':r.name+' was no Jack');
+    $('rSub').textContent=jack?'The town struck true. There is one Jack fewer in the old town.':(r.role==='bod'?'The town has cast out the one person it should have protected.':(r.role==='town'?'An innocent townsperson. The real Jacks are still here.':r.name+' was '+ROLES[r.role].name+'. The real Jacks are still here.'));
+    if(jack) sfxJack(); else sfxTown();
+  },3300);
+}
+function updateTimer(){
+  const el=$('vTimer'); if(!D||!D.timer){ el.classList.add('s-hide'); _lastTimerEnd=null; return; }
+  if(_lastTimerEnd!==D.timer.end){ _lastTimerEnd=D.timer.end; _timerDone=false; }
+  const left=D.timer.end-Date.now();
+  $('vTimerL').textContent=D.timer.label||''; $('vTimerV').textContent=left>0?fmt(left):'Time';
+  el.classList.toggle('low',left>0&&left<=5000); el.classList.toggle('done',left<=0); el.classList.remove('s-hide');
+  if(left<=0&&!_timerDone){ _timerDone=true; sfxChime(); }
+}
+function initClass(){
+  document.body.classList.add('student-mode');
+  const b=document.createElement('button'); b.id='sndBtn'; b.className='snd-btn'; b.onclick=toggleSound; document.body.appendChild(b); setSnd();
+  window.addEventListener('message',e=>{ const d=e.data; if(d&&d.type==='jacks-state') renderClass(d); });
+  setInterval(updateTimer,250);
+  try{ if(window.opener) window.opener.postMessage({type:'class-ready'},'*'); }catch(e){}
+}
+
+if(location.hash==='#class'){ initClass(); }
+else { setInterval(tickTeacher,250); render(); }
+</script>
+</body>
+</html>

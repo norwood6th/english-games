@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Village &middot; Werewolf Moderator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#0b0f18; --night2:#111726; --ink:#070a11;
+    --panel:rgba(255,255,255,.045); --panel-line:rgba(199,211,234,.14);
+    --moon:#cdd8ee; --fog:#8a99b5; --fog-dim:#5d6982;
+    --blood:#d7263d; --blood-deep:#9c1320; --lantern:#e6b45e; --leaf:#7bd389;
+    --txt:#eef2fb;
+    --disp:'Cinzel',serif; --body:'Spectral',Georgia,serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--body); color:var(--txt); min-height:100%;
+    background:
+      radial-gradient(900px 520px at 78% -12%, rgba(205,216,238,.16), transparent 60%),
+      radial-gradient(1100px 700px at 12% 8%, rgba(215,38,61,.07), transparent 55%),
+      linear-gradient(180deg,#0d121d 0%, var(--night) 40%, var(--ink) 100%);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* grain */
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+  .wrap{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:26px 22px 60px}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;
+    border-bottom:1px solid var(--panel-line);padding-bottom:16px;margin-bottom:22px}
+  .brand h1{font-family:var(--disp);font-weight:900;font-size:clamp(26px,4vw,40px);letter-spacing:.06em;
+    line-height:1;color:#fff}
+  .brand .moon{color:var(--lantern)}
+  .brand p{color:var(--fog);font-style:italic;margin-top:6px;font-size:15px}
+  .phase-tag{font-family:var(--disp);letter-spacing:.18em;text-transform:uppercase;font-size:13px;
+    padding:8px 16px;border:1px solid var(--panel-line);border-radius:999px;color:var(--moon);
+    background:var(--panel);white-space:nowrap}
+  .phase-tag.night{color:var(--moon);box-shadow:0 0 24px rgba(205,216,238,.12) inset}
+  .phase-tag.day{color:var(--lantern)}
+
+  /* ---------- status bar ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+  .stat{background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;padding:14px 16px}
+  .stat .n{font-family:var(--disp);font-size:30px;font-weight:700;line-height:1}
+  .stat .l{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--fog);margin-top:6px}
+  .stat.wolf .n{color:var(--blood)} .stat.ghost .n{color:var(--moon)} .stat.alive .n{color:var(--leaf)}
+
+  /* ---------- buttons ---------- */
+  button{font-family:var(--body);cursor:pointer;border:none;border-radius:12px;font-size:15px;
+    transition:.18s ease;color:var(--txt)}
+  .btn{padding:13px 22px;background:var(--panel);border:1px solid var(--panel-line)}
+  .btn:hover{border-color:var(--lantern);color:#fff;transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(180deg,var(--blood),var(--blood-deep));border:none;
+    font-family:var(--disp);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:14px;
+    box-shadow:0 8px 24px rgba(215,38,61,.32)}
+  .btn.primary:hover{filter:brightness(1.12);transform:translateY(-1px)}
+  .btn.primary:disabled{opacity:.34;cursor:not-allowed;filter:none;transform:none;box-shadow:none}
+  .btn.moonbtn{background:linear-gradient(180deg,#27324a,#1a2335);border:1px solid var(--panel-line);
+    font-family:var(--disp);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:14px}
+  .btn.ghost{background:transparent;border:1px dashed var(--panel-line);color:var(--fog)}
+  .btn.ghost:hover{color:var(--moon);border-color:var(--moon)}
+  .btn.pulse{animation:pulse 1.4s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(230,180,94,.0)}50%{box-shadow:0 0 0 6px rgba(230,180,94,.22)}}
+
+  /* ---------- setup ---------- */
+  .setup{display:grid;grid-template-columns:1.3fr 1fr;gap:26px}
+  .card{background:var(--panel);border:1px solid var(--panel-line);border-radius:18px;padding:24px}
+  .card h2{font-family:var(--disp);font-weight:700;font-size:20px;letter-spacing:.04em;margin-bottom:6px}
+  .card .hint{color:var(--fog);font-size:14px;margin-bottom:16px;font-style:italic}
+  label{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--fog);margin:14px 0 7px}
+  textarea,input,select{width:100%;background:rgba(7,10,17,.6);border:1px solid var(--panel-line);
+    border-radius:12px;color:var(--txt);font-family:var(--body);font-size:15px;padding:12px 14px;resize:vertical}
+  textarea{min-height:190px;line-height:1.55}
+  textarea:focus,input:focus,select:focus{outline:none;border-color:var(--lantern)}
+  .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .row > div{flex:1;min-width:120px}
+  .toggle{display:flex;align-items:center;gap:12px;background:rgba(7,10,17,.45);border:1px solid var(--panel-line);
+    border-radius:12px;padding:12px 14px;margin-top:8px;cursor:pointer}
+  .toggle input{width:auto}
+  .toggle .tt{font-size:14px;color:var(--moon)} .toggle .td{font-size:12.5px;color:var(--fog);font-style:italic}
+  .legend{font-size:13.5px;line-height:1.6;color:var(--fog)}
+  .legend b{color:var(--moon);font-style:normal}
+  .legend .wolf{color:var(--blood)} .legend .lant{color:var(--lantern)}
+
+  /* ---------- game grid ---------- */
+  .game{display:grid;grid-template-columns:1fr 330px;gap:24px;align-items:start}
+  @media(max-width:880px){.game{grid-template-columns:1fr}.setup{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+  .instruct{font-family:var(--disp);letter-spacing:.04em;font-size:17px;color:var(--moon);margin-bottom:6px}
+  .subinstruct{color:var(--fog);font-style:italic;font-size:14px;margin-bottom:16px}
+  .banner{background:linear-gradient(90deg,rgba(215,38,61,.16),transparent);border-left:3px solid var(--blood);
+    border-radius:10px;padding:13px 16px;margin-bottom:18px;font-size:15px}
+  .banner b{color:var(--blood)}
+
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+  .tile{position:relative;background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;
+    padding:16px 12px 14px;text-align:center;font-family:var(--body);font-size:15.5px;color:var(--txt);
+    min-height:78px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+  .tile.selectable{cursor:pointer}
+  .tile.selectable:hover{border-color:var(--lantern);transform:translateY(-2px)}
+  .tile.sel{border-color:var(--blood);box-shadow:0 0 0 2px var(--blood),0 10px 26px rgba(215,38,61,.3)}
+  .tile .mark{position:absolute;top:7px;right:9px;font-size:13px}
+  .tile.wolfrole{background:linear-gradient(180deg,rgba(215,38,61,.14),var(--panel))}
+  .tile.wolfrole .mark{color:var(--blood)}
+  .tile.dead{opacity:.45;filter:grayscale(.4)}
+  .tile.dead .name{text-decoration:line-through;text-decoration-color:var(--fog-dim)}
+  .tile .role{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--fog)}
+  .tile.wolfrole .role{color:var(--blood)}
+  .tile .ghosticon{color:var(--moon);font-size:13px}
+  .ghost-drift{animation:drift 4s ease-in-out infinite}
+  @keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+  .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+  .section-title{font-family:var(--disp);font-size:13px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--fog);margin:26px 0 12px}
+
+  /* ---------- story panel ---------- */
+  .story{background:var(--panel);border:1px solid var(--panel-line);border-radius:18px;padding:20px;
+    position:sticky;top:18px}
+  .story h3{font-family:var(--disp);font-size:16px;letter-spacing:.06em;margin-bottom:4px}
+  .story .sh{color:var(--fog);font-size:13px;font-style:italic;margin-bottom:14px}
+  .log{max-height:46vh;overflow-y:auto;padding-right:6px}
+  .log .e{font-size:14px;line-height:1.5;padding:9px 0;border-bottom:1px dashed rgba(199,211,234,.1)}
+  .log .e:last-child{border-bottom:none}
+  .log .e .tag{font-family:var(--disp);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--lantern);display:block;margin-bottom:3px}
+  .log .e.death .tag{color:var(--blood)} .log .e.tens .tag{color:var(--moon)}
+  .log .e.turn .tag{color:var(--blood)}
+  .log .empty{color:var(--fog-dim);font-style:italic;font-size:14px}
+
+  /* ---------- overlays ---------- */
+  .overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
+    background:rgba(5,7,12,.78);backdrop-filter:blur(6px);padding:24px}
+  .overlay.show{display:flex;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal{max-width:560px;width:100%;background:linear-gradient(180deg,var(--night2),var(--night));
+    border:1px solid var(--panel-line);border-radius:20px;padding:30px;text-align:center;
+    box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .modal h2{font-family:var(--disp);font-size:26px;letter-spacing:.06em;margin-bottom:8px}
+  .modal p{color:var(--fog);font-size:15px;line-height:1.55;margin-bottom:20px}
+  .words{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}
+  .word{font-family:var(--disp);font-weight:700;letter-spacing:.06em;font-size:14px;padding:11px 18px;
+    border-radius:999px;border:1px solid var(--panel-line);background:var(--panel);color:var(--lantern);cursor:pointer;transition:.16s}
+  .word:hover{border-color:var(--lantern);color:#fff;transform:translateY(-2px)}
+  .word.burst{background:linear-gradient(180deg,var(--blood),var(--blood-deep));color:#fff;border:none}
+  .modal .close{margin-top:6px}
+  .nightfall .modal{border-color:rgba(205,216,238,.25)}
+
+  /* end screen story text */
+  .endstory{text-align:left;background:rgba(7,10,17,.5);border:1px solid var(--panel-line);border-radius:12px;
+    padding:16px 18px;max-height:40vh;overflow-y:auto;margin-bottom:18px;font-size:14.5px;line-height:1.6}
+  .endstory .line{margin-bottom:8px}
+  .endstory .stg{color:var(--lantern);font-family:var(--disp);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-right:8px}
+  .hide{display:none}
+  .footnote{color:var(--fog-dim);font-size:12.5px;text-align:center;margin-top:30px;font-style:italic}
+
+  /* ---------- open student view button ---------- */
+  .castbtn{font-family:var(--disp);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px;
+    padding:9px 16px;border-radius:999px;background:linear-gradient(180deg,#27324a,#1a2335);
+    border:1px solid var(--panel-line);color:var(--moon)}
+  .castbtn:hover{border-color:var(--lantern);color:#fff}
+  .castbtn.live{border-color:var(--leaf);color:var(--leaf)}
+
+  /* =====================================================
+     STUDENT VIEW  (own window, projected to the class)
+     ===================================================== */
+  #studentStage{display:none}
+  body.student-mode .wrap, body.student-mode .footnote{display:none}
+  body.student-mode #studentStage{display:flex}
+  body.student-mode{overflow:hidden}
+
+  #studentStage{position:fixed;inset:0;z-index:3;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;padding:5vh 5vw 15vh;gap:3vh}
+  .stu-phase{font-family:var(--disp);font-weight:900;letter-spacing:.22em;text-transform:uppercase;
+    font-size:clamp(20px,3.4vw,42px);color:var(--moon)}
+  .stu-phase.day{color:var(--lantern)}
+  .stu-banner{font-family:var(--body);font-style:italic;font-size:clamp(18px,2.6vw,34px);line-height:1.35;
+    color:var(--txt);max-width:44ch}
+  .stu-banner b{font-style:normal;color:var(--blood)}
+
+  /* night */
+  .stu-moon{font-size:clamp(80px,14vw,190px);line-height:1;color:var(--lantern);
+    filter:drop-shadow(0 0 40px rgba(230,180,94,.4));animation:moonglow 5s ease-in-out infinite}
+  @keyframes moonglow{0%,100%{filter:drop-shadow(0 0 30px rgba(230,180,94,.3))}50%{filter:drop-shadow(0 0 60px rgba(230,180,94,.55))}}
+  .stu-night-text{font-family:var(--disp);letter-spacing:.1em;font-size:clamp(18px,2.4vw,30px);color:var(--fog)}
+
+  /* day village grid */
+  .stu-grid{display:flex;flex-wrap:wrap;gap:clamp(10px,1.4vw,18px);justify-content:center;
+    max-width:1500px;width:100%}
+  .stu-card{background:var(--panel);border:1px solid var(--panel-line);border-radius:16px;
+    padding:clamp(14px,1.6vw,22px) clamp(16px,1.8vw,28px);min-width:clamp(120px,12vw,180px);
+    font-family:var(--body);font-size:clamp(18px,2vw,30px);color:var(--txt);position:relative}
+  .stu-card .nm{font-weight:600}
+  .stu-card .rl{font-family:var(--disp);font-size:clamp(10px,.9vw,13px);letter-spacing:.14em;
+    text-transform:uppercase;margin-top:6px;color:var(--fog)}
+  .stu-card.dead{opacity:.5;filter:grayscale(.5)}
+  .stu-card.dead .nm{text-decoration:line-through;text-decoration-color:var(--fog-dim)}
+  .stu-card.dead.wolf{background:linear-gradient(180deg,rgba(215,38,61,.18),var(--panel));opacity:.62}
+  .stu-card.dead.wolf .rl{color:var(--blood)}
+  .stu-card.accused{border-color:var(--blood);box-shadow:0 0 0 3px var(--blood),0 0 40px rgba(215,38,61,.4);
+    animation:accusePulse 1.3s infinite}
+  @keyframes accusePulse{0%,100%{box-shadow:0 0 0 3px var(--blood),0 0 30px rgba(215,38,61,.3)}
+    50%{box-shadow:0 0 0 3px var(--blood),0 0 55px rgba(215,38,61,.6)}}
+  .stu-accused-label{font-family:var(--disp);letter-spacing:.16em;text-transform:uppercase;
+    font-size:clamp(13px,1.4vw,18px);color:var(--blood)}
+
+  /* tension on student screen */
+  .stu-tens-title{font-family:var(--disp);font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    font-size:clamp(22px,3vw,40px);color:var(--moon)}
+  .stu-tens-q{font-family:var(--body);font-style:italic;font-size:clamp(18px,2.2vw,30px);color:var(--fog);max-width:24ch}
+  .stu-words{display:flex;gap:clamp(10px,1.4vw,20px);flex-wrap:wrap;justify-content:center}
+  .stu-word{font-family:var(--disp);font-weight:700;letter-spacing:.06em;font-size:clamp(18px,2.2vw,34px);
+    padding:clamp(12px,1.4vw,20px) clamp(20px,2.4vw,40px);border-radius:999px;border:1px solid var(--panel-line);
+    background:var(--panel);color:var(--lantern);transition:.25s}
+  .stu-word.burst{background:linear-gradient(180deg,var(--blood),var(--blood-deep));color:#fff;border:none}
+  .stu-tens.chosen .stu-word{opacity:.28;transform:scale(.94)}
+  .stu-tens.chosen .stu-word.pick{opacity:1;transform:scale(1.12);
+    box-shadow:0 0 50px rgba(230,180,94,.5);border-color:var(--lantern);color:#fff}
+  .stu-tens.chosen .stu-word.pick.burst{box-shadow:0 0 60px rgba(215,38,61,.6)}
+
+  /* end */
+  .stu-end-title{font-family:var(--disp);font-weight:900;letter-spacing:.06em;font-size:clamp(34px,6vw,80px)}
+  .stu-end-sub{font-family:var(--body);font-style:italic;font-size:clamp(18px,2.2vw,30px);color:var(--fog);max-width:26ch}
+
+  .stu-flex{display:flex;flex-direction:column;align-items:center;gap:3vh}
+  .stu-hide{display:none!important}
+
+  /* ---- town crier + debate prompts ---- */
+  #stuDay{gap:1.5vh}
+  .stu-crier{display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:5px 14px;margin:0;max-width:92vw}
+  .stu-crier .cr-badge{font-family:var(--disp);font-size:clamp(11px,1.3vw,15px);letter-spacing:.2em;text-transform:uppercase;color:var(--lantern)}
+  .stu-crier .cr-name{font-family:var(--disp);font-weight:700;font-size:clamp(20px,2.8vw,38px);color:#fff;line-height:1.05}
+  .stu-crier .cr-job{font-family:var(--body);font-style:italic;font-size:clamp(12px,1.4vw,17px);color:var(--fog-dim)}
+  .stu-argue{position:absolute;top:50%;right:2.4vw;transform:translateY(-50%);z-index:6;
+    width:min(34ch,40vw);max-height:76vh;overflow:auto;
+    display:flex;flex-direction:column;gap:9px;
+    background:rgba(10,14,22,.94);border:1px solid var(--panel-line);border-radius:16px;
+    padding:clamp(14px,1.6vw,22px);box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .stu-argue .ar-gavel{display:flex;justify-content:center;color:var(--lantern);margin-bottom:2px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.4))}
+  .stu-argue .ar-gavel svg{width:clamp(30px,3vw,44px);height:auto;opacity:.95}
+  .stu-argue .ar-title{font-family:var(--disp);font-size:clamp(12px,1.3vw,16px);letter-spacing:.14em;text-transform:uppercase;color:var(--lantern);text-align:center;margin-bottom:2px}
+  .stu-argue .ar-line{font-family:var(--body);font-size:clamp(14px,1.5vw,20px);color:#e9eef6;background:rgba(20,26,38,.6);border:1px solid var(--panel-line);border-left:3px solid var(--lantern);border-radius:8px;padding:8px 13px;text-align:left;line-height:1.3}
+
+  /* ---- verdict cinematic ---- */
+  .stu-reveal{position:relative;text-align:center;gap:1.6vh;transition:background .6s ease}
+  .stu-reveal .rev-eyebrow{font-family:var(--disp);letter-spacing:.26em;text-transform:uppercase;font-size:clamp(12px,1.6vw,18px);color:var(--fog-dim)}
+  .stu-reveal .rev-name{font-family:var(--disp);font-weight:700;font-size:clamp(34px,6vw,78px);color:#fff;line-height:1;text-shadow:0 2px 30px rgba(0,0,0,.6)}
+  .stu-reveal.building .rev-name{animation:revPulse 1.7s ease-in-out infinite}
+  @keyframes revPulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.035)}}
+  .rev-orb{display:flex;gap:14px;margin:0.6vh 0}
+  .rev-orb span{width:13px;height:13px;border-radius:50%;background:var(--lantern);opacity:.2;animation:revDot 1.4s ease-in-out infinite}
+  .rev-orb span:nth-child(2){animation-delay:.22s}
+  .rev-orb span:nth-child(3){animation-delay:.44s}
+  @keyframes revDot{0%,100%{opacity:.16;transform:translateY(0)}50%{opacity:.9;transform:translateY(-7px)}}
+  .stu-reveal.is-wolf{background:radial-gradient(circle at 50% 42%, rgba(150,16,26,.55), transparent 70%)}
+  .stu-reveal.is-innocent{background:radial-gradient(circle at 50% 42%, rgba(44,74,116,.42), transparent 72%)}
+  .stu-reveal.is-wolf .rev-orb,.stu-reveal.is-innocent .rev-orb{visibility:hidden}
+  .rev-verdict{font-family:var(--disp);font-weight:700;font-size:clamp(30px,5.2vw,70px);line-height:1.05;opacity:0;min-height:1.1em}
+  .stu-reveal.is-wolf .rev-verdict{color:var(--blood);opacity:1;animation:revSlam .55s cubic-bezier(.2,1.4,.3,1);text-shadow:0 0 34px rgba(215,38,61,.55)}
+  .stu-reveal.is-innocent .rev-verdict{color:var(--moon);opacity:1;animation:revRise .85s ease-out}
+  @keyframes revSlam{0%{transform:scale(1.7);opacity:0}55%{transform:scale(.93)}100%{transform:scale(1);opacity:1}}
+  @keyframes revRise{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:translateY(0)}}
+  .rev-sub{font-family:var(--body);font-style:italic;font-size:clamp(15px,2vw,24px);color:var(--fog);max-width:42ch;opacity:0}
+  .stu-reveal.is-wolf .rev-sub,.stu-reveal.is-innocent .rev-sub{opacity:1;transition:opacity .6s .25s}
+  .stu-reveal.building .rev-verdict,.stu-reveal.building .rev-sub{opacity:0}
+
+  /* ---- gravestones along the bottom ---- */
+  .stu-graves{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-wrap:wrap;gap:8px 10px;
+    justify-content:center;align-items:flex-end;padding:10px 3vw 14px;max-height:21vh;overflow:hidden;pointer-events:none}
+  .stu-graves.empty{display:none}
+  .grave{transform:rotate(var(--tilt,0deg));transform-origin:bottom center;display:flex;flex-direction:column;align-items:center;gap:2px;
+    padding:9px 13px 7px;min-width:62px;border-radius:15px 15px 4px 4px;background:linear-gradient(180deg,#3a4254,#262c39);
+    border:1px solid rgba(199,211,234,.18);border-bottom:3px solid rgba(0,0,0,.35);box-shadow:0 6px 16px rgba(0,0,0,.45);color:#c4cde0;font-family:var(--disp)}
+  .grave .g-ic{font-size:clamp(12px,1.3vw,17px);opacity:.85;line-height:1}
+  .grave .g-nm{font-size:clamp(12px,1.2vw,17px);letter-spacing:.04em}
+  .grave.wolf{background:linear-gradient(180deg,#5a2230,#34141c);border-color:rgba(215,38,61,.45);color:#f0c2ca}
+  .grave.exec .g-ic{color:var(--lantern)}
+
+  /* ---- drifting fog ---- */
+  .stu-fog{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.4s ease;
+    background:radial-gradient(50vw 30vh at 20% 82%, rgba(150,165,195,.16), transparent 60%),
+               radial-gradient(46vw 28vh at 76% 86%, rgba(140,155,185,.14), transparent 60%),
+               radial-gradient(62vw 26vh at 50% 96%, rgba(130,145,175,.18), transparent 62%);
+    filter:blur(6px);animation:fogdrift 30s ease-in-out infinite alternate}
+  @keyframes fogdrift{from{transform:translateX(-2%)}to{transform:translateX(2%)}}
+  #studentStage.is-night .stu-fog{opacity:1}
+
+  /* ---- mood ---- */
+  #studentStage{transition:background 1.2s ease, filter 1.2s ease}
+  #studentStage.mood-unease{filter:saturate(.6) brightness(.82)}
+  #studentStage.mood-unease::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(120% 105% at 50% 42%, transparent 36%, rgba(36,66,58,.6) 100%),
+               linear-gradient(180deg, rgba(44,74,66,.22), transparent 38%)}
+  #studentStage.mood-unease .stu-fog{opacity:1;filter:blur(10px);
+    background:radial-gradient(60vw 50vh at 22% 62%, rgba(150,182,176,.24), transparent 64%),
+              radial-gradient(54vw 46vh at 76% 70%, rgba(140,176,170,.22), transparent 64%),
+              radial-gradient(72vw 56vh at 50% 86%, rgba(150,186,178,.28), transparent 68%)}
+  #studentStage.mood-blood{background:radial-gradient(130% 100% at 50% 12%, rgba(150,19,32,.42), rgba(40,6,10,.55) 60%, rgba(18,4,6,.62))}
+  #studentStage.mood-blood .stu-moon{color:var(--blood);filter:drop-shadow(0 0 50px rgba(215,38,61,.6))}
+  #studentStage.mood-blood .stu-phase{color:#ffc0c0}
+  #studentStage.mood-blood::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(120% 95% at 50% 50%, transparent 52%, rgba(120,10,20,.42))}
+
+  /* ---- the infection omen ---- */
+  .stu-omen{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;text-align:center;
+    padding:6vh;opacity:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%, rgba(40,8,14,.88), rgba(8,4,6,.96));transition:opacity .9s ease}
+  .stu-omen.show{opacity:1}
+  .stu-omen-inner{font-family:var(--disp);font-weight:700;letter-spacing:.04em;font-size:clamp(26px,4.4vw,58px);color:#e9d4d4;max-width:20ch}
+  .stu-omen-inner small{display:block;margin-top:2vh;font-family:var(--body);font-style:italic;font-weight:400;font-size:clamp(15px,1.9vw,26px);color:#b59aa0;letter-spacing:0}
+
+  /* ---- sound button ---- */
+  .snd-btn{position:fixed;top:16px;right:18px;z-index:30;font-family:var(--disp);font-size:13px;letter-spacing:.04em;
+    background:rgba(10,14,22,.6);color:#dfe6f4;border:1px solid rgba(199,211,234,.35);border-radius:18px;padding:8px 14px;cursor:pointer;opacity:.62;transition:opacity .2s}
+  .snd-btn:hover{opacity:1}
+  .snd-btn.on{opacity:.32}
+  .snd-btn.on:hover{opacity:.85}
+
+  /* ---- moderator mood bar ---- */
+  .moodbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .moodlab{font-family:var(--disp);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--fog-dim);margin-right:4px}
+  .moodbtn{font-family:var(--disp);font-size:12px;letter-spacing:.04em;background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;padding:7px 14px;color:var(--txt);cursor:pointer}
+  .moodbtn:hover{border-color:var(--lantern)}
+  .moodbtn.on{background:rgba(230,180,94,.14);border-color:var(--lantern);color:#fff}
+  #moodBlood.on{background:linear-gradient(180deg,rgba(215,38,61,.25),rgba(120,15,25,.3));border-color:var(--blood);color:#ffd9df}
+
+  @media (prefers-reduced-motion:reduce){.stu-fog,.stu-moon,.ghost-drift{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <h1>The Village <span class="moon">&#9789;</span></h1>
+      <p id="tagline">A werewolf moderator. Keep this screen to yourself.</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <button id="castBtn" class="castbtn hide" onclick="openStudentView()">Open student view &#9656;</button>
+      <div id="phaseTag" class="phase-tag">Setup</div>
+    </div>
+  </header>
+
+  <!-- ===================== SETUP ===================== -->
+  <section id="setup" class="setup">
+    <div class="card">
+      <h2>Gather the village</h2>
+      <p class="hint">Paste your class list, one name per line. These never change once we begin.</p>
+      <label>Villagers</label>
+      <textarea id="names" placeholder="Amara&#10;Ben&#10;Chidi&#10;Dara&#10;Esme&#10;Femi&#10;...">Amara
+Ben
+Chidi
+Dara
+Esme
+Femi
+Gracie
+Hassan
+Imo
+Jay
+Kayla
+Leo</textarea>
+      <div class="row" style="margin-top:6px">
+        <div>
+          <label>Wolves at the start</label>
+          <select id="wolfCount"><option>1</option><option>2</option></select>
+        </div>
+        <div>
+          <label>Assign wolves</label>
+          <select id="assign"><option value="random">At random</option><option value="manual">I will choose after</option></select>
+        </div>
+      </div>
+      <div class="toggle" onclick="document.getElementById('infectToggle').click()">
+        <input type="checkbox" id="infectToggle" checked onclick="event.stopPropagation()">
+        <div><div class="tt">Arm the Infection twist</div>
+        <div class="td">A villager can be turned into a second wolf, on your command, mid-game.</div></div>
+      </div>
+      <div style="margin-top:22px">
+        <button class="btn primary" onclick="startGame()">Night falls &#9656;</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>The roles</h2>
+      <p class="hint">A quick reminder before you play.</p>
+      <p class="legend">
+        <b>Villagers</b> sleep at night and hunt the wolf by day. Suspicion is their only weapon.<br><br>
+        <b class="wolf">The Werewolf</b> wakes each night to take one villager, then must blend in and survive the daytime vote.<br><br>
+        <b>The Ghosts</b> are the dead. They keep their eyes open and may pass a drawn clue to the living. <span class="lant">But ghosts are allowed to lie.</span><br><br>
+        <b class="wolf">The Infected</b> is a villager you turn mid-game. Now two wolves hunt, and the village still counts one.
+      </p>
+      <p class="legend" style="margin-top:18px;color:var(--fog-dim)">
+        Tip: this screen shows you who the wolves are, so keep it on your laptop. Once you begin, tap <span class="lant">Open student view</span> and drag that window onto the projector. It shows the class the village, the deaths and the tension check, but never the secret roles.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== GAME ===================== -->
+  <section id="game" class="game hide">
+    <div class="left">
+      <div class="stats">
+        <div class="stat alive"><div class="n" id="sAlive">0</div><div class="l">Alive</div></div>
+        <div class="stat wolf"><div class="n" id="sWolves">0</div><div class="l">Wolves</div></div>
+        <div class="stat ghost"><div class="n" id="sGhosts">0</div><div class="l">The Dead</div></div>
+        <div class="stat"><div class="n" id="sRound">1</div><div class="l">Night</div></div>
+      </div>
+
+      <div id="banner" class="banner hide"></div>
+      <div class="instruct" id="instruct"></div>
+      <div class="subinstruct" id="subinstruct"></div>
+
+      <div class="tiles" id="tiles"></div>
+
+      <div class="actions" id="actions"></div>
+
+      <div class="moodbar" id="moodbar">
+        <span class="moodlab">The mood on the village</span>
+        <button class="moodbtn on" id="moodCalm" onclick="setMood('calm')">Calm</button>
+        <button class="moodbtn" id="moodUnease" onclick="setMood('unease')">Unease</button>
+        <button class="moodbtn" id="moodBlood" onclick="setMood('blood')">Blood moon</button>
+      </div>
+    </div>
+
+    <aside class="story">
+      <h3>The story so far</h3>
+      <p class="sh">Every beat is recorded here for the writing task.</p>
+      <div class="log" id="log"></div>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn ghost" style="flex:1" onclick="copyStory()" id="copyBtn">Copy story skeleton</button>
+      </div>
+    </aside>
+  </section>
+
+  <p class="footnote">Werewolf, rebuilt as a tension-writing engine. Narrate the night aloud; let the log become the plot.</p>
+</div>
+
+<!-- ===================== TENSION OVERLAY ===================== -->
+<div class="overlay" id="tensOverlay">
+  <div class="modal">
+    <h2>Tension check</h2>
+    <p>Stop the clock. Hands up. <b style="color:var(--moon)">Where are we on the curve right now?</b><br>Tap the stage the village reads, then ask: which technique would carry it?</p>
+    <div class="words">
+      <div class="word" onclick="logTension('low and building')">Low and building</div>
+      <div class="word" onclick="logTension('rising')">Rising</div>
+      <div class="word burst" onclick="logTension('climactic')">Climactic</div>
+      <div class="word" onclick="logTension('falling')">Falling</div>
+      <div class="word" onclick="logTension('low and steady')">Low and steady</div>
+    </div>
+    <button class="btn close" onclick="closeTension()">Back to the night</button>
+  </div>
+</div>
+
+<!-- ===================== INFECTION OVERLAY ===================== -->
+<div class="overlay" id="infectOverlay">
+  <div class="modal">
+    <h2 style="color:var(--blood)">The Infection</h2>
+    <p>Choose a living villager to turn. They become a second wolf, in secret. The story stops feeling safe.</p>
+    <div class="words" id="infectChoices"></div>
+    <button class="btn close" onclick="closeInfect()">Not yet</button>
+  </div>
+</div>
+
+<!-- ===================== END OVERLAY ===================== -->
+<div class="overlay" id="endOverlay">
+  <div class="modal">
+    <h2 id="endTitle"></h2>
+    <p id="endSub"></p>
+    <div class="endstory" id="endStory"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button class="btn primary" onclick="copyStory()">Copy the plot</button>
+      <button class="btn" onclick="location.reload()">Play again</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== STUDENT STAGE (projected window) ===================== -->
+<div id="studentStage">
+  <!-- NIGHT -->
+  <div id="stuNight" class="stu-flex stu-hide">
+    <div class="stu-moon">&#9789;</div>
+    <div class="stu-phase" id="stuNightPhase">Night</div>
+    <div class="stu-night-text">The village sleeps. Close your eyes.</div>
+    <div class="stu-night-text" style="color:var(--blood-deep)">Something is awake.</div>
+  </div>
+
+  <!-- DAY -->
+  <div id="stuDay" class="stu-flex stu-hide">
+    <div class="stu-phase day" id="stuDayPhase">Day</div>
+    <div class="stu-banner" id="stuBanner"></div>
+    <div class="stu-crier stu-hide" id="stuCrier"></div>
+    <div class="stu-accused-label stu-hide" id="stuAccusedLabel"></div>
+    <div class="stu-grid" id="stuGrid"></div>
+  </div>
+
+  <!-- TENSION -->
+  <div id="stuTens" class="stu-flex stu-tens stu-hide">
+    <div class="stu-tens-title">Tension Check</div>
+    <div class="stu-tens-q">Where are we on the curve right now?</div>
+    <div class="stu-words">
+      <div class="stu-word" data-w="low and building">Low and building</div>
+      <div class="stu-word" data-w="rising">Rising</div>
+      <div class="stu-word burst" data-w="climactic">Climactic</div>
+      <div class="stu-word" data-w="falling">Falling</div>
+      <div class="stu-word" data-w="low and steady">Low and steady</div>
+    </div>
+  </div>
+
+  <!-- END -->
+  <div id="stuEnd" class="stu-flex stu-hide">
+    <div class="stu-end-title" id="stuEndTitle"></div>
+    <div class="stu-end-sub" id="stuEndSub"></div>
+    <div class="stu-grid" id="stuEndGrid" style="margin-top:2vh"></div>
+  </div>
+
+  <!-- WAITING -->
+  <div id="stuWait" class="stu-flex">
+    <div class="stu-moon">&#9789;</div>
+    <div class="stu-phase">The Village</div>
+    <div class="stu-night-text">Waiting for the night to begin&#8230;</div>
+  </div>
+
+  <div id="stuReveal" class="stu-flex stu-reveal stu-hide">
+    <div class="rev-eyebrow">The sentence is carried out</div>
+    <div class="rev-name" id="revName"></div>
+    <div class="rev-orb" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="rev-verdict" id="revVerdict"></div>
+    <div class="rev-sub" id="revSub"></div>
+  </div>
+
+  <div class="stu-fog" aria-hidden="true"></div>
+  <div class="stu-argue stu-hide" id="stuArgue"></div>
+  <div id="stuGraves" class="stu-graves" aria-hidden="true"></div>
+  <div id="stuOmen" class="stu-omen"><div class="stu-omen-inner">Something has changed in the village.<small>No one can say what, only that the dark feels closer.</small></div></div>
+</div>
+
+<script>
+/* ===================== STATE ===================== */
+let players=[], round=1, phase='setup';
+let nightVictims=[], dayTarget=null;
+let infectionArmed=false, infectionUsed=false;
+let mood='calm';
+function setMood(m){ mood=m; ['calm','unease','blood'].forEach(k=>{ const b=$('mood'+k.charAt(0).toUpperCase()+k.slice(1)); if(b)b.classList.toggle('on',k===m); }); pushStudent(); }
+function omenStudent(){ if(studentWin && !studentWin.closed){ try{ studentWin.postMessage({type:'village-omen'},'*'); }catch(e){} } }
+let firstDeathDone=false, firstVoteDone=false;
+let log=[];
+let studentWin=null, dayBannerText=null, endInfo=null;
+let tensionShowing=false, lastTensionChosen=null;
+const $=id=>document.getElementById(id);
+
+/* ===================== PHRASE BANKS ===================== */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fill=(t,name)=>t.split('[name]').join(name);
+function joinNames(arr){
+  if(arr.length===1)return arr[0];
+  if(arr.length===2)return arr[0]+' and '+arr[1];
+  return arr.slice(0,-1).join(', ')+' and '+arr[arr.length-1];
+}
+const nightDeathBank=[
+  "Streaks of blood lead out of the back of [name]'s house.",
+  "The dismembered remains of [name] were discovered at first light.",
+  "Nightfall has brought yet another death; [name] is missing.",
+  "[name] never woke. A single clawed print is pressed into the doorstep.",
+  "They found [name]'s door torn from its hinges and the bed cold and empty.",
+  "A scream tore through the dark. By morning, [name] was simply gone.",
+  "Only [name]'s lantern remains, still burning beside an empty chair.",
+  "Wet tracks lead from [name]'s window to the treeline, and stop.",
+  "[name] was dragged into the woods. The frost is broken where they were taken.",
+  "Feathers, fur and the coat [name] wore are all that is left on the path."
+];
+const dawnBannerBank=[
+  "Dawn breaks. <b>[name]</b> is gone, and the village wakes to fear.",
+  "Morning comes grey and cold. <b>[name]</b> did not live to see it.",
+  "The village stirs, and slowly understands that <b>[name]</b> is missing.",
+  "First light, and an empty place where <b>[name]</b> should stand."
+];
+const voteWolfBank=[
+  "The village condemned [name] and put them to death. As the end came the truth broke through; a wolf, unmasked at last.",
+  "[name] was bound, sentenced and executed. The villagers were right to be afraid: fang and fur showed beneath the fear.",
+  "They tried [name] and found them guilty. One hunter fewer walks among the living now, and rightly so."
+];
+const voteInnocentBank=[
+  "The village condemned [name] and put them to death. No fur, no fangs. The mob's hands are not clean.",
+  "[name] was sentenced on suspicion alone, protesting to the last. Only after did the doubt set in; [name] was no wolf.",
+  "They put [name] to death on a pointed finger and a frightened crowd. The real wolf watched, and said nothing."
+];
+
+/* ===================== START ===================== */
+function startGame(){
+  const raw=$('names').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(raw.length<4){alert('Gather at least four villagers.');return;}
+  showPrompts=false; revealPending=false; revealName=null; revealRole=null;
+  players=raw.map((n,i)=>({id:i,name:n,role:'villager',alive:true,ghost:false}));
+  infectionArmed=$('infectToggle').checked;
+
+  const wc=parseInt($('wolfCount').value,10);
+  if($('assign').value==='random'){
+    const idx=[...players.keys()];
+    for(let k=0;k<wc;k++){
+      const pick=idx.splice(Math.floor(Math.random()*idx.length),1)[0];
+      players[pick].role='wolf';
+    }
+    addLog('start','The night begins','An ordinary village settles to sleep. Among them, a wolf no one suspects.');
+    enterNight();
+  }else{
+    phase='choose-wolves'; window._toPick=wc;
+    addLog('start','The night begins','An ordinary village settles to sleep.');
+    render();
+  }
+  $('setup').classList.add('hide'); $('game').classList.remove('hide');
+  $('castBtn').classList.remove('hide');
+}
+
+/* ===================== PHASES ===================== */
+function enterNight(){
+  phase='night'; nightVictims=[];
+  $('banner').classList.add('hide');
+  render();
+}
+let crierId=null, argueSet=[];
+let showPrompts=false, revealPending=false, revealName=null, revealRole=null;
+const ARGUE=[
+  "I suspect ___, because ___.",
+  "It is strange that ___ said ___.",
+  "Yesterday, ___ was very quick to accuse.",
+  "Watch how ___ keeps turning suspicion onto someone else.",
+  "I want to defend ___, because ___.",
+  "If ___ were the wolf, why would they ___?",
+  "___ has barely spoken. Is that innocence, or hiding?",
+  "___, who do you suspect, and why?",
+  "We were wrong about ___ yesterday. Who pushed hardest for it?",
+  "I have changed my mind about ___, because ___.",
+  "Can anyone speak in ___'s defence?",
+  "The wolf wants us divided. Can we agree on one name?",
+  "___ gains the most if ___ is condemned.",
+  "Let us hear from someone who has not spoken yet."
+];
+function pickCrier(){ const living=players.filter(p=>p.alive); return living.length?living[Math.floor(Math.random()*living.length)].id:null; }
+function pickArgue(){ const pool=ARGUE.slice(), out=[]; while(out.length<4&&pool.length){ out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]); } return out; }
+function dawn(){
+  if(nightVictims.length===0)return;
+  // resolve every chosen victim
+  const taken=nightVictims.map(id=>players[id]).filter(p=>p.alive && p.role!=='wolf');
+  taken.forEach(v=>{
+    v.alive=false; v.ghost=true; v.cause='night';
+    addLog('death','Night '+round, fill(pick(nightDeathBank), v.name));
+  });
+  if(taken.length && !firstDeathDone){firstDeathDone=true; flagTension();}
+  phase='day'; dayTarget=null; nightVictims=[];
+  crierId=pickCrier(); argueSet=pickArgue(); showPrompts=false; revealPending=false;
+  const names=joinNames(taken.map(v=>v.name));
+  dayBannerText = taken.length===1
+    ? fill(pick(dawnBannerBank), taken[0].name)
+    : `Dawn breaks. <b>${names}</b> are gone. The village wakes to a deeper fear.`;
+  $('banner').innerHTML=dayBannerText;
+  $('banner').classList.remove('hide');
+  if(checkWin())return;
+  render();
+}
+function castVote(){
+  if(dayTarget==null||revealPending)return;
+  const v=players[dayTarget]; v.alive=false; v.ghost=true; v.cause='execution';
+  addLog('death','Day '+round, fill(pick(v.role==='wolf'?voteWolfBank:voteInnocentBank), v.name));
+  if(!firstVoteDone && v.role!=='wolf'){firstVoteDone=true; flagTension();}
+  revealPending=true; revealName=v.name; revealRole=(v.role==='wolf'?'wolf':'villager');
+  pushReveal();
+  render();
+}
+function pendingOutcome(){
+  const wolves=players.filter(p=>p.alive&&p.role==='wolf').length;
+  const folk=players.filter(p=>p.alive&&p.role==='villager').length;
+  if(wolves===0)return 'village'; if(wolves>=folk)return 'wolves'; return null;
+}
+function resolveNight(){
+  revealPending=false; revealName=null; revealRole=null;
+  if(checkWin())return;
+  round++; enterNight();
+}
+function pushReveal(){
+  if(studentWin && !studentWin.closed){ try{ studentWin.postMessage({type:'village-reveal', name:revealName, role:revealRole, mood:mood}, '*'); }catch(e){} }
+}
+
+/* ===================== INFECTION ===================== */
+function openInfect(){
+  const box=$('infectChoices'); box.innerHTML='';
+  players.filter(p=>p.alive&&p.role==='villager').forEach(p=>{
+    const b=document.createElement('div'); b.className='word'; b.textContent=p.name;
+    b.onclick=()=>doInfect(p.id); box.appendChild(b);
+  });
+  $('infectOverlay').classList.add('show');
+}
+function closeInfect(){$('infectOverlay').classList.remove('show');}
+function doInfect(id){
+  const p=players[id]; p.role='wolf'; infectionUsed=true;
+  addLog('turn','The Infection',`${p.name} was turned. A second wolf now walks among the living, and no one knows.`);
+  closeInfect(); omenStudent(); flagTension(); render();
+}
+
+/* ===================== TENSION ===================== */
+let tensionPending=false;
+function flagTension(){tensionPending=true;}
+function openTension(){tensionShowing=true;lastTensionChosen=null;$('tensOverlay').classList.add('show');pushStudent();}
+function closeTension(){tensionShowing=false;lastTensionChosen=null;$('tensOverlay').classList.remove('show');tensionPending=false;render();}
+function logTension(word){
+  addLog('tens','Tension check',`The tension here is ${word}.`);
+  lastTensionChosen=word; pushStudent();
+  setTimeout(closeTension,1700);
+}
+
+/* ===================== WIN CHECK ===================== */
+function checkWin(){
+  const wolves=players.filter(p=>p.alive&&p.role==='wolf').length;
+  const folk=players.filter(p=>p.alive&&p.role==='villager').length;
+  if(wolves===0){endGame('village');return true;}
+  if(wolves>=folk){endGame('wolves');return true;}
+  return false;
+}
+function endGame(winner){
+  phase='end';
+  if(winner==='village'){
+    addLog('start','The end','The last wolf is unmasked and cast out. Silence returns to the village.');
+    $('endTitle').textContent='The Village Survives'; $('endTitle').style.color='var(--leaf)';
+    $('endSub').textContent='The wolves are gone. The dust settles, and the survivors count the cost.';
+    endInfo={winner,title:'The Village Survives',sub:'The wolves are gone. The dust settles, and the survivors count the cost.'};
+  }else{
+    addLog('death','The end','The wolves now equal the living. The village belongs to them. Darkness wins.');
+    $('endTitle').textContent='The Wolves Win'; $('endTitle').style.color='var(--blood)';
+    $('endSub').textContent='Too many empty chairs. The hunt is over, and the hunters remain.';
+    endInfo={winner,title:'The Wolves Win',sub:'Too many empty chairs. The hunt is over, and the hunters remain.'};
+  }
+  $('endStory').innerHTML=log.map(e=>`<div class="line"><span class="stg">${e.tag}</span>${e.text}</div>`).join('');
+  $('endOverlay').classList.add('show');
+  render();
+}
+
+/* ===================== LOG ===================== */
+function addLog(type,tag,text){log.push({type,tag,text});renderLog();}
+function renderLog(){
+  const el=$('log');
+  if(!log.length){el.innerHTML='<div class="empty">The night has not begun.</div>';return;}
+  el.innerHTML=log.map(e=>`<div class="e ${e.type}"><span class="tag">${e.tag}</span>${e.text}</div>`).join('');
+  el.scrollTop=el.scrollHeight;
+}
+function copyStory(){
+  const txt='THE NIGHT THE WOLF CAME — plot skeleton\n\n'+
+    log.map(e=>`[${e.tag}]  ${e.text}`).join('\n');
+  navigator.clipboard.writeText(txt).then(()=>{
+    const b=$('copyBtn'); if(b){const o=b.textContent;b.textContent='Copied to clipboard';setTimeout(()=>b.textContent=o,1600);}
+  }).catch(()=>{
+    const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();
+    document.execCommand('copy');t.remove();
+  });
+}
+
+/* ===================== RENDER ===================== */
+function selectTile(id){
+  if(revealPending)return;
+  if(phase==='night'){ if(players[id].role==='wolf')return; const i=nightVictims.indexOf(id); if(i>=0)nightVictims.splice(i,1); else nightVictims.push(id); }
+  else if(phase==='day'){ dayTarget=(dayTarget===id?null:id); }
+  else if(phase==='choose-wolves'){
+    if(players[id].role==='wolf'){players[id].role='villager';}
+    else{players[id].role='wolf'; if(players.filter(p=>p.role==='wolf').length>=window._toPick){/*ok*/}}
+  }
+  render();
+}
+function render(){
+  // phase tag
+  const pt=$('phaseTag');
+  if(phase==='night'){pt.textContent='Night '+round;pt.className='phase-tag night';}
+  else if(phase==='day'){pt.textContent='Day '+round;pt.className='phase-tag day';}
+  else if(phase==='choose-wolves'){pt.textContent='Choose wolves';pt.className='phase-tag';}
+  else if(phase==='end'){pt.textContent='The End';pt.className='phase-tag';}
+
+  // stats
+  $('sAlive').textContent=players.filter(p=>p.alive).length;
+  $('sWolves').textContent=players.filter(p=>p.alive&&p.role==='wolf').length;
+  $('sGhosts').textContent=players.filter(p=>p.ghost).length;
+  $('sRound').textContent=round;
+
+  // instructions
+  const ins=$('instruct'), sub=$('subinstruct');
+  if(phase==='choose-wolves'){ins.textContent=`Tap ${window._toPick} player(s) to be the wolf.`;sub.textContent='Only you will know. Choose, then begin the night.';}
+  else if(phase==='night'){ins.textContent='Night has fallen. The wolf chooses.';sub.textContent='Lights off, storm playing, all eyes shut. Tap each villager the wolf takes (one or more), then let dawn break.';}
+  else if(phase==='day'){ if(revealPending){ ins.textContent='The sentence is carried out.'; sub.textContent='Let the verdict play out on the screen, then let night fall.'; } else { ins.textContent='Daylight. The village must accuse.';const _cr=(crierId!=null&&players[crierId]&&players[crierId].alive)?players[crierId].name:null;sub.textContent='Let them debate, suspect, defend. Then tap who the village condemns, and carry out the sentence.'+(_cr?' Today\u2019s Town Crier is '+_cr+', who opens the debate.':''); } }
+  else{ins.textContent='';sub.textContent='';}
+
+  // tiles
+  const tiles=$('tiles'); tiles.innerHTML='';
+  players.forEach(p=>{
+    const t=document.createElement('div');
+    let cls='tile';
+    const selectable=(phase==='night'&&p.alive&&p.role!=='wolf')||(phase==='day'&&p.alive)||(phase==='choose-wolves');
+    if(selectable)cls+=' selectable';
+    if(p.role==='wolf')cls+=' wolfrole';
+    if(p.ghost)cls+=' dead';
+    if((phase==='night'&&nightVictims.includes(p.id))||(phase==='day'&&dayTarget===p.id))cls+=' sel';
+    t.className=cls;
+    let mark='';
+    if(p.ghost)mark='<span class="mark ghosticon ghost-drift">&#128123;</span>';
+    else if(p.role==='wolf')mark='<span class="mark">&#129418;</span>';
+    let roleLabel=p.ghost?'<div class="role">A ghost</div>':(p.role==='wolf'?'<div class="role">Wolf</div>':'<div class="role">Villager</div>');
+    t.innerHTML=`${mark}<div class="name">${p.name}</div>${roleLabel}`;
+    if(selectable)t.onclick=()=>selectTile(p.id);
+    tiles.appendChild(t);
+  });
+
+  // actions
+  const a=$('actions'); a.innerHTML='';
+  const add=(label,cls,fn,dis)=>{const b=document.createElement('button');b.className='btn '+cls;b.textContent=label;b.onclick=fn;if(dis)b.disabled=true;a.appendChild(b);};
+
+  if(phase==='choose-wolves'){
+    const enough=players.filter(p=>p.role==='wolf').length===window._toPick;
+    add('Night falls \u25B8','primary',()=>{enterNight();},!enough);
+  }else if(phase==='night'){
+    add('Dawn breaks \u25B8'+(nightVictims.length>1?' ('+nightVictims.length+')':''),'primary',dawn,nightVictims.length===0);
+    add('Tension check'+(tensionPending?' \u2022':''),'moonbtn'+(tensionPending?' pulse':''),openTension);
+    if(infectionArmed&&!infectionUsed)add('Trigger the Infection','ghost',openInfect);
+  }else if(phase==='day'){
+    if(revealPending){
+      const _out=pendingOutcome();
+      add((_out?'See the village\u2019s fate':'Night falls')+' \u25B8','primary',resolveNight);
+    }else{
+      add('Carry out the sentence \u25B8','primary',castVote,dayTarget==null);
+      add((showPrompts?'Lower the gavel':'Raise the gavel'),'ghost',()=>{ showPrompts=!showPrompts; render(); pushStudent(); });
+      if(showPrompts)add('New prompts','ghost',()=>{ argueSet=pickArgue(); render(); pushStudent(); });
+      add('Tension check'+(tensionPending?' \u2022':''),'moonbtn'+(tensionPending?' pulse':''),openTension);
+      if(infectionArmed&&!infectionUsed)add('Trigger the Infection','ghost',openInfect);
+    }
+  }
+  renderLog();
+  pushStudent();
+}
+
+/* ===================== STUDENT WINDOW (projected) ===================== */
+function studentSnapshot(){
+  return {
+    type:'village-state',
+    phase, round, mood,
+    tensionOpen: tensionShowing,
+    tensionChosen: lastTensionChosen,
+    accused: phase==='day' ? dayTarget : null,
+    banner: phase==='day' ? dayBannerText : null,
+    crier: (phase==='day' && crierId!=null && players[crierId]) ? players[crierId].name : null,
+    argue: phase==='day' ? argueSet : [],
+    showPrompts: !!showPrompts,
+    end: phase==='end' ? endInfo : null,
+    players: players.map(p=>({
+      name:p.name, alive:p.alive, ghost:p.ghost,
+      cause: p.ghost ? (p.cause||'night') : null,
+      // reveal a role only once it is public: the dead, or everyone at the end
+      role: (p.ghost||phase==='end') ? (p.role==='wolf'?'wolf':'villager') : null
+    }))
+  };
+}
+function pushStudent(){
+  if(revealPending)return;
+  if(studentWin && !studentWin.closed){
+    try{ studentWin.postMessage(studentSnapshot(),'*'); }catch(e){}
+  }
+}
+function openStudentView(){
+  const url=location.href.split('#')[0]+'#student';
+  studentWin=window.open(url,'villageStudent','width=1280,height=800');
+  if(!studentWin){
+    alert('Your browser blocked the new window. Allow pop-ups for this page, then tap Open student view again.');
+    return;
+  }
+  const b=$('castBtn'); b.classList.add('live'); b.textContent='Student view is live';
+  // the student window announces itself when ready; we answer in the message listener below
+}
+window.addEventListener('message',e=>{
+  if(e.data && e.data.type==='student-ready'){ pushStudent(); }
+});
+
+/* ===================== STUDENT-SIDE RENDER ===================== */
+/* ===================== SOUND + ATMOSPHERE (student window) ===================== */
+let _ac=null,_sfxOn=false,_rev=null,_hb=null,_lastPhase=null,_deadSeen=null,_omenT=null,_lastAccused=null,_revT=null;
+const GAVEL_SVG='<svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-38 48 44)"><rect x="26" y="20" width="44" height="20" rx="9"/><line x1="48" y1="40" x2="48" y2="74"/><line x1="36" y1="24" x2="36" y2="36"/><line x1="60" y1="24" x2="60" y2="36"/></g><line x1="24" y1="86" x2="72" y2="86"/></svg>';
+function _actx(){ if(!_ac){ try{ _ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ _ac=null; } } return _ac; }
+function _reverb(){ const ac=_actx(); if(!ac)return null; if(_rev)return _rev; const c=ac.createConvolver(); const len=Math.floor(ac.sampleRate*2.6),b=ac.createBuffer(2,len,ac.sampleRate); for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);} c.buffer=b; const w=ac.createGain(); w.gain.value=0.5; c.connect(w); w.connect(ac.destination); _rev=c; return c; }
+function _env(g,t,a,pk,d){ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(pk,t+a); g.gain.exponentialRampToValueAtTime(0.0001,t+d); }
+function _tone(f,type,t,a,pk,d,wet){ const ac=_actx(); if(!ac)return; const o=ac.createOscillator(); o.type=type; o.frequency.setValueAtTime(f,t); const g=ac.createGain(); _env(g,t,a,pk,d); o.connect(g); g.connect(ac.destination); if(wet){const r=_reverb(); if(r)g.connect(r);} o.start(t); o.stop(t+d+0.1); return o; }
+function sfxHowl(){ const ac=_actx(); if(!ac||!_sfxOn)return; const t=ac.currentTime; const D=3.3;
+  const out=ac.createGain(); _env(out,t,0.3,0.34,D); out.connect(ac.destination); const r=_reverb(); if(r)out.connect(r);
+  const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1800; lp.Q.value=0.6; lp.connect(out);
+  const fmt=ac.createBiquadFilter(); fmt.type='bandpass'; fmt.Q.value=2.2;
+  fmt.frequency.setValueAtTime(680,t); fmt.frequency.linearRampToValueAtTime(1150,t+0.8); fmt.frequency.setValueAtTime(1150,t+1.6); fmt.frequency.exponentialRampToValueAtTime(600,t+D); fmt.connect(out);
+  const vib=ac.createOscillator(); vib.type='sine'; vib.frequency.setValueAtTime(4.2,t); vib.frequency.linearRampToValueAtTime(6.2,t+D);
+  const vg=ac.createGain(); vg.gain.setValueAtTime(1.5,t); vg.gain.linearRampToValueAtTime(12,t+1.4); vg.gain.linearRampToValueAtTime(5,t+D); vib.connect(vg); vib.start(t); vib.stop(t+D+0.1);
+  function voice(type,det,gn,dest){ const o=ac.createOscillator(); o.type=type; o.detune.value=det;
+    o.frequency.setValueAtTime(300,t); o.frequency.exponentialRampToValueAtTime(560,t+0.55); o.frequency.linearRampToValueAtTime(600,t+1.5); o.frequency.exponentialRampToValueAtTime(300,t+D);
+    const g=ac.createGain(); g.gain.value=gn; vg.connect(o.frequency); o.connect(g); g.connect(dest); o.start(t); o.stop(t+D+0.1); }
+  voice('sawtooth',-3,0.5,lp); voice('triangle',5,0.42,fmt);
+  const dur=1.0, n=Math.floor(ac.sampleRate*dur), nb=ac.createBuffer(1,n,ac.sampleRate), nd=nb.getChannelData(0);
+  for(let i=0;i<n;i++) nd[i]=Math.random()*2-1;
+  const ns=ac.createBufferSource(); ns.buffer=nb; const nbp=ac.createBiquadFilter(); nbp.type='bandpass'; nbp.frequency.value=900; nbp.Q.value=0.7;
+  const ng=ac.createGain(); ng.gain.setValueAtTime(0.0001,t+D-1.0); ng.gain.exponentialRampToValueAtTime(0.05,t+D-0.65); ng.gain.exponentialRampToValueAtTime(0.0001,t+D);
+  ns.connect(nbp); nbp.connect(ng); ng.connect(out); ns.start(t+D-1.0); ns.stop(t+D); }
+function _thump(t,pk){ const ac=_actx(); const o=ac.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(70,t); o.frequency.exponentialRampToValueAtTime(40,t+0.14); const g=ac.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(pk,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+0.22); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+0.26); }
+function _heartbeat(){ const ac=_actx(); if(!ac||!_sfxOn)return; const t=ac.currentTime; _thump(t,0.5); _thump(t+0.28,0.34); }
+function hbStart(){ if(_hb)return; _hb=setInterval(_heartbeat,1300); }
+function hbStop(){ if(_hb){ clearInterval(_hb); _hb=null; } }
+function sfxToll(){ const ac=_actx(); if(!ac||!_sfxOn)return; const t=ac.currentTime; _tone(98,'sine',t,0.01,0.55,2.4,true); _tone(146.8,'sine',t,0.01,0.2,2.0,true); }
+function sfxBell(){ const ac=_actx(); if(!ac||!_sfxOn)return; const t=ac.currentTime; [659.3,988].forEach((f,i)=>_tone(f,'sine',t+i*0.02,0.005,0.22,1.6,true)); _tone(1318.5,'sine',t,0.005,0.08,1.0,true); }
+function sfxOmen(){ const ac=_actx(); if(!ac||!_sfxOn)return; const t=ac.currentTime; const o=ac.createOscillator(); o.type='sawtooth'; o.frequency.setValueAtTime(120,t); o.frequency.exponentialRampToValueAtTime(48,t+1.6); const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.setValueAtTime(500,t); lp.frequency.exponentialRampToValueAtTime(140,t+1.4); const g=ac.createGain(); _env(g,t,0.3,0.5,1.8); o.connect(lp); lp.connect(g); g.connect(ac.destination); const r=_reverb(); if(r)g.connect(r); o.start(t); o.stop(t+1.9); _tone(116.5,'sine',t,0.2,0.3,1.7,true); }
+function sfxEnd(winner){ const ac=_actx(); if(!ac||!_sfxOn)return; const t=ac.currentTime; if(winner==='village'){ [261.6,329.6,392].forEach((f,i)=>_tone(f,'sine',t+i*0.12,0.02,0.26,2.2,true)); } else { _tone(98,'sine',t,0.01,0.55,2.6,true); _tone(116.5,'sine',t,0.05,0.3,2.4,true); _tone(138.6,'triangle',t+0.1,0.05,0.18,2.0,true); } }
+/* gavel rap when a name is called */
+function _rap(t){ const ac=_actx();
+  const o=ac.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(196,t); o.frequency.exponentialRampToValueAtTime(88,t+0.05);
+  const g=ac.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.55,t+0.004); g.gain.exponentialRampToValueAtTime(0.0001,t+0.13);
+  o.connect(g); g.connect(ac.destination); const r=_reverb(); if(r)g.connect(r); o.start(t); o.stop(t+0.16);
+  const nn=Math.floor(ac.sampleRate*0.05), nb=ac.createBuffer(1,nn,ac.sampleRate), nd=nb.getChannelData(0);
+  for(let i=0;i<nn;i++) nd[i]=(Math.random()*2-1)*Math.pow(1-i/nn,3);
+  const ns=ac.createBufferSource(); ns.buffer=nb; const bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1500; bp.Q.value=0.8;
+  const ng=ac.createGain(); ng.gain.value=0.32; ns.connect(bp); bp.connect(ng); ng.connect(ac.destination); ns.start(t); ns.stop(t+0.05); }
+function sfxKnock(){ const ac=_actx(); if(!ac||!_sfxOn)return; const t=ac.currentTime; _rap(t); _rap(t+0.17); }
+
+/* ominous chime that builds while the verdict is hidden */
+function _chimeStrike(t,f){ const ac=_actx(); [[f,0.3,2.2],[f*2.76,0.12,1.6],[f*5.4,0.05,1.0]].forEach(pp=>{ const o=ac.createOscillator(); o.type='sine'; o.frequency.value=pp[0]; const g=ac.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(pp[1],t+0.008); g.gain.exponentialRampToValueAtTime(0.0001,t+pp[2]); o.connect(g); g.connect(ac.destination); const r=_reverb(); if(r)g.connect(r); o.start(t); o.stop(t+pp[2]+0.1); }); }
+function sfxChime(){ const ac=_actx(); if(!ac||!_sfxOn)return; const t=ac.currentTime;
+  const o=ac.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(55,t); o.frequency.linearRampToValueAtTime(51,t+3.2);
+  const og=ac.createGain(); og.gain.setValueAtTime(0.0001,t); og.gain.exponentialRampToValueAtTime(0.34,t+2.5); og.gain.exponentialRampToValueAtTime(0.12,t+3.3); o.connect(og); og.connect(ac.destination); const r=_reverb(); if(r)og.connect(r); o.start(t); o.stop(t+3.5);
+  const o2=ac.createOscillator(); o2.type='sine'; o2.frequency.value=58.6; const o2g=ac.createGain(); o2g.gain.setValueAtTime(0.0001,t); o2g.gain.exponentialRampToValueAtTime(0.13,t+2.7); o2g.gain.exponentialRampToValueAtTime(0.05,t+3.3); o2.connect(o2g); o2g.connect(ac.destination); o2.start(t); o2.stop(t+3.5);
+  [[1.0,740],[1.9,622],[2.6,466]].forEach(s=>_chimeStrike(t+s[0],s[1])); }
+
+/* two screams: a hellish roar for the wolf, a human cry for the innocent */
+function _shaper(k){ const ac=_actx(); const ws=ac.createWaveShaper(); const n=1024, c=new Float32Array(n); for(let i=0;i<n;i++){ const x=i/n*2-1; c[i]=(1+k)*x/(1+k*Math.abs(x)); } ws.curve=c; ws.oversample='4x'; return ws; }
+function sfxWolfScream(){ const ac=_actx(); if(!ac||!_sfxOn)return; const t=ac.currentTime; const D=1.7;
+  const out=ac.createGain(); out.gain.setValueAtTime(0.0001,t); out.gain.exponentialRampToValueAtTime(0.62,t+0.06); out.gain.setValueAtTime(0.62,t+1.0); out.gain.exponentialRampToValueAtTime(0.0001,t+D); out.connect(ac.destination); const r=_reverb(); if(r)out.connect(r);
+  const sh=_shaper(18); const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.setValueAtTime(2200,t); lp.frequency.exponentialRampToValueAtTime(680,t+D); sh.connect(lp); lp.connect(out);
+  [[-7,170],[6,85]].forEach(v=>{ const o=ac.createOscillator(); o.type='sawtooth'; o.detune.value=v[0]; o.frequency.setValueAtTime(v[1]*1.6,t); o.frequency.exponentialRampToValueAtTime(v[1]*0.6,t+D); const g=ac.createGain(); g.gain.value=0.5; o.connect(g); g.connect(sh); o.start(t); o.stop(t+D+0.05);
+    const lfo=ac.createOscillator(); lfo.type='sine'; lfo.frequency.setValueAtTime(18,t); lfo.frequency.linearRampToValueAtTime(34,t+D); const lg=ac.createGain(); lg.gain.value=v[1]*0.25; lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(t+D+0.05); });
+  const nn=Math.floor(ac.sampleRate*D), nb=ac.createBuffer(1,nn,ac.sampleRate), nd=nb.getChannelData(0); for(let i=0;i<nn;i++) nd[i]=Math.random()*2-1;
+  const ns=ac.createBufferSource(); ns.buffer=nb; const bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.setValueAtTime(600,t); bp.frequency.exponentialRampToValueAtTime(170,t+D); bp.Q.value=0.6; const ng=ac.createGain(); ng.gain.setValueAtTime(0.0001,t); ng.gain.exponentialRampToValueAtTime(0.3,t+0.12); ng.gain.exponentialRampToValueAtTime(0.0001,t+D); ns.connect(bp); bp.connect(ng); ng.connect(out); ns.start(t); ns.stop(t+D); }
+function sfxInnocentScream(){ const ac=_actx(); if(!ac||!_sfxOn)return; const t=ac.currentTime; const D=1.15;
+  const out=ac.createGain(); out.gain.setValueAtTime(0.0001,t); out.gain.exponentialRampToValueAtTime(0.5,t+0.05); out.gain.setValueAtTime(0.5,t+0.5); out.gain.exponentialRampToValueAtTime(0.0001,t+D); out.connect(ac.destination); const r=_reverb(); if(r)out.connect(r);
+  const f1=ac.createBiquadFilter(); f1.type='bandpass'; f1.frequency.value=900; f1.Q.value=6; const f2=ac.createBiquadFilter(); f2.type='bandpass'; f2.frequency.value=2300; f2.Q.value=8;
+  const o=ac.createOscillator(); o.type='sawtooth'; o.frequency.setValueAtTime(520,t); o.frequency.exponentialRampToValueAtTime(960,t+0.18); o.frequency.setValueAtTime(960,t+0.5); o.frequency.exponentialRampToValueAtTime(520,t+D);
+  const lfo=ac.createOscillator(); lfo.type='sine'; lfo.frequency.value=6.5; const lg=ac.createGain(); lg.gain.setValueAtTime(8,t); lg.gain.linearRampToValueAtTime(28,t+D); lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(t+D+0.05);
+  const og=ac.createGain(); og.gain.value=0.5; o.connect(og); og.connect(f1); og.connect(f2); f1.connect(out); f2.connect(out); o.start(t); o.stop(t+D+0.05);
+  const nn=Math.floor(ac.sampleRate*0.5), nb=ac.createBuffer(1,nn,ac.sampleRate), nd=nb.getChannelData(0); for(let i=0;i<nn;i++) nd[i]=Math.random()*2-1; const ns=ac.createBufferSource(); ns.buffer=nb; const bp=ac.createBiquadFilter(); bp.type='highpass'; bp.frequency.value=1800; const ng=ac.createGain(); ng.gain.setValueAtTime(0.0001,t+D-0.5); ng.gain.exponentialRampToValueAtTime(0.12,t+D-0.35); ng.gain.exponentialRampToValueAtTime(0.0001,t+D); ns.connect(bp); bp.connect(ng); ng.connect(out); ns.start(t+D-0.5); ns.stop(t+D); }
+
+/* the verdict cinematic on the student screen */
+function runReveal(d){
+  clearTimeout(_revT);
+  const _ar=document.getElementById('stuArgue'); if(_ar) _ar.classList.add('stu-hide');
+  const wrap=document.getElementById('stuReveal'); if(!wrap)return;
+  document.getElementById('revName').textContent=d.name||'';
+  const vv=document.getElementById('revVerdict'); vv.textContent='';
+  document.getElementById('revSub').textContent='';
+  wrap.className='stu-flex stu-reveal building';
+  stuShow('stuReveal');
+  if(_sfxOn) sfxChime();
+  _revT=setTimeout(function(){
+    const wolf=(d.role==='wolf');
+    wrap.className='stu-flex stu-reveal '+(wolf?'is-wolf':'is-innocent');
+    vv.textContent= wolf ? (d.name+' was a Werewolf') : (d.name+' was no wolf');
+    document.getElementById('revSub').textContent = wolf
+      ? 'The village struck true. One less beast in the dark.'
+      : 'Innocent. The blood is on the village now, and the wolf still walks among them.';
+    if(_sfxOn){ if(wolf) sfxWolfScream(); else sfxInnocentScream(); }
+  }, 3300);
+}
+
+function setSndBtn(){ const b=$('sndBtn'); if(!b)return; b.textContent=_sfxOn?'\ud83d\udd0a sound on':'\ud83d\udd07 tap for sound'; b.classList.toggle('on',_sfxOn); }
+function toggleSound(){ if(!_sfxOn){ const ac=_actx(); if(ac&&ac.state==='suspended'){ try{ ac.resume(); }catch(e){} } _sfxOn=true; setSndBtn(); sfxBell(); } else { _sfxOn=false; setSndBtn(); hbStop(); } }
+function showOmen(){ const el=$('stuOmen'); if(!el)return; el.classList.add('show'); clearTimeout(_omenT); _omenT=setTimeout(()=>el.classList.remove('show'),4200); }
+function graveIcon(cause){ return cause==='execution' ? '&#9763;' : '&#9789;'; }
+function applyStage(d){
+  const st=$('studentStage');
+  if(st){ ['calm','unease','blood'].forEach(m=>st.classList.toggle('mood-'+m,(d.mood||'calm')===m)); st.classList.toggle('is-night', d.phase==='night'||d.phase==='choose-wolves'||!d.phase); }
+  const gv=$('stuGraves');
+  if(gv){ const dead=(d.players||[]).filter(p=>p.ghost); gv.innerHTML=''; dead.forEach((p,i)=>{ const wolf=p.role==='wolf'; const e=document.createElement('div'); e.className='grave'+(wolf?' wolf':'')+(p.cause==='execution'?' exec':' night'); e.style.setProperty('--tilt',((i*37)%7-3)+'deg'); e.innerHTML=`<span class="g-ic">${graveIcon(p.cause)}</span><span class="g-nm">${p.name}</span>`; gv.appendChild(e); }); gv.classList.toggle('empty',dead.length===0); }
+}
+function soundForState(d){
+  if(!_sfxOn){ _lastPhase=d.phase; return; }
+  if(_deadSeen===null){ _deadSeen=new Set((d.players||[]).filter(p=>p.ghost).map(p=>p.name)); }
+  const isNight=(d.phase==='night'||d.phase==='choose-wolves');
+  if(isNight && _lastPhase!=='night' && _lastPhase!=='choose-wolves'){ sfxHowl(); hbStart(); }
+  if(d.phase==='day' && _lastPhase!=='day'){ hbStop(); sfxBell(); }
+  if(d.phase==='end' && _lastPhase!=='end'){ hbStop(); sfxEnd(d.end?d.end.winner:'village'); }
+  if(!isNight && d.phase!=='day' && d.phase!=='end') hbStop();
+  let k=0; (d.players||[]).filter(p=>p.ghost).forEach(p=>{ if(!_deadSeen.has(p.name)){ _deadSeen.add(p.name); setTimeout(sfxToll,250+k*650); k++; } });
+  _lastPhase=d.phase;
+}
+function stuShow(id){
+  ['stuNight','stuDay','stuTens','stuEnd','stuWait','stuReveal'].forEach(s=>{
+    const el=document.getElementById(s); if(el) el.classList.toggle('stu-hide', s!==id);
+  });
+}
+function stuCard(p,reveal){
+  const dead=p.ghost;
+  const wolf=(p.role==='wolf');
+  let cls='stu-card'; if(dead)cls+=' dead'; if(dead&&wolf)cls+=' wolf';
+  let role='';
+  if(reveal&&p.role){ role=`<div class="rl">${wolf?'Werewolf':'Villager'}</div>`; }
+  else if(dead&&p.role){ role=`<div class="rl">${wolf?'Werewolf':'Villager'}</div>`; }
+  return {cls,html:`<div class="nm">${p.name}</div>${role}`};
+}
+function renderStudent(d){
+  applyStage(d); soundForState(d);
+  const _ar0=document.getElementById('stuArgue'); if(_ar0) _ar0.classList.add('stu-hide');
+  if(d.end){
+    document.getElementById('stuEndTitle').textContent=d.end.title;
+    document.getElementById('stuEndTitle').style.color = d.end.winner==='village' ? 'var(--leaf)' : 'var(--blood)';
+    document.getElementById('stuEndSub').textContent=d.end.sub;
+    const g=document.getElementById('stuEndGrid'); g.innerHTML='';
+    d.players.forEach(p=>{const c=stuCard(p,true);const el=document.createElement('div');el.className=c.cls;el.innerHTML=c.html;g.appendChild(el);});
+    stuShow('stuEnd'); return;
+  }
+  if(d.tensionOpen){
+    const c=document.getElementById('stuTens');
+    c.classList.toggle('chosen', !!d.tensionChosen);
+    c.querySelectorAll('.stu-word').forEach(w=>w.classList.toggle('pick', d.tensionChosen && w.dataset.w===d.tensionChosen));
+    stuShow('stuTens'); return;
+  }
+  if(d.phase==='night'||d.phase==='choose-wolves'){
+    document.getElementById('stuNightPhase').textContent='Night '+d.round;
+    stuShow('stuNight'); return;
+  }
+  if(d.phase==='day'){
+    document.getElementById('stuDayPhase').textContent='Day '+d.round;
+    document.getElementById('stuBanner').innerHTML=d.banner||'';
+    const cr=document.getElementById('stuCrier');
+    if(d.crier){ cr.innerHTML='<span class="cr-badge">Town Crier</span><span class="cr-name">'+d.crier+'</span><span class="cr-job">opens the debate, calls on each speaker, and reads the charge before the vote</span>'; cr.classList.remove('stu-hide'); }
+    else cr.classList.add('stu-hide');
+    const ar=document.getElementById('stuArgue');
+    if(d.showPrompts && d.argue && d.argue.length){ ar.innerHTML='<div class="ar-gavel">'+GAVEL_SVG+'</div><div class="ar-title">Make your case</div>'+d.argue.map(s=>'<div class="ar-line">'+s+'</div>').join(''); ar.classList.remove('stu-hide'); }
+    else ar.classList.add('stu-hide');
+    const g=document.getElementById('stuGrid'); g.innerHTML='';
+    let accusedName=null;
+    d.players.forEach((p,i)=>{
+      const c=stuCard(p,false);
+      const el=document.createElement('div'); el.className=c.cls;
+      if(d.accused===i && p.alive){ el.className+=' accused'; accusedName=p.name; }
+      el.innerHTML=c.html; g.appendChild(el);
+    });
+    const lab=document.getElementById('stuAccusedLabel');
+    if(accusedName){ lab.textContent='The village turns on '+accusedName+'\u2026'; lab.classList.remove('stu-hide'); }
+    else lab.classList.add('stu-hide');
+    if(accusedName && accusedName!==_lastAccused){ if(_sfxOn) sfxKnock(); }
+    _lastAccused=accusedName;
+    stuShow('stuDay'); return;
+  }
+  stuShow('stuWait');
+}
+function initStudent(){
+  document.body.classList.add('student-mode');
+  const sb=document.createElement('button'); sb.id='sndBtn'; sb.className='snd-btn'; sb.onclick=toggleSound; document.body.appendChild(sb); setSndBtn();
+  window.addEventListener('message',e=>{
+    const d=e.data; if(!d)return;
+    if(d.type==='village-state') renderStudent(d);
+    else if(d.type==='village-omen'){ if(_sfxOn) sfxOmen(); showOmen(); }
+    else if(d.type==='village-reveal'){ runReveal(d); }
+  });
+  try{ if(window.opener) window.opener.postMessage({type:'student-ready'},'*'); }catch(e){}
+}
+
+if(location.hash==='#student'){ initStudent(); }
+else { renderLog(); }
+</script>
+</body>
+</html>

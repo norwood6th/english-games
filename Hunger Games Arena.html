@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gamemaker Control &middot; The Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0b0e; --bg2:#12141a; --ink:#06070a;
+    --panel:rgba(255,255,255,.04); --line:rgba(220,200,150,.16);
+    --gold:#e8b22e; --gold-dim:#a98a36;
+    --ember:#ff5a1f; --ember-deep:#b3160a;
+    --cyan:#34c6c0; --ash:#8a9099; --ash-dim:#5a6068;
+    --txt:#f1ece1;
+    --sig:#e8b22e; --sig-glow:rgba(232,178,46,.35);
+    --disp:'Oswald',sans-serif; --body:'Spectral',Georgia,serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--body);color:var(--txt);min-height:100%;
+    background:
+      radial-gradient(820px 480px at 82% -10%, rgba(232,178,46,.13), transparent 60%),
+      radial-gradient(1000px 640px at 10% 6%, rgba(255,90,31,.08), transparent 55%),
+      linear-gradient(180deg,#0c0e13 0%, var(--bg) 42%, var(--ink) 100%);
+    background-attachment:fixed;-webkit-font-smoothing:antialiased;
+  }
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.045;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+  .wrap{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:26px 22px 60px}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+    border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:16px}
+  .seal{width:52px;height:52px;flex:none}
+  .brand h1{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3.4vw,32px);letter-spacing:.14em;
+    text-transform:uppercase;line-height:1;color:#fff}
+  .brand h1 span{color:var(--gold)}
+  .brand p{color:var(--ash);font-size:13px;letter-spacing:.04em;margin-top:5px;font-style:italic}
+  .topright{display:flex;align-items:center;gap:12px}
+  .phase-tag{font-family:var(--disp);letter-spacing:.2em;text-transform:uppercase;font-size:12px;
+    padding:8px 16px;border:1px solid var(--line);border-radius:4px;color:var(--gold);
+    background:var(--panel);white-space:nowrap}
+  .phase-tag.day{color:var(--gold)} .phase-tag.night{color:var(--cyan)}
+
+  .feedbtn{font-family:var(--disp);font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:11px;
+    padding:9px 15px;border-radius:4px;background:linear-gradient(180deg,#1c2029,#13161c);
+    border:1px solid var(--line);color:var(--gold)}
+  .feedbtn:hover{border-color:var(--gold);color:#fff}
+  .feedbtn.live{border-color:var(--cyan);color:var(--cyan)}
+
+  /* ---------- stat bar ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .stat .n{font-family:var(--disp);font-size:32px;font-weight:600;line-height:1}
+  .stat .l{font-family:var(--disp);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ash);margin-top:6px}
+  .stat.alive .n{color:var(--gold)} .stat.fallen .n{color:var(--ember)} .stat.day .n{color:var(--txt)} .stat.spon .n{color:var(--cyan)}
+
+  /* ---------- buttons ---------- */
+  button{font-family:var(--body);cursor:pointer;border:none;border-radius:6px;font-size:15px;transition:.16s ease;color:var(--txt)}
+  .btn{padding:12px 20px;background:var(--panel);border:1px solid var(--line)}
+  .btn:hover{border-color:var(--gold);color:#fff;transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(180deg,var(--ember),var(--ember-deep));border:none;
+    font-family:var(--disp);font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:13px;
+    box-shadow:0 8px 22px rgba(179,22,10,.34)}
+  .btn.primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .btn.primary:disabled{opacity:.32;cursor:not-allowed;filter:none;transform:none;box-shadow:none}
+  .btn.gold{background:linear-gradient(180deg,#2a2415,#1a160c);border:1px solid var(--gold-dim);color:var(--gold);
+    font-family:var(--disp);font-weight:500;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+  .btn.gold:hover{border-color:var(--gold);color:#fff}
+  .btn.cyan{background:linear-gradient(180deg,#10262a,#0c191c);border:1px solid #1f6b6b;color:var(--cyan);
+    font-family:var(--disp);font-weight:500;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+  .btn.cyan:hover{border-color:var(--cyan);color:#fff}
+  .btn.ghost{background:transparent;border:1px dashed var(--line);color:var(--ash)}
+  .btn.ghost:hover{color:var(--gold);border-color:var(--gold)}
+  .btn.pulse{animation:pulse 1.4s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,178,46,0)}50%{box-shadow:0 0 0 5px rgba(232,178,46,.2)}}
+
+  /* ---------- setup ---------- */
+  .setup{display:grid;grid-template-columns:1.25fr 1fr;gap:24px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px}
+  .card h2{font-family:var(--disp);font-weight:600;font-size:19px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+  .card .hint{color:var(--ash);font-size:14px;margin-bottom:16px;font-style:italic}
+  label{display:block;font-family:var(--disp);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ash);margin:14px 0 7px}
+  textarea,input,select{width:100%;background:rgba(6,7,10,.6);border:1px solid var(--line);border-radius:6px;
+    color:var(--txt);font-family:var(--body);font-size:15px;padding:11px 13px;resize:vertical}
+  textarea{min-height:188px;line-height:1.55}
+  textarea:focus,input:focus,select:focus{outline:none;border-color:var(--gold)}
+  .row{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+  .row > div{flex:1;min-width:130px}
+  .toggle{display:flex;align-items:center;gap:12px;background:rgba(6,7,10,.45);border:1px solid var(--line);
+    border-radius:6px;padding:12px 14px;margin-top:14px;cursor:pointer}
+  .toggle input{width:auto}
+  .toggle .tt{font-family:var(--disp);font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
+  .toggle .td{font-size:12.5px;color:var(--ash);font-style:italic}
+  .legend{font-size:14px;line-height:1.65;color:var(--ash)}
+  .legend b{color:var(--txt);font-style:normal}
+  .legend .em{color:var(--ember)} .legend .cy{color:var(--cyan)} .legend .go{color:var(--gold)}
+
+  /* ---------- game ---------- */
+  .game{display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start}
+  @media(max-width:880px){.game{grid-template-columns:1fr}.setup{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+  .instruct{font-family:var(--disp);letter-spacing:.06em;text-transform:uppercase;font-size:16px;color:var(--gold);margin-bottom:6px}
+  .subinstruct{color:var(--ash);font-style:italic;font-size:14px;margin-bottom:16px}
+  .banner{background:linear-gradient(90deg,rgba(255,90,31,.16),transparent);border-left:3px solid var(--ember);
+    border-radius:6px;padding:12px 16px;margin-bottom:18px;font-size:15px}
+  .banner.hz{background:linear-gradient(90deg,rgba(232,178,46,.16),transparent);border-left-color:var(--gold)}
+
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:11px}
+  .tile{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px;
+    padding:14px 10px 12px;text-align:center;font-family:var(--body);font-size:15px;color:var(--txt);
+    min-height:70px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+  .tile.selectable{cursor:pointer}
+  .tile.selectable:hover{border-color:var(--gold);transform:translateY(-2px)}
+  .tile.sel{border-color:var(--ember);box-shadow:0 0 0 2px var(--ember),0 8px 22px rgba(255,90,31,.3)}
+  .tile .dist{font-family:var(--disp);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ash)}
+  .tile.sel .dist{color:var(--ember)}
+  .tile.dead{opacity:.4;filter:grayscale(.5)}
+  .tile.dead .nm{text-decoration:line-through;text-decoration-color:var(--ash-dim)}
+  .tile.dead .dist{color:var(--ember-deep)}
+  .tile .skull{position:absolute;top:6px;right:8px;font-size:12px;color:var(--ember)}
+
+  .actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:22px}
+  .act-row{display:flex;gap:11px;flex-wrap:wrap;width:100%}
+  .act-label{font-family:var(--disp);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ash-dim);
+    width:100%;margin-top:8px}
+
+  /* ---------- chronicle ---------- */
+  .chronicle{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;position:sticky;top:18px}
+  .chronicle h3{font-family:var(--disp);font-size:15px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+  .chronicle .sh{color:var(--ash);font-size:13px;font-style:italic;margin-bottom:14px}
+  .log{max-height:48vh;overflow-y:auto;padding-right:6px}
+  .log .e{font-size:14px;line-height:1.55;padding:9px 0;border-bottom:1px dashed rgba(220,200,150,.1)}
+  .log .e:last-child{border-bottom:none}
+  .log .e .tag{font-family:var(--disp);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:3px}
+  .log .e.death .tag{color:var(--ember)} .log .e.tens .tag{color:var(--cyan)} .log .e.event .tag{color:var(--gold)}
+  .log .e.gift .tag{color:var(--cyan)}
+  .log .empty{color:var(--ash-dim);font-style:italic;font-size:14px}
+
+  /* ---------- overlays ---------- */
+  .overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
+    background:rgba(4,5,8,.8);backdrop-filter:blur(6px);padding:24px}
+  .overlay.show{display:flex;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal{max-width:580px;width:100%;background:linear-gradient(180deg,var(--bg2),var(--bg));
+    border:1px solid var(--line);border-radius:12px;padding:30px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6);
+    max-height:calc(100vh - 48px);overflow-y:auto;overscroll-behavior:contain}
+  .modal h2{font-family:var(--disp);font-size:24px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+  .modal p{color:var(--ash);font-size:15px;line-height:1.55;margin-bottom:20px}
+  .chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}
+  #hazChoices{flex-direction:column;gap:8px}
+  .mutt-pick{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;width:100%;background:rgba(255,255,255,.03);border:1px solid rgba(220,200,150,.16);border-radius:12px;padding:11px 14px;cursor:pointer;transition:border-color .15s,transform .15s;font-family:var(--body)}
+  .mutt-pick:hover{border-color:var(--ember);transform:translateY(-1px)}
+  .mp-name{font-family:var(--disp);font-weight:600;letter-spacing:.05em;text-transform:uppercase;font-size:14px;color:#fff}
+  .mp-bio{font-size:12.5px;color:var(--ash);line-height:1.45}
+  .bet-list{display:flex;flex-direction:column;gap:6px;max-height:30vh;overflow-y:auto;margin-bottom:4px}
+  .bet-row{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+  .bet-who{font-family:var(--body);font-size:13.5px;color:var(--ash);min-width:90px}
+  .bet-picks{display:flex;gap:6px;flex-wrap:wrap}
+  .bet-pick{font-family:var(--disp);font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:5px 9px;border-radius:7px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ash);cursor:pointer}
+  .bet-pick:hover{border-color:var(--gold);color:#fff}
+  .bet-pick.on{background:var(--gold);color:#1a160c;border-color:var(--gold);font-weight:600}
+  .chip{font-family:var(--disp);font-weight:500;letter-spacing:.06em;text-transform:uppercase;font-size:13px;
+    padding:11px 17px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--gold);cursor:pointer;transition:.16s}
+  .chip:hover{border-color:var(--gold);color:#fff;transform:translateY(-2px)}
+  .chip.burst{background:linear-gradient(180deg,var(--ember),var(--ember-deep));color:#fff;border:none}
+  .chip.cy{color:var(--cyan)} .chip.cy:hover{border-color:var(--cyan)}
+
+  .endstory{text-align:left;background:rgba(6,7,10,.5);border:1px solid var(--line);border-radius:8px;
+    padding:16px 18px;max-height:38vh;overflow-y:auto;margin-bottom:18px;font-size:14.5px;line-height:1.6}
+  .endstory .line{margin-bottom:8px}
+  .endstory .stg{color:var(--gold);font-family:var(--disp);font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-right:8px}
+
+  .hide{display:none}
+  .footnote{color:var(--ash-dim);font-size:12.5px;text-align:center;margin-top:30px;font-style:italic}
+
+  /* ---------- tribute favour / peril ---------- */
+  .tile .fav{position:absolute;top:6px;left:8px;font-family:var(--disp);font-size:11px;letter-spacing:.02em;color:var(--gold)}
+  .tile .bst{position:absolute;top:6px;right:8px;font-family:var(--disp);font-size:11px;letter-spacing:.02em;color:var(--cyan)}
+  .tile .spon-ready{position:absolute;top:7px;left:8px;width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+  .fallen-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .fallen-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;border-radius:6px;background:var(--panel);border:1px solid transparent}
+  .fallen-row.ready{border-color:rgba(52,198,192,.4)}
+  .fallen-row.spent{opacity:.5}
+  .fallen-row .b-dist{font-family:var(--disp);font-size:10px;color:var(--ash);border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin-left:6px}
+  .fallen-spent{font-family:var(--disp);font-size:12px;color:var(--ash);text-transform:uppercase;letter-spacing:.04em}
+  .dice-input{width:100%;box-sizing:border-box;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--txt);font-family:var(--body);font-size:14px;padding:10px 12px}
+  .dice-input:focus{outline:none;border-color:var(--gold-dim)}
+  .dice-input::placeholder{color:var(--ash)}
+  .chip.on{background:var(--cyan);color:#04201e;border-color:var(--cyan);font-weight:600}
+  .dice-results{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .dice-res{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
+  .d20-badge{flex:none;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;font-size:16px;color:var(--gold);border:2px solid var(--gold-dim);border-radius:9px;background:rgba(232,178,46,.08)}
+  .dice-who{font-family:var(--disp);font-size:14px;color:var(--txt)}
+  .dice-math{font-family:var(--body);font-size:13px;color:var(--ash);margin-left:auto}
+  .dice-math b{color:var(--gold)}
+  .dice-plain{font-family:var(--body);font-size:14px;color:var(--ash);font-style:italic}
+  .dice-none{color:var(--ash);font-size:13px}
+  .tile.marked{box-shadow:0 0 0 1px var(--ember),0 0 16px rgba(179,22,10,.45)}
+  .tile .mark-dot{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;border:2px solid var(--ember);box-shadow:0 0 8px var(--ember)}
+  .tile.peril-danger{border-color:var(--ember-deep)}
+  .tile.peril-danger::after{content:"";position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--ember)}
+
+  /* ---------- decision console ---------- */
+  .modal.wide{max-width:720px;text-align:left;display:flex;flex-direction:column;align-items:stretch;
+    max-height:calc(100vh - 48px);overflow-y:auto;overscroll-behavior:contain}
+  .modal.wide h2{text-align:left;flex:0 0 auto}
+  .modal.wide #decBody,.modal.wide #boardBody,.modal.wide #fallenBody,.modal.wide #finalBody,.modal.wide #confBody,.modal.wide #nightBody,.modal.wide #clashBody,.modal.wide #writeBody{flex:1 1 auto;min-height:0;overflow-y:auto;width:100%;overscroll-behavior:contain}
+  .modal.wide > button{flex:0 0 auto;align-self:flex-start;margin-top:14px}
+  #decBody{margin-bottom:18px}
+  .dec-scenarios{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .dec-prompt{font-family:var(--body);font-size:17px;line-height:1.5;color:var(--txt);font-style:italic;
+    border-left:3px solid var(--gold);padding:8px 0 8px 14px;margin-bottom:14px}
+  .dec-actions{margin-bottom:14px}
+  .dec-label{font-family:var(--disp);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ash);margin:14px 0 8px}
+  .dec-tribs{display:flex;gap:7px;flex-wrap:wrap;max-height:120px;overflow-y:auto}
+  .dec-tribs .chip{font-size:12px;padding:7px 11px}
+  .dec-options{display:flex;flex-direction:column;gap:8px}
+  .dec-opt{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;
+    background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:13px 16px}
+  .dec-opt:hover{border-color:var(--gold);transform:translateY(-1px)}
+  .dec-opt .do-text{font-family:var(--body);font-size:15px;color:var(--txt)}
+  .dec-opt .do-meta{font-family:var(--disp);font-size:11px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+  .dec-resolve{margin-top:18px;background:rgba(255,90,31,.07);border:1px solid var(--ember-deep);border-radius:8px;padding:16px}
+  .dec-roll{font-family:var(--body);font-size:14px;color:var(--ash);margin:6px 0 14px}
+  .dec-roll b{color:var(--txt)}
+  .dec-outcomes{display:flex;gap:10px;flex-wrap:wrap}
+  .dec-hint{color:var(--ash-dim);font-style:italic;font-size:14px;line-height:1.5}
+  .mini{font-family:var(--disp);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ash);
+    background:transparent;border:1px solid var(--line);border-radius:4px;padding:3px 8px;margin-left:6px}
+  .mini:hover{color:var(--gold);border-color:var(--gold)}
+  .mini.gold{color:var(--gold);border-color:var(--gold-dim)}
+  .dec-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:9px 0;border-bottom:1px dashed rgba(220,200,150,.12)}
+  .dec-row:last-child{border-bottom:none}
+  .dr-head b{color:var(--txt)} .dr-roll{font-family:var(--body);font-size:12.5px;color:var(--ash);margin-left:6px}
+  .dr-btns{display:flex;gap:6px}
+  .dr-btn{font-family:var(--disp);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+    padding:7px 12px;border-radius:5px;border:1px solid var(--line);background:var(--panel);color:var(--ash)}
+  .dr-btn:hover{color:#fff;border-color:var(--gold)}
+  .dr-btn.sug{border-color:var(--gold);color:var(--gold)}
+  .dr-btn.fall:hover{border-color:var(--ember);color:var(--ember)}
+  .log .e.choice .tag{color:var(--cyan)}
+
+  /* ---------- confrontation ---------- */
+  .conf-vs{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin:6px 0 16px;text-align:center}
+  .cv-name{font-family:var(--disp);font-weight:600;font-size:22px;color:var(--txt)}
+  .cv-x{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.1em;color:var(--ember)}
+
+  /* feed versus */
+  .vs-wrap{display:flex;align-items:center;gap:clamp(16px,3vw,48px);flex-wrap:wrap;justify-content:center}
+  .vs-name{font-family:var(--disp);font-weight:700;font-size:clamp(34px,6vw,84px);color:var(--txt);transition:.4s}
+  .vs-name.win{color:var(--sig);text-shadow:0 0 40px var(--sig-glow)}
+  .vs-name.lose{color:var(--ash);opacity:.6}
+  .vs-name.fell{text-decoration:line-through;text-decoration-color:var(--ember)}
+  .vs-x{font-family:var(--disp);font-weight:700;font-size:clamp(20px,3vw,40px);letter-spacing:.12em;color:var(--ember)}
+  .vs-result{font-family:var(--body);font-style:italic;font-size:clamp(18px,2.4vw,32px);color:var(--ash);max-width:24ch}
+
+  /* ---------- final showdown ---------- */
+  .fin-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 0;border-bottom:1px dashed rgba(220,200,150,.12)}
+  .fin-row:last-child{border-bottom:none}
+  .fin-name b{color:var(--txt)}
+  .fin-choices{display:flex;gap:6px;flex-wrap:wrap}
+  .fin-results{display:flex;flex-direction:column;gap:6px;margin:6px 0 14px}
+  .fin-res{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:6px;background:var(--panel);border:1px solid transparent}
+  .fin-res.lead{border-color:var(--gold-dim);background:rgba(232,178,46,.08)}
+  .fr-name{font-family:var(--body);font-size:15px;color:var(--txt)}
+  .fin-res.lead .fr-name{color:var(--gold)}
+  .fr-score{font-family:var(--disp);font-size:14px;color:var(--ash)}
+  .fin-res.lead .fr-score{color:var(--gold)}
+  .feed-card.wincard{border-color:var(--sig);box-shadow:0 0 30px var(--sig-glow)}
+
+  /* ---------- victor fanfare (feed) ---------- */
+  #feedEnd{position:absolute;inset:0;justify-content:center}
+  #feedEnd .victor-eyebrow,#feedEnd .victor-name,#feedEnd .victor-sub{position:relative;z-index:3}
+  .trumpet{position:absolute;top:50%;width:clamp(80px,13vw,180px);z-index:2;opacity:0}
+  .trumpet svg{width:100%;height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
+  .trumpet-l{left:4vw}
+  .trumpet-r{right:4vw}
+  #feedEnd.play .trumpet-l{animation:trumpetL .9s cubic-bezier(.2,.85,.25,1) forwards}
+  #feedEnd.play .trumpet-r{animation:trumpetR .9s cubic-bezier(.2,.85,.25,1) forwards}
+  @keyframes trumpetL{0%{opacity:0;transform:translateY(-50%) translateX(-150%)}70%{opacity:1;transform:translateY(-50%) translateX(10%)}100%{opacity:1;transform:translateY(-50%) translateX(0)}}
+  @keyframes trumpetR{0%{opacity:0;transform:translateY(-50%) translateX(150%) scaleX(-1)}70%{opacity:1;transform:translateY(-50%) translateX(-10%) scaleX(-1)}100%{opacity:1;transform:translateY(-50%) translateX(0) scaleX(-1)}}
+  .blood-wash{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(120,12,12,.55),rgba(120,12,12,0) 48%)}
+  #feedEnd.play .blood-wash{animation:washIn 1.6s ease 1.2s forwards}
+  @keyframes washIn{to{opacity:1}}
+  .blood-drips{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+  .blood-drips .drip{position:absolute;top:-34vh;height:34vh;border-radius:0 0 60% 60%/0 0 100% 100%;
+    background:linear-gradient(180deg,#6e0b0b,#a81414);opacity:.88;transform:translateY(0);animation:dripDown ease-in forwards}
+  @keyframes dripDown{0%{transform:translateY(0)}100%{transform:translateY(150vh)}}
+  @media (prefers-reduced-motion: reduce){
+    #feedEnd .trumpet{opacity:1!important;animation:none!important;transform:translateY(-50%)!important}
+    #feedEnd .trumpet-r{transform:translateY(-50%) scaleX(-1)!important}
+    #feedEnd .blood-wash{opacity:1!important;animation:none!important}
+    .blood-drips .drip{animation:none!important;display:none}
+  }
+  /* ---------- flash / reveal ---------- */
+  #feedFlash{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;pointer-events:none;padding:5vh}
+  #feedFlash.show{display:flex}
+  .flash-card{background:rgba(14,15,20,.93);border:1px solid rgba(220,200,150,.18);border-radius:18px;padding:32px 46px;text-align:center;max-width:82vw;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+  #feedFlash.show .flash-card{animation:flashIn .55s cubic-bezier(.2,.9,.25,1)}
+  #feedFlash.out .flash-card{animation:flashOut .5s ease forwards}
+  .flash-icon{width:clamp(46px,7vw,74px);height:clamp(46px,7vw,74px);margin:0 auto 14px;color:var(--cyan)}
+  .flash-icon svg{width:100%;height:100%;display:block}
+  #feedFlash.show .flash-icon{animation:flashDrift 1s ease}
+  .flash-title{font-family:var(--disp);font-weight:700;font-size:clamp(22px,3.4vw,38px);margin-bottom:12px;color:var(--cyan)}
+  .flash-lines{display:flex;flex-direction:column;gap:6px}
+  .flash-line{font-family:var(--body);font-size:clamp(16px,2vw,25px);color:var(--txt)}
+  .flash-line.out-line{color:var(--ash);font-style:italic;margin-top:5px}
+  @keyframes flashIn{0%{opacity:0;transform:translateY(24px) scale(.94)}100%{opacity:1;transform:none}}
+  @keyframes flashOut{to{opacity:0;transform:translateY(-10px) scale(.98)}}
+  @keyframes flashDrift{0%{transform:translateY(-16px)}60%{transform:translateY(4px)}100%{transform:translateY(0)}}
+  @media (prefers-reduced-motion: reduce){#feedFlash.show .flash-card,#feedFlash.show .flash-icon{animation:none}}
+
+  /* ---------- leaderboard (control) ---------- */
+  .board-list{display:flex;flex-direction:column;gap:5px;margin-bottom:18px}
+  .board-row{display:flex;align-items:center;gap:12px;padding:7px 10px;border-radius:6px;background:var(--panel);border:1px solid transparent}
+  .board-row.lead{border-color:var(--gold-dim);background:rgba(232,178,46,.08)}
+  .b-rank{font-family:var(--disp);font-size:13px;color:var(--ash);width:22px;text-align:right}
+  .b-name{font-family:var(--body);font-size:15px;color:var(--txt);min-width:120px}
+  .board-row.lead .b-name{color:var(--gold)}
+  .b-dist{font-family:var(--disp);font-size:10px;letter-spacing:.1em;color:var(--ash)}
+  .b-bar{flex:1;height:8px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden;min-width:60px}
+  .b-fill{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--gold));border-radius:99px}
+  .b-fav{font-family:var(--disp);font-size:14px;color:var(--gold);width:42px;text-align:right}
+
+  /* ---------- leaderboard (feed) ---------- */
+  .fb-list{display:flex;flex-direction:column;gap:clamp(6px,1vh,12px);width:min(900px,90vw);margin-top:1vh}
+  .fb-row{display:flex;align-items:center;gap:clamp(10px,1.5vw,20px);padding:clamp(8px,1.1vh,14px) clamp(12px,1.4vw,20px);
+    border-radius:10px;background:var(--panel);border:1px solid transparent}
+  .fb-row.lead{border-color:var(--gold);background:rgba(232,178,46,.1)}
+  .fb-rank{font-family:var(--disp);font-weight:600;font-size:clamp(16px,2vw,28px);color:var(--ash);width:clamp(26px,3vw,44px);text-align:right}
+  .fb-name{font-family:var(--disp);font-size:clamp(18px,2.2vw,32px);color:var(--txt);flex:0 0 auto;min-width:clamp(140px,16vw,260px)}
+  .fb-row.lead .fb-name{color:var(--gold)}
+  .fb-dist{font-size:clamp(10px,1vw,14px);letter-spacing:.1em;color:var(--ash)}
+  .fb-bar{flex:1;height:clamp(10px,1.4vh,16px);background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden}
+  .fb-fill{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--gold));border-radius:99px}
+  .fb-fav{font-family:var(--disp);font-weight:600;font-size:clamp(16px,2vw,28px);color:var(--gold);width:clamp(48px,5vw,80px);text-align:right}
+
+  /* =====================================================
+     BROADCAST FEED  (projected student window)
+     ===================================================== */
+  #feedStage{display:none}
+  body.feed-mode .wrap, body.feed-mode .footnote{display:none}
+  body.feed-mode #feedStage{display:flex}
+  body.feed-mode{overflow:hidden}
+  #feedStage{position:fixed;inset:0;z-index:3;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:4vh 5vw;gap:2.4vh}
+  .feed-flex{display:flex;flex-direction:column;align-items:center;gap:2.4vh}
+  .feed-hide{display:none!important}
+
+  .feed-eyebrow{font-family:var(--disp);letter-spacing:.34em;text-transform:uppercase;font-size:clamp(11px,1.3vw,16px);color:var(--gold)}
+  #feedArena{color:var(--sig)}
+  .feed-count{font-family:var(--disp);font-weight:700;font-size:clamp(72px,16vw,230px);line-height:.9;color:var(--sig);
+    text-shadow:0 0 50px var(--sig-glow)}
+  .feed-count-l{font-family:var(--disp);letter-spacing:.3em;text-transform:uppercase;font-size:clamp(13px,1.8vw,24px);color:var(--ash)}
+  .feed-day{font-family:var(--disp);letter-spacing:.2em;text-transform:uppercase;font-size:clamp(16px,2.4vw,32px);color:var(--txt)}
+  .feed-arena{font-family:var(--body);font-style:italic;font-size:clamp(14px,1.8vw,24px);color:var(--ash)}
+  .feed-beat{font-family:var(--body);font-style:italic;font-size:clamp(16px,2.2vw,30px);color:var(--txt);max-width:26ch}
+  .write-card{background:rgba(10,12,18,0.64);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);border:1px solid rgba(255,255,255,0.10);border-radius:20px;padding:clamp(24px,4.5vh,56px) clamp(28px,5vw,76px);display:flex;flex-direction:column;align-items:center;gap:2.2vh;max-width:min(86vw,1000px);box-shadow:0 14px 54px rgba(0,0,0,0.45)}
+  .feed-write-task{font-family:var(--body);font-weight:700;font-size:clamp(28px,4.4vw,62px);line-height:1.2;color:var(--txt);max-width:22ch;text-align:center}
+  .feed-write-tip{margin-top:3.2vh;font-style:italic;font-size:clamp(15px,1.9vw,28px);color:var(--cyan);max-width:34ch;text-align:center}
+  .feed-beat b{font-style:normal;color:var(--ember)}
+  .feed-grid{display:flex;flex-wrap:wrap;gap:clamp(8px,1.1vw,14px);justify-content:center;max-width:1500px}
+  .feed-card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px;
+    padding:clamp(10px,1.2vw,16px) clamp(14px,1.5vw,22px);font-family:var(--body);
+    font-size:clamp(16px,1.7vw,26px);color:var(--txt);min-width:clamp(110px,10vw,160px)}
+  .feed-card .d{font-family:var(--disp);font-size:clamp(9px,.8vw,12px);letter-spacing:.14em;text-transform:uppercase;color:var(--ash);margin-top:4px}
+  .feed-card.hurt{border-color:var(--ember-deep)}
+  .feed-card.hurt::after{content:"";position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--ember);box-shadow:0 0 9px var(--ember)}
+
+  .feed-hazard{font-family:var(--disp);font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+    font-size:clamp(16px,2.2vw,30px);color:var(--ember);border:1px solid var(--ember-deep);border-radius:6px;
+    padding:clamp(8px,1vw,14px) clamp(16px,2vw,30px);background:rgba(255,90,31,.1);animation:hazpulse 1.4s infinite}
+  @keyframes hazpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,90,31,0)}50%{box-shadow:0 0 30px 0 rgba(255,90,31,.35)}}
+
+  #feedDay.cannon{animation:cannonflash .9s ease}
+  @keyframes cannonflash{0%{background:rgba(179,22,10,.5)}100%{background:transparent}}
+  #feedDay.cannon{border-radius:20px}
+  .snd-btn{position:fixed;left:18px;bottom:16px;z-index:40;font-family:inherit;font-size:13px;letter-spacing:.04em;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:18px;padding:8px 14px;cursor:pointer;opacity:.6;transition:opacity .2s,background .2s}
+  .snd-btn:hover{opacity:1}
+  .snd-btn.on{opacity:.32;background:rgba(0,0,0,.35)}
+  .snd-btn.on:hover{opacity:.85}
+
+  /* the fallen (night sky) */
+  .sky-title{font-family:var(--disp);font-weight:600;letter-spacing:.22em;text-transform:uppercase;
+    font-size:clamp(20px,3vw,44px);color:var(--cyan)}
+  .sky-sub{font-family:var(--body);font-style:italic;font-size:clamp(15px,2vw,26px);color:var(--ash)}
+  .sky{display:flex;flex-wrap:wrap;gap:clamp(14px,2vw,30px);justify-content:center;max-width:1300px;margin-top:2vh}
+  .sky-face{font-family:var(--disp);font-weight:500;letter-spacing:.06em;font-size:clamp(20px,2.6vw,40px);color:var(--txt);
+    opacity:0;animation:rise 1s ease forwards;text-align:center}
+  .sky-face .sd{display:block;font-size:clamp(11px,1vw,15px);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-dim);margin-top:6px}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:.92;transform:translateY(0)}}
+
+  /* victor */
+  .victor-eyebrow{font-family:var(--disp);letter-spacing:.34em;text-transform:uppercase;font-size:clamp(12px,1.6vw,20px);color:var(--gold)}
+  .victor-name{font-family:var(--disp);font-weight:700;font-size:clamp(40px,8vw,110px);line-height:1;color:var(--gold);
+    text-shadow:0 0 60px rgba(232,178,46,.45)}
+  .victor-sub{font-family:var(--body);font-style:italic;font-size:clamp(16px,2.2vw,30px);color:var(--ash);max-width:28ch}
+  .victor-arc{position:relative;z-index:3;margin-top:4vh;width:min(82vw,760px);text-align:center}
+  .victor-arc .arc-cap{font-family:var(--body);font-style:italic;color:var(--ash);font-size:clamp(13px,1.5vw,20px);margin:0 auto 1.6vh;max-width:42ch}
+
+  /* tension on feed */
+  .feed-tens-title{font-family:var(--disp);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:clamp(20px,3vw,40px);color:var(--cyan)}
+  .feed-tens-q{font-family:var(--body);font-style:italic;font-size:clamp(16px,2.2vw,30px);color:var(--ash);max-width:24ch}
+  .feed-words{display:flex;gap:clamp(10px,1.4vw,20px);flex-wrap:wrap;justify-content:center}
+  .feed-word{font-family:var(--disp);font-weight:600;letter-spacing:.06em;font-size:clamp(16px,2vw,32px);
+    padding:clamp(11px,1.4vw,20px) clamp(18px,2.2vw,38px);border-radius:8px;border:1px solid var(--line);
+    background:var(--panel);color:var(--gold);transition:.25s}
+  .feed-word.burst{background:linear-gradient(180deg,var(--ember),var(--ember-deep));color:#fff;border:none}
+  .feed-tens.chosen .feed-word{opacity:.28;transform:scale(.94)}
+  .feed-tens.chosen .feed-word.pick{opacity:1;transform:scale(1.12);box-shadow:0 0 50px rgba(232,178,46,.45);border-color:var(--gold);color:#fff}
+  .feed-tens.chosen .feed-word.pick.burst{box-shadow:0 0 60px rgba(255,90,31,.55)}
+
+  .seal-big{width:clamp(90px,14vw,170px);height:clamp(90px,14vw,170px)}
+
+  /* ---------- per-arena broadcast themes (feed only) ---------- */
+  body.feed-mode.arena-forest{--sig:#7cae5d;--sig-glow:rgba(124,174,93,.4);
+    background:radial-gradient(900px 520px at 80% -10%,rgba(124,174,93,.12),transparent 60%),radial-gradient(1000px 760px at 12% 115%,rgba(18,38,20,.7),transparent 60%),linear-gradient(180deg,#0c130d,#0a0f0b 45%,#050806)}
+  body.feed-mode.arena-forest::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 2px,transparent 2px 72px),linear-gradient(180deg,rgba(0,0,0,.5),transparent 28%,transparent 68%,rgba(0,0,0,.6)),radial-gradient(125% 100% at 50% 42%,transparent 52%,rgba(0,0,0,.55))}
+
+  body.feed-mode.arena-frozen{--sig:#9fd6ea;--sig-glow:rgba(159,214,234,.4);
+    background:radial-gradient(900px 520px at 50% -12%,rgba(159,214,234,.15),transparent 60%),linear-gradient(180deg,#0b1016,#0a0e14 50%,#05080c)}
+  body.feed-mode.arena-frozen::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(140% 90% at 50% -12%,rgba(205,232,246,.13),transparent 50%),radial-gradient(120% 100% at 50% 50%,transparent 60%,rgba(2,12,22,.5))}
+
+  body.feed-mode.arena-desert{--sig:#dba24a;--sig-glow:rgba(219,162,74,.4);
+    background:radial-gradient(900px 520px at 50% 120%,rgba(219,162,74,.13),transparent 60%),linear-gradient(180deg,#15100a,#100b07 50%,#080604)}
+  body.feed-mode.arena-desert::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:linear-gradient(0deg,rgba(150,100,40,.2),transparent 36%),radial-gradient(120% 100% at 50% 44%,transparent 58%,rgba(0,0,0,.48))}
+
+  body.feed-mode.arena-flooded{--sig:#49b0b0;--sig-glow:rgba(73,176,176,.4);
+    background:radial-gradient(900px 520px at 72% -10%,rgba(73,176,176,.12),transparent 60%),linear-gradient(180deg,#091318,#07101a 50%,#03080e)}
+  body.feed-mode.arena-flooded::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:linear-gradient(180deg,transparent 58%,rgba(40,130,140,.14) 74%,transparent 90%),radial-gradient(120% 100% at 50% 50%,transparent 56%,rgba(0,6,12,.52))}
+
+  body.feed-mode.arena-toxic{--sig:#c7d63f;--sig-glow:rgba(199,214,63,.45);
+    background:radial-gradient(800px 520px at 50% 0%,rgba(165,195,45,.14),transparent 55%),radial-gradient(720px 620px at 20% 115%,rgba(95,125,20,.18),transparent 60%),linear-gradient(180deg,#0e1207,#0b0f05 50%,#070903)}
+  body.feed-mode.arena-toxic::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(60% 52% at 50% 30%,rgba(170,200,45,.12),transparent 60%),radial-gradient(120% 100% at 50% 50%,transparent 54%,rgba(0,0,0,.5))}
+
+  /* ---------- animated atmosphere (feed only) ---------- */
+  .feed-flex{position:relative;z-index:1}
+  #feedStage::before,#feedStage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0}
+
+  /* Frozen Wastes: falling snow at two depths */
+  body.feed-mode.arena-frozen #feedStage::before{
+    background-image:radial-gradient(2px 2px at 30px 40px,rgba(255,255,255,.9),transparent),radial-gradient(2px 2px at 120px 90px,rgba(255,255,255,.7),transparent),radial-gradient(1.5px 1.5px at 70px 160px,rgba(255,255,255,.8),transparent),radial-gradient(2px 2px at 170px 30px,rgba(255,255,255,.6),transparent);
+    background-size:200px 200px;animation:snow 9s linear infinite;opacity:.9}
+  body.feed-mode.arena-frozen #feedStage::after{
+    background-image:radial-gradient(3px 3px at 60px 80px,rgba(255,255,255,.55),transparent),radial-gradient(2.5px 2.5px at 200px 150px,rgba(255,255,255,.45),transparent),radial-gradient(3px 3px at 130px 240px,rgba(255,255,255,.5),transparent);
+    background-size:300px 320px;animation:snow2 15s linear infinite;opacity:.7}
+  @keyframes snow{to{background-position:0 200px}}
+  @keyframes snow2{to{background-position:0 320px}}
+
+  /* Toxic Jungle: rising swamp fog */
+  body.feed-mode.arena-toxic #feedStage::before{inset:-20%;
+    background:radial-gradient(120% 60% at 50% 100%,rgba(150,185,35,.20),rgba(150,185,35,.06) 42%,transparent 72%),linear-gradient(0deg,rgba(120,150,25,.20),transparent 48%);
+    transform-origin:bottom;animation:swamp 15s ease-in-out infinite}
+  body.feed-mode.arena-toxic #feedStage::after{inset:-25%;
+    background-image:radial-gradient(closest-side at 34% 62%,rgba(182,212,52,.14),transparent 72%),radial-gradient(closest-side at 68% 72%,rgba(150,185,35,.13),transparent 72%),radial-gradient(closest-side at 50% 50%,rgba(166,196,40,.11),transparent 72%);
+    background-size:52% 46%,56% 50%,60% 55%;background-repeat:no-repeat;animation:risefog 16s ease-in-out infinite}
+  @keyframes swamp{0%,100%{transform:translateY(2%) scaleY(1);opacity:.85}50%{transform:translateY(-2%) scaleY(1.06);opacity:1}}
+  @keyframes risefog{0%{transform:translateY(16%);opacity:0}22%{opacity:.9}80%{opacity:.9}100%{transform:translateY(-18%);opacity:0}}
+
+  /* Desert Ruin: heat shimmer and rising dust */
+  body.feed-mode.arena-desert #feedStage::before{inset:-8%;
+    background:linear-gradient(0deg,rgba(219,162,74,.06),transparent 34%);animation:shimmer 5s ease-in-out infinite}
+  body.feed-mode.arena-desert #feedStage::after{
+    background-image:radial-gradient(1.5px 1.5px at 40px 120px,rgba(230,200,150,.5),transparent),radial-gradient(2px 2px at 160px 60px,rgba(230,200,150,.4),transparent),radial-gradient(1.5px 1.5px at 240px 180px,rgba(230,200,150,.45),transparent);
+    background-size:300px 260px;animation:dust 14s linear infinite;opacity:.6}
+  @keyframes shimmer{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-5px) scaleY(1.015)}}
+  @keyframes dust{to{background-position:30px -260px}}
+
+  /* Dense Forest: swaying tree shadows and dappled canopy light */
+  body.feed-mode.arena-forest #feedStage::before{inset:-25%;
+    background:linear-gradient(92deg,transparent 0 5%,rgba(0,0,0,.26) 6% 8%,transparent 9% 18%,rgba(0,0,0,.18) 19% 20.5%,transparent 22% 39%,rgba(0,0,0,.30) 40% 42.5%,transparent 44% 57%,rgba(0,0,0,.16) 58% 59.5%,transparent 61% 76%,rgba(0,0,0,.24) 77% 79.5%,transparent 81% 100%);
+    transform-origin:top;animation:treeSway 15s ease-in-out infinite}
+  body.feed-mode.arena-forest #feedStage::after{
+    background-image:radial-gradient(55% 42% at 22% 24%,rgba(195,228,150,.12),transparent 72%),radial-gradient(50% 38% at 72% 38%,rgba(205,232,165,.10),transparent 72%),radial-gradient(46% 36% at 46% 70%,rgba(185,222,150,.09),transparent 72%),radial-gradient(1.5px 1.5px at 50px 90px,rgba(205,232,185,.5),transparent),radial-gradient(2px 2px at 180px 160px,rgba(205,232,185,.4),transparent),radial-gradient(1.5px 1.5px at 110px 220px,rgba(205,232,185,.45),transparent);
+    background-size:100% 100%,100% 100%,100% 100%,260px 280px,260px 280px,260px 280px;
+    background-repeat:no-repeat,no-repeat,no-repeat,repeat,repeat,repeat;
+    animation:motes 22s linear infinite,breathe 9s ease-in-out infinite}
+  @keyframes treeSway{0%,100%{transform:skewX(-2.5deg) translateX(-1.2%)}50%{transform:skewX(2.5deg) translateX(1.2%)}}
+  @keyframes motes{to{background-position:0 0,0 0,0 0,40px -280px,40px -280px,40px -280px}}
+  @keyframes breathe{0%,100%{opacity:.6}50%{opacity:.95}}
+
+  /* Flooded City: rising bubbles and a caustic sheen */
+  body.feed-mode.arena-flooded #feedStage::before{
+    background-image:radial-gradient(3px 3px at 40px 200px,rgba(140,210,210,.5),transparent),radial-gradient(2px 2px at 140px 260px,rgba(160,220,220,.45),transparent),radial-gradient(2.5px 2.5px at 220px 160px,rgba(150,215,215,.4),transparent);
+    background-size:260px 300px;animation:bubbles 13s linear infinite;opacity:.7}
+  body.feed-mode.arena-flooded #feedStage::after{
+    background:linear-gradient(110deg,transparent 30%,rgba(80,180,185,.07) 50%,transparent 70%);background-size:300% 100%;animation:caustic 12s ease-in-out infinite}
+  @keyframes bubbles{to{background-position:0 -300px}}
+  @keyframes caustic{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
+
+  @media (prefers-reduced-motion: reduce){
+    #feedStage::before,#feedStage::after{animation:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <svg class="seal" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="#e8b22e" stroke-width="3"/>
+        <circle cx="50" cy="50" r="38" fill="none" stroke="#a98a36" stroke-width="1"/>
+        <path d="M50 30 C44 40 36 44 28 44 C38 47 44 52 47 62 C48 56 50 52 50 52 C50 52 52 56 53 62 C56 52 62 47 72 44 C64 44 56 40 50 30 Z" fill="#e8b22e"/>
+        <line x1="50" y1="50" x2="50" y2="76" stroke="#e8b22e" stroke-width="2"/>
+      </svg>
+      <div>
+        <h1>Gamemaker <span>Control</span></h1>
+        <p id="tagline">You set the tension. The arena does the rest.</p>
+      </div>
+    </div>
+    <div class="topright">
+      <button id="feedBtn" class="feedbtn hide" onclick="openFeed()">Open Capitol feed &#9656;</button>
+      <button id="saveBtn" class="feedbtn hide" onclick="downloadSave()">Save game</button>
+      <button id="undoBtn" class="feedbtn hide" onclick="undo()" disabled>Undo</button>
+      <div id="phaseTag" class="phase-tag">Setup</div>
+    </div>
+  </header>
+
+  <!-- ===================== SETUP ===================== -->
+  <section id="setup" class="setup">
+    <div class="card">
+      <h2>Reap the tributes</h2>
+      <p class="hint">Paste your class, one name per line. Each becomes a tribute in the arena.</p>
+      <label>Tributes</label>
+      <textarea id="names" placeholder="One name per line">Amara
+Ben
+Chidi
+Dara
+Esme
+Femi
+Gracie
+Hassan
+Imo
+Jay
+Kayla
+Leo
+Mara
+Niko
+Ola
+Priya</textarea>
+      <div class="row" style="margin-top:6px">
+        <div>
+          <label>Arena</label>
+          <select id="arena">
+            <option>Dense Forest</option>
+            <option>Frozen Wastes</option>
+            <option>Desert Ruin</option>
+            <option>Flooded City</option>
+            <option>Toxic Jungle</option>
+          </select>
+        </div>
+      </div>
+      <div class="toggle" onclick="document.getElementById('distToggle').click()">
+        <input type="checkbox" id="distToggle" checked onclick="event.stopPropagation()">
+        <div><div class="tt">Assign districts</div>
+        <div class="td">Pair the tributes into Districts 1, 2, 3 and so on, drawn at random.</div></div>
+      </div>
+      <div style="margin-top:22px">
+        <button class="btn primary" onclick="startGame()">Let the Games begin &#9656;</button>
+      </div>
+      <div style="margin-top:14px">
+        <button class="btn" onclick="document.getElementById('loadFile').click()">Resume a saved game</button>
+        <input type="file" id="loadFile" accept="application/json,.json" style="display:none" onchange="loadSaveFile(this)">
+        <p class="hint" style="margin-top:6px">Pick a save file from a previous lesson to carry on where you left off.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Your role</h2>
+      <p class="hint">A reminder before the gong.</p>
+      <p class="legend">
+        You are the <b class="go">Head Gamemaker</b>. The story of these Games is yours to shape, and shaping its tension is the exact craft your writers are learning.<br><br>
+        <b class="em">Cannon fire</b> ends a tribute. Mark who falls, then confirm. Their face joins the sky tonight.<br><br>
+        <b class="go">Gamemaker events</b> bend the story: unleash a hazard to drive tributes together, or call the feast to force a confrontation. Tension climbs.<br><br>
+        <b class="cy">Sponsor gifts</b> grant a moment of mercy to one tribute. The danger eases, for now.
+      </p>
+      <p class="legend" style="margin-top:18px;color:var(--ash-dim)">
+        Tip: once the Games begin, tap <span class="go">Open Capitol feed</span> and drag that window onto the projector. It shows the class the arena, the falling tribute count, the nightly sky and the tension check, but never your next move.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================== GAME ===================== -->
+  <section id="game" class="game hide">
+    <div class="left">
+      <div class="stats">
+        <div class="stat alive"><div class="n" id="sAlive">0</div><div class="l">Tributes left</div></div>
+        <div class="stat fallen"><div class="n" id="sFallen">0</div><div class="l">Fallen</div></div>
+        <div class="stat day"><div class="n" id="sDay">1</div><div class="l">Day</div></div>
+        <div class="stat spon"><div class="n" id="sSpon">0</div><div class="l">Gifts sent</div></div>
+      </div>
+
+      <div id="banner" class="banner hide"></div>
+      <div class="instruct" id="instruct"></div>
+      <div class="subinstruct" id="subinstruct"></div>
+
+      <div class="tiles" id="tiles"></div>
+      <div class="actions" id="actions"></div>
+    </div>
+
+    <aside class="chronicle">
+      <h3>The Chronicle</h3>
+      <p class="sh">Every beat of the Games, recorded for the writing task.</p>
+      <div class="log" id="log"></div>
+      <div style="margin-top:16px">
+        <button class="btn ghost" style="width:100%" onclick="copyStory()" id="copyBtn">Copy the Chronicle</button>
+      </div>
+    </aside>
+  </section>
+
+  <p class="footnote">A Gamemaker's console for teaching engineered tension. Run the arena; let the Chronicle become the story.</p>
+</div>
+
+<!-- ===================== TENSION OVERLAY ===================== -->
+<div class="overlay" id="tensOverlay">
+  <div class="modal">
+    <h2>Tension check</h2>
+    <p>Stop the broadcast. Hands up. <b style="color:var(--gold)">Where is the story right now?</b><br>Tap the stage the class reads, then ask which technique a writer would use to hold it there.</p>
+    <div class="chips">
+      <div class="chip" onclick="logTension('low and building')">Low and building</div>
+      <div class="chip" onclick="logTension('rising')">Rising</div>
+      <div class="chip burst" onclick="logTension('climactic')">Climactic</div>
+      <div class="chip" onclick="logTension('falling')">Falling</div>
+      <div class="chip" onclick="logTension('low and steady')">Low and steady</div>
+    </div>
+    <button class="btn" onclick="closeTension()">Back to the arena</button>
+  </div>
+</div>
+
+<!-- ===================== HAZARD OVERLAY ===================== -->
+<div class="overlay" id="hazOverlay">
+  <div class="modal">
+    <h2 style="color:var(--ember)">Release a muttation</h2>
+    <p>The Gamemakers loose a mutt into the arena. Choose which one. Its bio flashes to the crowd, and the next deaths read as its kills until a new day dawns.</p>
+    <div class="chips" id="hazChoices"></div>
+    <button class="btn" onclick="closeHaz()">Hold</button>
+  </div>
+</div>
+
+<div class="overlay" id="markOverlay">
+  <div class="modal">
+    <h2 style="color:var(--ember)">Mark for the mob</h2>
+    <div id="markBody"></div>
+    <button class="btn" onclick="closeMark()">Close</button>
+  </div>
+</div>
+
+<div class="overlay" id="writeOverlay">
+  <div class="modal wide">
+    <h2 style="color:var(--cyan)">Write this moment</h2>
+    <div id="writeBody"></div>
+    <button class="btn" onclick="closeWrite()">Close</button>
+  </div>
+</div>
+
+<!-- ===================== SPONSOR OVERLAY ===================== -->
+<div class="overlay" id="sponOverlay">
+  <div class="modal">
+    <h2 style="color:var(--cyan)">Send a sponsor gift</h2>
+    <div id="sponBody"></div>
+    <button class="btn" onclick="closeSpon()">Close</button>
+  </div>
+</div>
+
+<div class="overlay" id="fallenOverlay">
+  <div class="modal wide">
+    <h2 style="color:var(--cyan)">District sponsors</h2>
+    <p style="color:var(--ash);font-size:14px;margin:-4px 0 14px;font-style:italic">The fallen represent their districts. Each may sponsor one living tribute, once. Back the winner of a clash or confrontation and a fallen tribute earns another gift to play. Each gift rolls for its effect, just like a Gamemaker gift.</p>
+    <div id="fallenBody"></div>
+    <button class="btn" onclick="closeFallen()">Close</button>
+  </div>
+</div>
+
+<!-- ===================== IMPROVISED D20 OVERLAY ===================== -->
+<div class="overlay" id="diceOverlay">
+  <div class="modal wide">
+    <h2 style="color:var(--gold)">Improvise a roll</h2>
+    <p style="color:var(--ash);font-size:14px;margin:-4px 0 14px;font-style:italic">Roll a d20 for a flood, a quake, a mutt, any moment you invent. Pick who it falls on, or roll on its own. You decide what the number means.</p>
+    <input id="diceLabel" class="dice-input" type="text" placeholder="Name the moment (optional), e.g. The flood reaches the plain" />
+    <div class="dec-label" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px">Roll for (optional)<button class="mini" onclick="pickRandomDice()">Pick one at random</button></div>
+    <div class="chips" id="diceChips"></div>
+    <div class="dec-actions" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn primary" onclick="rollDice()">Roll d20</button>
+      <button class="btn cyan" id="diceShowBtn" onclick="showDiceToClass()" style="display:none">Show to class</button>
+    </div>
+    <div id="diceResults"></div>
+    <button class="btn" onclick="closeDice()">Close</button>
+  </div>
+</div>
+
+<!-- ===================== FINAL SHOWDOWN OVERLAY ===================== -->
+<div class="overlay" id="finalOverlay">
+  <div class="modal wide">
+    <h2 style="color:var(--sig)">The Final Showdown</h2>
+    <div id="finalBody"></div>
+    <button class="btn" onclick="closeFinal()">Close</button>
+  </div>
+</div>
+
+<!-- ===================== CONFRONTATION OVERLAY ===================== -->
+<div class="overlay" id="confOverlay">
+  <div class="modal wide">
+    <h2 style="color:var(--ember)">Confrontation</h2>
+    <div id="confBody"></div>
+    <button class="btn" onclick="closeConf()">Close</button>
+  </div>
+</div>
+
+<div class="overlay" id="clashOverlay">
+  <div class="modal wide">
+    <h2 style="color:var(--ember)">Group clash</h2>
+    <div id="clashBody"></div>
+    <button class="btn" onclick="closeClash()">Close</button>
+  </div>
+</div>
+
+<!-- ===================== NIGHTFALL OVERLAY ===================== -->
+<div class="overlay" id="nightOverlay">
+  <div class="modal wide">
+    <h2 style="color:var(--cyan)">Nightfall &middot; the wounded</h2>
+    <div id="nightBody"></div>
+  </div>
+</div>
+
+<!-- ===================== DECISION OVERLAY ===================== -->
+<div class="overlay" id="decOverlay">
+  <div class="modal wide">
+    <h2>Player decisions</h2>
+    <div id="decBody"></div>
+    <button class="btn" onclick="closeDecisions()">Close</button>
+  </div>
+</div>
+
+<!-- ===================== FAVOUR LEADERBOARD OVERLAY ===================== -->
+<div class="overlay" id="boardOverlay">
+  <div class="modal wide">
+    <h2 style="color:var(--cyan)">The Odds &middot; sponsor favour</h2>
+    <div id="boardBody"></div>
+    <button class="btn" onclick="closeBoard()">Close</button>
+  </div>
+</div>
+
+<!-- ===================== END OVERLAY ===================== -->
+<div class="overlay" id="endOverlay">
+  <div class="modal">
+    <h2 id="endTitle"></h2>
+    <p id="endSub"></p>
+    <div class="endstory" id="endStory"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button class="btn cyan" id="endArcBtn" onclick="toggleArc()">Show the tension arc</button>
+      <button class="btn primary" onclick="copyStory()">Copy the Chronicle</button>
+      <button class="btn ghost" onclick="closeEnd()">Close</button>
+      <button class="btn" onclick="location.reload()">New Games</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== BROADCAST FEED (projected) ===================== -->
+<div id="feedStage">
+  <!-- DAY -->
+  <div id="feedDay" class="feed-flex feed-hide">
+    <div class="feed-eyebrow" id="feedArena">The Arena</div>
+    <div class="feed-count" id="feedCount">0</div>
+    <div class="feed-count-l">Tributes remain</div>
+    <div class="feed-day" id="feedDayLabel">Day 1</div>
+    <div class="feed-hazard feed-hide" id="feedHazard"></div>
+    <div class="feed-beat feed-hide" id="feedBeat"></div>
+    <div class="feed-grid" id="feedGrid"></div>
+  </div>
+
+  <!-- NIGHT (the fallen) -->
+  <div id="feedNight" class="feed-flex feed-hide">
+    <div class="sky-title">The Fallen</div>
+    <div class="sky-sub" id="feedNightSub">The anthem plays.</div>
+    <div class="sky" id="feedSky"></div>
+  </div>
+
+  <!-- FINAL SHOWDOWN -->
+  <div id="feedFinal" class="feed-flex feed-hide">
+    <div class="feed-eyebrow" style="color:var(--sig)" id="feedFinalLabel">The Final Showdown</div>
+    <div class="feed-day">The last tributes standing</div>
+    <div class="feed-grid" id="feedFinalNames"></div>
+  </div>
+
+  <!-- CONFRONTATION (versus) -->
+  <div id="feedShowdown" class="feed-flex feed-hide">
+    <div class="feed-eyebrow" style="color:var(--ember)">Confrontation</div>
+    <div class="vs-wrap"><span class="vs-name" id="vsA"></span><span class="vs-x">VS</span><span class="vs-name" id="vsB"></span></div>
+    <div class="vs-result feed-hide" id="vsResult"></div>
+  </div>
+
+  <!-- FAVOUR LEADERBOARD (the odds) -->
+  <div id="feedBoard" class="feed-flex feed-hide">
+    <div class="feed-eyebrow" style="color:var(--cyan)">The Capitol Odds</div>
+    <div class="feed-day">Sponsor favour</div>
+    <div class="fb-list" id="feedBoardList"></div>
+    <div class="feed-arena" id="feedBoardMore"></div>
+  </div>
+
+  <!-- DECISION (put to the class) -->
+  <div id="feedDecision" class="feed-flex feed-hide">
+    <div class="feed-eyebrow" id="feedDecEyebrow">A choice</div>
+    <div class="feed-beat" id="feedDecPrompt" style="color:var(--txt);max-width:30ch"></div>
+    <div class="feed-grid" id="feedDecOptions"></div>
+  </div>
+
+  <div id="feedWrite" class="feed-flex feed-hide">
+    <div class="write-card">
+    <div class="feed-eyebrow" style="color:var(--cyan)">Write now</div>
+    <div class="feed-write-task" id="feedWriteTask"></div>
+    <div class="feed-write-tip feed-hide" id="feedWriteTip"></div>
+    </div>
+  </div>
+
+  <div id="feedArcView" class="feed-flex feed-hide">
+    <div class="feed-eyebrow" style="color:var(--gold)">The shape of these Games</div>
+    <div class="victor-arc" id="feedArc"></div>
+  </div>
+
+  <!-- TENSION -->
+  <div id="feedTens" class="feed-flex feed-tens feed-hide">
+    <div class="feed-tens-title">Tension Check</div>
+    <div class="feed-tens-q">Where is the story right now?</div>
+    <div class="feed-words">
+      <div class="feed-word" data-w="low and building">Low and building</div>
+      <div class="feed-word" data-w="rising">Rising</div>
+      <div class="feed-word burst" data-w="climactic">Climactic</div>
+      <div class="feed-word" data-w="falling">Falling</div>
+      <div class="feed-word" data-w="low and steady">Low and steady</div>
+    </div>
+  </div>
+
+  <!-- VICTOR / END -->
+  <div id="feedEnd" class="feed-flex feed-hide">
+    <div class="blood-wash" id="bloodWash"></div>
+    <div class="blood-drips" id="bloodDrips"></div>
+    <div class="trumpet trumpet-l">
+      <svg viewBox="0 0 160 90" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="40" width="105" height="9" rx="4" fill="#e8b22e"/><circle cx="12" cy="44.5" r="7" fill="#c9941a"/><path d="M110 30 L150 15 Q159 44 150 74 L110 59 Z" fill="#e8b22e"/><rect x="54" y="49" width="34" height="27" rx="3" fill="#b3160a"/><rect x="54" y="49" width="34" height="27" rx="3" fill="none" stroke="#e8b22e" stroke-width="1.5"/></svg>
+    </div>
+    <div class="trumpet trumpet-r">
+      <svg viewBox="0 0 160 90" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="40" width="105" height="9" rx="4" fill="#e8b22e"/><circle cx="12" cy="44.5" r="7" fill="#c9941a"/><path d="M110 30 L150 15 Q159 44 150 74 L110 59 Z" fill="#e8b22e"/><rect x="54" y="49" width="34" height="27" rx="3" fill="#b3160a"/><rect x="54" y="49" width="34" height="27" rx="3" fill="none" stroke="#e8b22e" stroke-width="1.5"/></svg>
+    </div>
+    <div class="victor-eyebrow" id="feedEndEyebrow">The victor of the Games</div>
+    <div class="victor-name" id="feedVictor"></div>
+    <div class="victor-sub" id="feedEndSub"></div>
+  </div>
+
+  <!-- FLASH / REVEAL (overlays any view, auto-fades) -->
+  <div id="feedFlash">
+    <div class="flash-card">
+      <div class="flash-icon" id="flashIcon"></div>
+      <div class="flash-title" id="flashTitle"></div>
+      <div class="flash-lines" id="flashLines"></div>
+    </div>
+  </div>
+
+  <!-- WAITING -->
+  <div id="feedWait" class="feed-flex">
+    <svg class="seal-big" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="#e8b22e" stroke-width="2.5"/>
+      <path d="M50 30 C44 40 36 44 28 44 C38 47 44 52 47 62 C48 56 50 52 50 52 C50 52 52 56 53 62 C56 52 62 47 72 44 C64 44 56 40 50 30 Z" fill="#e8b22e"/>
+      <line x1="50" y1="50" x2="50" y2="76" stroke="#e8b22e" stroke-width="2"/>
+    </svg>
+    <div class="feed-eyebrow">Panem Capitol Broadcast</div>
+    <div class="feed-day">Awaiting the Games&#8230;</div>
+  </div>
+</div>
+
+<div id="feedFx" aria-hidden="true">
+  <div class="fx fx-forest"><div class="dapple"></div><div class="leaves"></div></div>
+  <div class="fx fx-frozen"><div class="snowfield"></div></div>
+  <div class="fx fx-desert"><div class="heat"></div></div>
+  <div class="fx fx-flooded"><div class="caustics"></div><div class="bubbles"></div></div>
+  <div class="fx fx-toxic"><div class="miasma"></div><div class="spores"></div></div>
+</div>
+
+<script>
+/* ===================== STATE ===================== */
+let tributes=[], day=1, phase='setup';
+let selected=[], bloodbathDone=false, lastHazard=null, feastActive=false;
+let firstDeathDone=false, lastBeat='', beatIsDeath=false, lastDeathCount=0;
+let sponsorsSent=0, victorName=null;
+let arenaName='Dense Forest';
+let log=[];
+let feedWin=null;
+let tensionShowing=false, lastTensionChosen=null;
+let decisionShowing=false, currentDecision=null, boardShowing=false;
+let activeScenarioIdx=null, resolveSet=[], pendingRows=[];
+let confA=null, confB=null, confResult=null, confShowing=false, nightRows=[];
+let clashSet=[], clashRows=null, clashShowing=false; const CLASH_WOUND_GAP=6;
+let resolvedThisDecision=[]; let marked=null; let bets={};
+let finalRound=1, finalContenders=[], finalChoice={}, finalScores=null, finalWinner=null, finalTie=false, finalClose=[], finalShowing=false;
+let fallenSelected=null, fallenLast=null;
+let diceTargets=[], diceResult=null;
+const $=id=>document.getElementById(id);
+
+/* ===================== PHRASE BANKS ===================== */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fill=(t,name)=>t.split('[name]').join(name);
+function joinNames(arr){
+  if(arr.length===1)return arr[0];
+  if(arr.length===2)return arr[0]+' and '+arr[1];
+  return arr.slice(0,-1).join(', ')+' and '+arr[arr.length-1];
+}
+const bloodbathDeath=[
+  "A cannon fires almost at once. [name] never made it off the launch plate.",
+  "In the scramble at the Cornucopia, [name] falls and does not rise.",
+  "[name] reached the golden horn a heartbeat too late. A cannon sounds.",
+  "The bloodbath takes [name] in its first terrible minute.",
+  "[name] is lost in the rush for supplies. One more cannon, one more silence."
+];
+const tributeDeath=[
+  "A rival reaches [name] first. The cannon's echo rolls across the arena.",
+  "[name] is caught in the open. A single cannon, and it is over.",
+  "An alliance turns, and [name] is the one left behind. A cannon fires.",
+  "[name] fought hard, but the arena keeps no mercy. The cannon sounds once."
+];
+const elementsDeath=[
+  "Cold and alone, [name] does not see another dawn. A cannon fires at first light.",
+  "The arena wears [name] down to nothing. Quietly, a cannon sounds.",
+  "Hunger and exhaustion claim [name], far from the others.",
+  "[name]'s wounds prove too deep. The cannon comes softly, almost unnoticed."
+];
+const skyAnnounce=[
+  "The anthem plays. [name]'s face appears in the sky, then fades.",
+  "[name] lights the dark for a moment, and is gone.",
+  "High above the arena, the Capitol shows [name] one last time.",
+  "[name]'s image burns against the night, then the sky goes black."
+];
+const MUTTATIONS=[
+  {name:'Wolf mutts', bio:'Wolf-sized beasts built to mimic the tributes who have already fallen, down to their human eyes. They herd the living together and tear into anyone cornered.',
+   alert:'Wolf mutts are loosed into the arena. They move like they remember being human.',
+   death:["The pack runs [name] down at the Cornucopia. A single cannon, then silence.","[name] is cornered by the mutts and does not get up. The cannon comes quickly."]},
+  {name:'Jabberjays', bio:'Capitol birds that learn and replay the screams of the people you love, until you cannot tell the recording from the real thing.',
+   alert:'Jabberjays fill the trees, screaming in the voices of home.',
+   death:["[name] runs toward the screaming and is never seen again. A cannon fires.","Driven past breaking by the voices, [name] falls. The cannon sounds."]},
+  {name:'Monkey mutts', bio:'A swarming troop of mutant monkeys with claws like switchblades. Fast, fearless, and they go for the throat.',
+   alert:'Monkey mutts pour through the canopy, teeth bared.',
+   death:["The monkeys swarm [name] before they can run. A cannon fires.","[name] goes down under the troop. The cannon is quick."]},
+  {name:'Lizard mutts', bio:'Pale, human-sized reptiles that reek of roses and hiss your name. One bite is enough.',
+   alert:'Lizard mutts skitter out of the dark, hissing a name that sounds like yours.',
+   death:["[name] cannot outrun the lizard mutts. A cannon fires.","The mutts take [name] in a single snap. The cannon sounds."]},
+  {name:'Candy-pink birds', bio:'Pretty pink birds with long needle beaks that dive in flocks and strike for the heart.',
+   alert:'A flock of candy-pink birds wheels overhead, beaks like needles.',
+   death:["The birds dive on [name] all at once. A cannon fires.","[name] cannot cover up in time. The cannon sounds over the shrieking flock."]},
+  {name:'Carnivorous squirrels', bio:'Golden, fluffy, and ravenous. They hunt in packs and strip their prey to the bone.',
+   alert:'Golden squirrels boil out of the undergrowth, far too many to count.',
+   death:["The pack overruns [name] in seconds. A cannon fires.","[name] disappears beneath the swarm. The cannon comes fast."]},
+  {name:'Stinging butterflies', bio:'Beautiful, slow, and everywhere at once. A few stings bring blinding pain; enough of them are fatal.',
+   alert:'A cloud of jewel-bright butterflies drifts in, and the air begins to burn.',
+   death:["The stings drop [name] where they stand. A cannon fires.","[name] cannot wave them off fast enough. The cannon sounds."]}
+];
+const GIFTS=['a vial of medicine','a loaf of warm bread','a thin silver blanket','a small sharp knife','a pot of healing balm','a flask of clean water'];
+const sponsorLine=[
+  "A silver parachute drifts down to [name]: [gift]. Somewhere, a sponsor is watching.",
+  "The Capitol smiles on [name]. A parachute brings [gift].",
+  "[name] catches a parachute from the sky: [gift]. A moment of mercy."
+];
+const victorLine=[
+  "A final cannon. [name] is the last tribute standing, the victor of these Games.",
+  "Silence falls across the arena. [name] has survived. The Capitol crowns its victor."
+];
+const dawnBank=[
+  "The sun rises on another day of survival.",
+  "Dawn breaks over the arena. The survivors stir.",
+  "A new day. Those who remain face the arena again.",
+  "Morning comes to the arena, and the Games go on.",
+  "Light returns to the arena. Another day to outlast."
+];
+const confKillBank=[
+  "[winner] overpowers [name]. A cannon fires across the arena.",
+  "[name] is no match for [winner] this time. A cannon sounds.",
+  "[winner] stands over [name] as the cannon echoes.",
+  "The clash ends with a single cannon. [name] is gone, and [winner] walks away."
+];
+const nightWoundDeathBank=[
+  "[name]'s wounds prove too much before dawn. A cannon fires in the dark.",
+  "[name] does not last the night. A cannon sounds.",
+  "By morning [name] is gone, lost to wounds and the cold.",
+  "[name] slips away in the night. A single cannon marks it."
+];
+
+/* ===================== START ===================== */
+let undoStack=[];
+function snap(){ try{ undoStack.push(JSON.parse(JSON.stringify(gameState()))); if(undoStack.length>30)undoStack.shift(); refreshUndo(); }catch(e){} }
+function undo(){ if(!undoStack.length)return; const s=undoStack.pop(); document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('show')); applyLoad(s); refreshUndo(); }
+function refreshUndo(){ const b=$('undoBtn'); if(b) b.disabled=!undoStack.length; }
+
+/* ===================== WRITE THIS MOMENT (writing scaffold on the feed) ===================== */
+let writeTask=null; let arcShown=false;
+const WRITE_PROMPTS=[
+  {t:'Write the cannon. The moment a tribute falls, in three sentences. Third person, past tense.', tip:'Show it, do not tell it. No \u201csad\u201d or \u201cdied\u201d \u2014 let one image carry the weight.'},
+  {t:'Freeze on a tribute\u2019s face the second they are betrayed. Capture it in one sentence.', tip:'A single precise detail beats a paragraph of explanation.'},
+  {t:'Write the ten seconds before the clash. Build the dread, but let nothing happen yet.', tip:'Short sentences quicken the pulse. Make the reader wait.'},
+  {t:'Describe the arena right now using only sound. No sight, no colour.', tip:'Cut one sense and the others sharpen. Listen first.'},
+  {t:'Write your tribute\u2019s last thought before they sleep tonight. One line.', tip:'What they do not say can say the most.'},
+  {t:'You are the Capitol crowd. Write a one-line caption for what just happened.', tip:'Find the gap between the crowd\u2019s delight and the truth of it.'},
+  {t:'Write the turn \u2014 the moment everything changes. Begin with \u201cAnd then\u201d.', tip:'A reversal lands hardest when the calm before it felt safe.'},
+  {t:'Show your tribute\u2019s fear without naming it. What do their hands do?', tip:'The body betrays what the face hides.'},
+  {t:'Write this moment as the opening line of a chapter. Make us need the next sentence.', tip:'A hook withholds. Raise a question; do not answer it.'},
+  {t:'Capture the scene in one image \u2014 a simile or metaphor \u2014 and nothing else.', tip:'Compare it to something unexpected. Skip the first image that comes to mind.'}
+];
+function openWrite(){ $('writeOverlay').classList.add('show'); renderWrite(); }
+function closeWrite(){ $('writeOverlay').classList.remove('show'); }
+function setWrite(i){ writeTask=WRITE_PROMPTS[i]; closeWrite(); pushFeed(); render(); }
+function clearWrite(){ writeTask=null; closeWrite(); pushFeed(); render(); }
+function closeEnd(){ $('endOverlay').classList.remove('show'); }
+function toggleArc(){ arcShown=!arcShown; const b=$('endArcBtn'); if(b) b.textContent=arcShown?'Hide the tension arc':'Show the tension arc'; pushFeed(); render(); }
+function renderWrite(){
+  const body=$('writeBody'); if(!body)return;
+  let h='<div class="dec-prompt">Pick a writing task to throw on the big screen. The class writes; clear it to return to the arena.</div>';
+  if(writeTask) h+='<div class="dec-actions" style="margin-bottom:12px"><button class="mini" onclick="clearWrite()">Clear the screen, back to the arena</button></div>';
+  WRITE_PROMPTS.forEach((w,i)=>{ const on=writeTask&&writeTask.t===w.t;
+    h+=`<button class="mutt-pick" style="${on?'border-color:var(--cyan)':''}" onclick="setWrite(${i})"><span class="mp-name" style="text-transform:none;letter-spacing:0;font-size:13.5px;color:${on?'var(--cyan)':'#fff'}">${w.t}</span><span class="mp-bio">${w.tip}</span></button>`; });
+  body.innerHTML=h;
+}
+function gameState(){ return {game:'hunger', v:1, when:Date.now(), tributes, day, phase, arenaName, bloodbathDone, lastHazard, feastActive, firstDeathDone, sponsorsSent, victorName, lastBeat, beatIsDeath, lastDeathCount, marked, log }; }
+function downloadSave(){
+  if(phase==='setup'){ alert('Begin the Games first, then you can save.'); return; }
+  const data=JSON.stringify(gameState());
+  const blob=new Blob([data],{type:'application/json'}); const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='hunger-games-day'+day+'-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(()=>URL.revokeObjectURL(url),1500);
+  const btn=$('saveBtn'); if(btn){ const o=btn.textContent; btn.textContent='Saved \u2713'; setTimeout(()=>{ btn.textContent=o; },1500); }
+}
+function loadSaveFile(input){
+  const f=input.files&&input.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=function(){ let s; try{ s=JSON.parse(rd.result); }catch(e){ alert('That file could not be read as a saved game.'); return; }
+    if(!s||s.game!=='hunger'||!Array.isArray(s.tributes)){ alert('That does not look like a Hunger Games save file.'); return; }
+    applyLoad(s); undoStack=[]; refreshUndo(); };
+  rd.readAsText(f); input.value='';
+}
+function applyLoad(s){
+  tributes=s.tributes; tributes.forEach(t=>{ if(t.sponsorTokens==null)t.sponsorTokens=t.sponsorSpent?0:1; }); day=s.day||1; phase=s.phase||'day'; arenaName=s.arenaName||arenaName;
+  bloodbathDone=!!s.bloodbathDone; lastHazard=s.lastHazard||null; feastActive=!!s.feastActive; firstDeathDone=!!s.firstDeathDone; marked=(s.marked!=null)?s.marked:null;
+  sponsorsSent=s.sponsorsSent||0; victorName=s.victorName||null;
+  lastBeat=s.lastBeat||''; beatIsDeath=!!s.beatIsDeath; lastDeathCount=s.lastDeathCount||0; log=s.log||[];
+  selected=[]; tensionShowing=false; lastTensionChosen=null; decisionShowing=false; currentDecision=null; boardShowing=false;
+  activeScenarioIdx=null; resolveSet=[]; pendingRows=[]; resolvedThisDecision=[]; confA=null; confB=null; confResult=null; confShowing=false; nightRows=[]; clashSet=[]; clashRows=null; clashShowing=false;
+  finalRound=1; finalContenders=[]; finalChoice={}; finalScores=null; finalWinner=null; finalTie=false; finalClose=[]; finalShowing=false;
+  fallenSelected=null; fallenLast=null; diceTargets=[]; diceResult=null; tensionPending=false;
+  const sel=$('arena'); if(sel) sel.value=arenaName;
+  $('setup').classList.add('hide'); $('game').classList.remove('hide'); $('feedBtn').classList.remove('hide'); $('saveBtn').classList.remove('hide'); $('undoBtn').classList.remove('hide'); refreshUndo();
+  render(); renderLog(); pushFeed();
+}
+function startGame(){
+  const raw=$('names').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(raw.length<3){alert('Reap at least three tributes.');return;}
+  const useDist=$('distToggle').checked;
+  arenaName=$('arena').value;
+  tributes=raw.map((n,i)=>({id:i,name:n,district:null,alive:true,dead:false,dayDied:null,sponsors:0,peril:'safe',supplied:false,boost:0,sponsorTokens:1}));
+  if(useDist){ const ds=tributes.map((t,k)=>Math.floor(k/2)+1); for(let k=ds.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const tmp=ds[k]; ds[k]=ds[j]; ds[j]=tmp; } tributes.forEach((t,k)=>{ t.district=ds[k]; }); }
+  day=1; phase='interviews'; selected=[]; bloodbathDone=false; lastHazard=null; feastActive=false; marked=null; undoStack=[]; writeTask=null; arcShown=false;
+  firstDeathDone=false; sponsorsSent=0; victorName=null; log=[];
+  decisionShowing=false; currentDecision=null; boardShowing=false; activeScenarioIdx=null; resolveSet=[]; pendingRows=[];
+  confA=null; confB=null; confResult=null; confShowing=false; nightRows=[]; clashSet=[]; clashRows=null; clashShowing=false;
+  finalRound=1; finalContenders=[]; finalChoice={}; finalScores=null; finalWinner=null; finalTie=false; finalClose=[]; finalShowing=false;
+  fallenSelected=null; fallenLast=null;
+  diceTargets=[]; diceResult=null;
+  tensionShowing=false; lastTensionChosen=null; tensionPending=false;
+  addLog('start','Interviews',`On the eve of the Games, the tributes face Caesar Flickerman and the Capitol crowd. Sponsors are won and lost tonight.`);
+  lastBeat=`The Capitol interviews begin.`; beatIsDeath=false;
+  $('setup').classList.add('hide'); $('game').classList.remove('hide');
+  $('feedBtn').classList.remove('hide'); $('saveBtn').classList.remove('hide'); $('undoBtn').classList.remove('hide'); refreshUndo();
+  render();
+}
+
+/* ===================== DEATHS ===================== */
+function selectTile(id){
+  if(phase!=='day')return;
+  if(!tributes[id].alive)return;
+  const i=selected.indexOf(id);
+  if(i>=0)selected.splice(i,1); else selected.push(id);
+  render();
+}
+function confirmFallen(){ snap();
+  const dying=selected.map(id=>tributes[id]).filter(t=>t.alive);
+  if(dying.length===0)return;
+  let kind = (day===1 && !bloodbathDone) ? 'bloodbath' : (lastHazard ? 'hazard' : 'mix');
+  dying.forEach(t=>{
+    t.alive=false; t.dead=true; t.dayDied=day;
+    let bank = kind==='bloodbath'?bloodbathDeath : kind==='hazard'?lastHazard.death : (Math.random()<0.5?tributeDeath:elementsDeath);
+    addLog('death','Day '+day, fill(pick(bank), t.name));
+  });
+  bloodbathDone=true;
+  if(!firstDeathDone){firstDeathDone=true; tensionPending=true;}
+  const names=joinNames(dying.map(t=>t.name)), n=dying.length;
+  lastBeat=(n===1?'A cannon fires. ':n+' cannons sound. ')+`<b>${names}</b> `+(n===1?'has fallen.':'have fallen.');
+  beatIsDeath=true; lastDeathCount=n; selected=[];
+  if(checkWin())return;
+  render();
+}
+
+/* ===================== EVENTS ===================== */
+function openHaz(){
+  const box=$('hazChoices'); box.innerHTML='';
+  MUTTATIONS.forEach((m,i)=>{const c=document.createElement('button');c.className='mutt-pick';c.innerHTML=`<span class="mp-name">${m.name}</span><span class="mp-bio">${m.bio}</span>`;c.onclick=()=>doHaz(i);box.appendChild(c);});
+  $('hazOverlay').classList.add('show');
+}
+function closeHaz(){$('hazOverlay').classList.remove('show');}
+function doHaz(i){ snap();
+  lastHazard=MUTTATIONS[i];
+  addLog('event','Day '+day, lastHazard.alert);
+  lastBeat=lastHazard.alert; beatIsDeath=false;
+  flashFeed({kind:'mutt', accent:'ember', title:lastHazard.name, lines:[lastHazard.bio]});
+  tensionPending=true; closeHaz(); render();
+}
+function callFeast(){ snap();
+  feastActive=true;
+  addLog('event','Day '+day,'The Gamemakers announce a feast at the Cornucopia. What each tribute needs most is waiting there, and no one can stay away for long.');
+  lastBeat='A feast is called at the Cornucopia.'; beatIsDeath=false;
+  tensionPending=true; render();
+}
+function openSpon(){
+  let h='<p style="color:var(--ash);font-size:15px;margin-bottom:16px;font-style:italic">A silver parachute. Choose which living tribute it falls to. The gift rolls for its effect: favour, healing, or a boost to their next roll.</p><div class="chips">';
+  tributes.filter(t=>t.alive).forEach(t=>{ h+=`<div class="chip cy" onclick="doSpon(${t.id})">${t.name}${t.sponsors?` \u2726${t.sponsors}`:''}</div>`; });
+  h+='</div>';
+  $('sponBody').innerHTML=h;
+  $('sponOverlay').classList.add('show');
+}
+function closeSpon(){$('sponOverlay').classList.remove('show');}
+function rollGiftEffect(t){
+  const gift=pick(GIFTS);
+  const rolledWord=['favour','healing','boost'][1+Math.floor(Math.random()*3)-1];
+  let kind=rolledWord, note='';
+  if(kind==='healing' && t.peril!=='danger'){ kind='boost'; note=' Unhurt already, so the medicine steadies their nerve instead.'; }
+  let effectPlain, effectHTML;
+  if(kind==='favour'){
+    t.sponsors+=2;
+    effectPlain='The crowd roars. +2 favour.';
+    effectHTML=`The crowd roars for ${t.name}. <b style="color:var(--gold)">+2 favour.</b>`;
+  }else if(kind==='healing'){
+    const w = 'No longer wounded.';
+    t.peril='safe';
+    effectPlain=`${t.name} is treated. ${w}`;
+    effectHTML=`${t.name} is treated and recovers. <b style="color:var(--cyan)">${w}</b>`;
+  }else{
+    t.boost=(t.boost||0)+4;
+    effectPlain=`${t.name} is bolstered. +4 to their next roll.`;
+    effectHTML=`${t.name} is bolstered for what comes next. <b style="color:var(--cyan)">+4 to their next roll.</b>${note}`;
+  }
+  return {gift, rolledWord, effectPlain, effectHTML};
+}
+function doSpon(id){ snap();
+  const t=tributes[id]; sponsorsSent++;
+  const r=rollGiftEffect(t);
+  addLog('gift','Day '+day, fill(pick(sponsorLine),t.name).split('[gift]').join(r.gift)+' '+r.effectPlain);
+  lastBeat=`A sponsor gift falls to ${t.name}.`; beatIsDeath=false;
+  flashFeed({kind:'gift', accent:'cyan', title:'A sponsor\u2019s gift', lines:[`A parachute falls to ${t.name}`, r.effectPlain]});
+  $('sponBody').innerHTML=`<div class="dec-prompt" style="margin-bottom:14px">A parachute drifts down to <b>${t.name}</b>: ${r.gift}.</div><div class="dec-roll">Sponsor roll lands on <b style="text-transform:uppercase">${r.rolledWord}</b>. ${r.effectHTML}</div><div class="dec-actions" style="margin-top:14px"><button class="btn cyan" onclick="openSpon()">Send another</button></div>`;
+  render();
+}
+
+/* ===================== DISTRICT SPONSORS (the fallen) ===================== */
+function openFallen(){ fallenSelected=null; fallenLast=null; $('fallenOverlay').classList.add('show'); renderFallen(); }
+function awardBet(id){ const t=tributes[id]; t.sponsorTokens=(t.sponsorTokens||0)+1; addLog('event','Day '+day, `${t.name} backed the winner and earns another sponsor gift to play.`); render(); renderFallen(); }
+function closeFallen(){ $('fallenOverlay').classList.remove('show'); }
+function selectFallen(id){ fallenSelected=id; fallenLast=null; renderFallen(); }
+function cancelFallen(){ fallenSelected=null; renderFallen(); }
+function backFallen(){ fallenLast=null; renderFallen(); }
+function deployFallen(recipId){ snap();
+  if(fallenSelected==null)return;
+  const dead=tributes[fallenSelected], t=tributes[recipId];
+  const r=rollGiftEffect(t);
+  dead.sponsorTokens=Math.max(0,(dead.sponsorTokens||0)-1); sponsorsSent++;
+  const dist = dead.district?`District ${dead.district}`:'the fallen';
+  addLog('gift','Day '+day, `From beyond the arena, ${dead.name} (${dist}) sends a parachute to ${t.name}: ${r.gift}. ${r.effectPlain}`);
+  lastBeat=`A gift arrives for ${t.name} from the fallen ${dead.name}.`; beatIsDeath=false;
+  flashFeed({kind:'gift', accent:'cyan', title:'A gift from the fallen', lines:[`${dead.name} sponsors ${t.name}`, r.effectPlain]});
+  fallenLast={dead:dead.name, recip:t.name, gift:r.gift, rolledWord:r.rolledWord, effectHTML:r.effectHTML};
+  fallenSelected=null;
+  render(); renderFallen();
+}
+function renderFallen(){
+  const body=$('fallenBody'); if(!body)return;
+  const dead=tributes.filter(t=>t.dead), ready=dead.filter(t=>(t.sponsorTokens||0)>0), anyAlive=tributes.some(t=>t.alive);
+  if(fallenLast){
+    body.innerHTML=`<div class="dec-roll"><b>${fallenLast.dead}</b> sponsors <b>${fallenLast.recip}</b> with ${fallenLast.gift}. Roll lands on <b style="text-transform:uppercase">${fallenLast.rolledWord}</b>. ${fallenLast.effectHTML}</div><div class="dec-actions" style="margin-top:14px"><button class="btn cyan" onclick="backFallen()">Back to the fallen</button></div>`;
+    return;
+  }
+  if(fallenSelected!=null){
+    const d=tributes[fallenSelected];
+    let h=`<div class="dec-prompt" style="margin-bottom:12px"><b>${d.name}</b>${d.district?` of District ${d.district}`:''} deploys their sponsor. Choose a tribute to back:</div><div class="chips">`;
+    tributes.filter(t=>t.alive).forEach(t=>{ h+=`<div class="chip cy" onclick="deployFallen(${t.id})">${t.name}${t.sponsors?` \u2726${t.sponsors}`:''}${t.boost?` <span style="color:var(--cyan)">+${t.boost}</span>`:''}</div>`; });
+    h+=`</div><div class="dec-actions" style="margin-top:12px"><button class="mini" onclick="cancelFallen()">Back</button></div>`;
+    body.innerHTML=h; return;
+  }
+  if(dead.length===0){ body.innerHTML='<div class="dec-hint">No tributes have fallen yet. Once they do, each can sponsor a living tribute one time, representing their district from beyond the arena.</div>'; return; }
+  let h=`<div class="dec-label">${ready.length} of ${dead.length} district sponsor${dead.length>1?'s':''} still to play</div><div class="fallen-list">`;
+  dead.forEach(t=>{
+    const tok=t.sponsorTokens||0, av=tok>0;
+    h+=`<div class="fallen-row ${av?'ready':'spent'}"><span class="fr-name">${t.name}${t.district?` <span class="b-dist">D${t.district}</span>`:''}${tok>1?` <span style="color:var(--gold)">\u00d7${tok}</span>`:''}</span><span style="display:flex;gap:6px;align-items:center">`;
+    h+= av ? `<button class="dr-btn sug" onclick="selectFallen(${t.id})"${anyAlive?'':' disabled'}>Sponsor \u25B8</button>` : `<span class="fallen-spent">Sponsor spent</span>`;
+    h+=`<button class="mini" onclick="awardBet(${t.id})" title="They backed the winner of a clash or confrontation">Won a bet +1</button>`;
+    h+='</span></div>';
+  });
+  h+='</div>';
+  if(ready.length&&!anyAlive)h+='<div class="dec-hint" style="margin-top:10px">No living tributes left to sponsor.</div>';
+  body.innerHTML=h;
+}
+
+/* ===================== IMPROVISED D20 ROLLER ===================== */
+function openDice(){ diceTargets=[]; diceResult=null; const lab=$('diceLabel'); if(lab)lab.value=''; $('diceOverlay').classList.add('show'); renderDice(); }
+function closeDice(){ $('diceOverlay').classList.remove('show'); }
+function toggleDiceTarget(id){ const i=diceTargets.indexOf(id); if(i>=0)diceTargets.splice(i,1); else diceTargets.push(id); diceResult=null; renderDice(); }
+function pickRandomDice(){ const alive=tributes.filter(t=>t.alive).map(t=>t.id); if(!alive.length)return; const pool=[]; alive.forEach(id=>{ pool.push(id); if(id===marked)pool.push(id,id); }); diceTargets=[pool[Math.floor(Math.random()*pool.length)]]; diceResult=null; renderDice(); }
+function rollDice(){
+  if(diceTargets.length===0){ diceResult=[{name:null, roll:d20(), mod:0, total:null}]; }
+  else { diceResult=diceTargets.map(id=>{ const t=tributes[id]; const roll=d20(), mod=favMod(t.sponsors); return {name:t.name, roll, mod, total:roll+mod}; }); }
+  renderDice();
+}
+function diceLines(){ return diceResult.map(r=> r.name==null ? `The d20 lands on ${r.roll}` : `${r.name}: ${mathStr(r.roll,r.mod)} favour = ${r.total}`); }
+function showDiceToClass(){
+  if(!diceResult)return;
+  const lab=$('diceLabel'); const label=lab?(lab.value||'').trim():'';
+  flashFeed({kind:'roll', accent:'gold', title: label||'A turn of fate', lines: diceLines().slice(0,9)});
+}
+function renderDice(){
+  const chips=$('diceChips');
+  if(chips){
+    let h=''; tributes.filter(t=>t.alive).forEach(t=>{ const on=diceTargets.includes(t.id); h+=`<div class="chip cy${on?' on':''}" onclick="toggleDiceTarget(${t.id})">${t.name}${t.sponsors?` \u2726${t.sponsors}`:''}</div>`; });
+    chips.innerHTML = h || '<span class="dice-none">No living tributes</span>';
+  }
+  const res=$('diceResults'), btn=$('diceShowBtn');
+  if(diceResult){
+    let r='<div class="dice-results">';
+    diceResult.forEach(d=>{ r+=`<div class="dice-res"><span class="d20-badge">${d.roll}</span>${d.name==null?'<span class="dice-plain">on the d20</span>':`<span class="dice-who">${d.name}</span><span class="dice-math">${mathStr(d.roll,d.mod)} favour = <b>${d.total}</b></span>`}</div>`; });
+    r+='</div>'; if(res)res.innerHTML=r; if(btn)btn.style.display='';
+  } else { if(res)res.innerHTML=''; if(btn)btn.style.display='none'; }
+}
+
+/* ===================== DAY / NIGHT ===================== */
+function d20(){return 1+Math.floor(Math.random()*20);}
+function favMod(s){return Math.max(-2,Math.min(15,s));}
+function barRaise(s){return Math.floor(Math.max(0,s)/2);}   // the bar to clear rises as favour climbs
+function survTarget(s){return 8+barRaise(s);}
+function rollMod(t){ const b=t.boost||0; if(b)t.boost=0; return favMod(t.sponsors)+b; }
+function rollNight(t){ const roll=d20(), mod=rollMod(t), score=roll+mod, target=survTarget(t.sponsors); return {roll,mod,score,target,kind: score<target?'succumbs':'survives'}; }
+function nightfall(){
+  const wounded=tributes.filter(t=>t.alive && t.peril==='danger');
+  if(wounded.length){
+    nightRows=wounded.map(t=>({tid:t.id, suggest:rollNight(t)}));
+    $('nightOverlay').classList.add('show'); renderNight();
+  }else{
+    phase='night'; render();
+  }
+}
+function nightDie(t){ if(t.alive){t.alive=false;t.dead=true;t.dayDied=day;} addLog('death','Night '+day, fill(pick(nightWoundDeathBank),t.name)); if(!firstDeathDone){firstDeathDone=true;tensionPending=true;} }
+function chooseNight(tid,kind){ snap();
+  const t=tributes[tid]; const row=nightRows.find(r=>r.tid===tid); const s=row?row.suggest:null;
+  if(kind==='succumbs') nightDie(t);
+  else addLog('choice','Night '+day,`${t.name} clings on through the night.`);
+  if(s) flashFeed({kind:'roll', accent:outAccent(kind), title:t.name, lines:[`${mathStr(s.roll,s.mod)} favour = ${s.score}`, `needs ${s.target} to survive`, outWord(kind)]});
+  nightRows=nightRows.filter(r=>r.tid!==tid);
+  if(checkWin()){ $('nightOverlay').classList.remove('show'); return; }
+  if(nightRows.length===0) finishNightfall(); else renderNight();
+}
+function acceptAllNight(){ snap();
+  const reveal=[]; let anyDie=false;
+  nightRows.slice().forEach(r=>{ const t=tributes[r.tid], s=r.suggest; reveal.push(`${t.name}: ${mathStr(s.roll,s.mod)} favour = ${s.score} (needs ${s.target}) \u2192 ${outWord(s.kind)}`); if(s.kind==='succumbs'){nightDie(t);anyDie=true;} else addLog('choice','Night '+day,`${t.name} clings on through the night.`); });
+  if(reveal.length) flashFeed({kind:'roll', accent:anyDie?'ember':'cyan', title: reveal.length>1?'The wounded in the dark':tributes[nightRows[0].tid].name, lines:reveal.slice(0,9)});
+  nightRows=[];
+  if(checkWin()){ $('nightOverlay').classList.remove('show'); return; }
+  finishNightfall();
+}
+function finishNightfall(){ $('nightOverlay').classList.remove('show'); phase='night'; render(); }
+function renderNight(){
+  const body=$('nightBody'); if(!body)return;
+  let h='<div class="dec-prompt">The wounded must survive the dark. Roll for each, or let the dice stand.</div>';
+  h+=`<div class="dec-actions"><button class="btn gold" onclick="acceptAllNight()">Resolve all and continue \u25B8</button></div>`;
+  nightRows.forEach(r=>{
+    const s=r.suggest, nm=tributes[r.tid].name;
+    h+=`<div class="dec-row"><div class="dr-head"><b>${nm}</b> <span class="dr-roll">${s.roll}+${s.mod} favour = ${s.score}, needs ${s.target} \u2192 <span style="color:${s.kind==='succumbs'?'var(--ember)':'var(--cyan)'};text-transform:uppercase">${s.kind==='succumbs'?'succumbs':'survives'}</span></span></div><div class="dr-btns"><button class="dr-btn${s.kind==='survives'?' sug':''}" onclick="chooseNight(${r.tid},'survives')">survives</button><button class="dr-btn fall${s.kind==='succumbs'?' sug':''}" onclick="chooseNight(${r.tid},'succumbs')">succumbs</button></div></div>`;
+  });
+  body.innerHTML=h;
+}
+function newDawn(){ snap(); day++; phase='day'; lastHazard=null; feastActive=false; marked=null; lastBeat=pick(dawnBank); beatIsDeath=false; render(); }
+
+/* ===================== CONFRONTATION ===================== */
+function openConf(){
+  const alive=tributes.filter(t=>t.alive);
+  if(alive.length<2){ alert('You need at least two living tributes for a confrontation.'); return; }
+  drawConf(); confShowing=true; decisionShowing=false; boardShowing=false; finalShowing=false;
+  $('confOverlay').classList.add('show'); pushFeed(); renderConf();
+}
+function drawConf(){
+  const alive=tributes.filter(t=>t.alive).map(t=>t.id);
+  if(alive.length<2)return;
+  const pool=[]; alive.forEach(id=>{ pool.push(id); if(id===marked)pool.push(id,id); });
+  const a=pool[Math.floor(Math.random()*pool.length)];
+  let b; do{ b=pool[Math.floor(Math.random()*pool.length)]; }while(b===a);
+  confA=a; confB=b; confResult=null; bets={}; pushFeed(); renderConf();
+}
+function rollConf(){
+  const A=tributes[confA], B=tributes[confB];
+  const rA=d20(), rB=d20(), sA=rA+rollMod(A), sB=rB+rollMod(B);
+  let winId,loseId,ws,ls,wr,lr;
+  if(sA>=sB){winId=confA;loseId=confB;ws=sA;ls=sB;wr=rA;lr=rB;} else {winId=confB;loseId=confA;ws=sB;ls=sA;wr=rB;lr=rA;}
+  const margin=ws-ls, fate = margin>=10?'falls':(margin>=4?'wounded':'escapes');
+  confResult={winId,loseId,ws,ls,wr,lr,margin,fate,applied:null};
+  pushFeed(); renderConf();
+}
+function swapWinner(){ if(!confResult)return; const w=confResult.winId; confResult.winId=confResult.loseId; confResult.loseId=w; const ws=confResult.ws; confResult.ws=confResult.ls; confResult.ls=ws; const wr=confResult.wr; confResult.wr=confResult.lr; confResult.lr=wr; confResult.margin=confResult.ws-confResult.ls; pushFeed(); renderConf(); }
+function applyConfFate(kind){ snap();
+  if(!confResult)return;
+  const W=tributes[confResult.winId], L=tributes[confResult.loseId];
+  payBets(confResult.winId);
+  if(kind==='falls'){
+    if(L.alive){L.alive=false;L.dead=true;L.dayDied=day;}
+    W.sponsors+=2;
+    addLog('death','Day '+day, fill(pick(confKillBank),L.name).split('[winner]').join(W.name));
+    lastBeat=`A cannon fires. <b>${W.name}</b> stands over ${L.name}.`; beatIsDeath=true; lastDeathCount=1;
+    if(!firstDeathDone){firstDeathDone=true;tensionPending=true;}
+  }else if(kind==='wounded'){
+    L.peril='danger'; W.sponsors+=1;
+    addLog('choice','Day '+day, `${W.name} gets the better of ${L.name}, who staggers away wounded. (+1 favour)`);
+    lastBeat=`<b>${W.name}</b> bests ${L.name} in a clash.`; beatIsDeath=false;
+  }else{
+    addLog('choice','Day '+day, `${W.name} and ${L.name} clash and break apart, both still standing.`);
+    lastBeat=`${W.name} and ${L.name} clash, then scatter.`; beatIsDeath=false;
+  }
+  confResult.applied=kind;
+  const modW=confResult.ws-confResult.wr, modL=confResult.ls-confResult.lr;
+  const outcome = kind==='falls'?`${W.name} wins. ${L.name} falls.`:kind==='wounded'?`${W.name} wins. ${L.name} is wounded.`:`Both break apart and survive.`;
+  flashFeed({kind:'roll', accent:outAccent(kind), title:'Confrontation', lines:[`${W.name}: ${mathStr(confResult.wr,modW)} favour = ${confResult.ws}`, `${L.name}: ${mathStr(confResult.lr,modL)} favour = ${confResult.ls}`, outcome]});
+  pushFeed();
+  if(checkWin()){ confShowing=false; $('confOverlay').classList.remove('show'); return; }
+  render(); renderConf();
+}
+function closeConf(){ confShowing=false; confResult=null; bets={}; $('confOverlay').classList.remove('show'); pushFeed(); render(); }
+
+/* ===================== MARK FOR THE MOB ===================== */
+function openMark(){ $('markOverlay').classList.add('show'); renderMark(); }
+function closeMark(){ $('markOverlay').classList.remove('show'); }
+function setMark(id){ snap(); marked=id; const t=tributes[id]; addLog('event','Day '+day, `The crowd marks ${t.name}. The mob wants to see them tested.`); lastBeat=`The crowd has marked <b>${t.name}</b>.`; beatIsDeath=false; flashFeed({kind:'mutt', accent:'ember', title:'Marked by the mob', lines:[`${t.name} carries the crowd\u2019s mark`,'Far more likely to be drawn into the next clash']}); closeMark(); render(); }
+function clearMark(){ marked=null; closeMark(); render(); }
+function renderMark(){
+  const body=$('markBody'); if(!body)return;
+  const alive=tributes.filter(t=>t.alive);
+  let h='<div class="dec-prompt">Heads down, hands up. Count the crowd\u2019s votes, then mark the tribute they want to see suffer. The mark lasts the day and clears overnight.</div><div class="chips">';
+  alive.forEach(t=>{ h+=`<div class="chip${t.id===marked?' burst':''}" onclick="setMark(${t.id})">${t.name}</div>`; });
+  h+='</div>';
+  if(marked!=null)h+='<div class="dec-actions" style="margin-top:12px"><button class="mini" onclick="clearMark()">Clear the mark</button></div>';
+  body.innerHTML=h;
+}
+
+/* ===================== CROWD BETS (dead lock in before a roll, paid on the result) ===================== */
+function setBet(deadId,combId){
+  if(bets[deadId]===combId)delete bets[deadId]; else bets[deadId]=combId;
+  const btns=document.querySelectorAll(`.bet-pick[data-d="${deadId}"]`);
+  if(btns.length){
+    btns.forEach(b=>b.classList.toggle('on', +b.dataset.c===bets[deadId]));
+    const cnt=document.getElementById('betCount'), placed=Object.keys(bets).length;
+    if(cnt)cnt.textContent=placed?`${placed} bet${placed>1?'s':''} locked in. They pay out the moment the result lands.`:'';
+    return;
+  }
+  if(clashShowing)renderClash(); else if(confShowing)renderConf();
+}
+function payBets(winnerId){
+  const ws=Object.keys(bets).filter(d=>bets[d]===winnerId).map(d=>+d).filter(d=>tributes[d]);
+  ws.forEach(d=>{ tributes[d].sponsorTokens=(tributes[d].sponsorTokens||0)+1; });
+  if(ws.length) addLog('gift','Day '+day, `The crowd called it. ${joinNames(ws.map(d=>tributes[d].name))} backed ${tributes[winnerId].name} and each earn a sponsor gift to play.`);
+  bets={};
+}
+function betPanel(combatantIds){
+  const dead=tributes.filter(t=>t.dead);
+  if(!dead.length) return '';
+  let h=`<div class="dec-label" style="margin-top:14px">Lock in the crowd\u2019s bets <span style="color:var(--ash);font-weight:400;text-transform:none;letter-spacing:0">correct callers earn a sponsor gift</span></div><div class="bet-list">`;
+  dead.forEach(d=>{
+    h+=`<div class="bet-row"><span class="bet-who">${d.name}</span><span class="bet-picks">`;
+    combatantIds.forEach(cid=>{ const on=bets[d.id]===cid; h+=`<button class="bet-pick${on?' on':''}" data-d="${d.id}" data-c="${cid}" onclick="setBet(${d.id},${cid})">${tributes[cid].name}</button>`; });
+    h+='</span></div>';
+  });
+  h+='</div>';
+  const placed=Object.keys(bets).length;
+  h+=`<div class="dec-hint" id="betCount" style="margin-top:4px">${placed?`${placed} bet${placed>1?'s':''} locked in. They pay out the moment the result lands.`:''}</div>`;
+  return h;
+}
+
+/* ===================== GROUP CLASH ===================== */
+function openClash(){
+  const alive=tributes.filter(t=>t.alive);
+  if(alive.length<2){ alert('You need at least two living tributes for a clash.'); return; }
+  clashShowing=true; clashSet=(marked!=null && tributes[marked] && tributes[marked].alive)?[marked]:[]; clashRows=null; bets={};
+  decisionShowing=false; boardShowing=false; finalShowing=false; confShowing=false;
+  $('clashOverlay').classList.add('show'); renderClash();
+}
+function closeClash(){ clashShowing=false; clashSet=[]; clashRows=null; bets={}; $('clashOverlay').classList.remove('show'); pushFeed(); render(); }
+function toggleClashPick(id){ const i=clashSet.indexOf(id); if(i>=0)clashSet.splice(i,1); else clashSet.push(id); bets={}; renderClash(); }
+function clashAll(){ clashSet=tributes.filter(t=>t.alive).map(t=>t.id); bets={}; renderClash(); }
+function clashNone(){ clashSet=[]; bets={}; renderClash(); }
+function rollClash(){
+  const ids=clashSet.filter(id=>tributes[id].alive);
+  if(ids.length<2){ alert('Pick at least two tributes for the clash.'); return; }
+  const rows=ids.map(id=>{ const t=tributes[id]; const roll=d20(), mod=rollMod(t); return {tid:id, roll, mod, score:roll+mod}; });
+  rows.sort((a,b)=>b.score-a.score);
+  const top=rows[0].score, n=rows.length;
+  rows.forEach((r,i)=>{ r.top=(i===0); if(i===n-1)r.kind='falls'; else if(top-r.score>=CLASH_WOUND_GAP)r.kind='wounded'; else r.kind='survives'; });
+  clashRows=rows; renderClash();
+}
+function setClashKind(tid,kind){ if(!clashRows)return; const r=clashRows.find(x=>x.tid===tid); if(r){ r.kind=kind; renderClash(); } }
+function showClashToClass(){ if(!clashRows)return; flashFeed({kind:'roll', accent:'ember', title:'The clash', lines:clashRows.slice(0,9).map(r=>`${tributes[r.tid].name}: ${mathStr(r.roll,r.mod)} favour = ${r.score}`)}); }
+function applyClash(){ snap();
+  if(!clashRows)return;
+  const fell=[];
+  clashRows.forEach(r=>{ const t=tributes[r.tid];
+    if(r.kind==='falls'){ if(t.alive){t.alive=false;t.dead=true;t.dayDied=day;} fell.push(t.name); if(!firstDeathDone){firstDeathDone=true;tensionPending=true;} }
+    else if(r.kind==='wounded'){ t.peril='danger'; }
+  });
+  const W=tributes[clashRows[0].tid]; if(W.alive)W.sponsors+=2;
+  payBets(clashRows[0].tid);
+  addLog(fell.length?'death':'choice','Day '+day, `${joinNames(clashRows.map(r=>tributes[r.tid].name))} collide. ${W.name} comes out on top (+2 favour)${fell.length?`; ${joinNames(fell)} ${fell.length>1?'fall':'falls'}.`:'.'}`);
+  flashFeed({kind:'roll', accent:fell.length?'ember':'gold', title:'The clash', lines:clashRows.slice(0,9).map(r=>`${tributes[r.tid].name}: ${mathStr(r.roll,r.mod)} favour = ${r.score} \u2192 ${outWord(r.kind)}`)});
+  if(fell.length){ const nn=fell.length; lastBeat=(nn===1?'A cannon fires. ':nn+' cannons sound. ')+`<b>${joinNames(fell)}</b> `+(nn===1?'falls in the clash.':'fall in the clash.'); beatIsDeath=true; lastDeathCount=nn; }
+  else { lastBeat=`<b>${W.name}</b> stands tallest as the clash breaks apart.`; beatIsDeath=false; }
+  clashRows=null; clashSet=[];
+  if(checkWin()){ clashShowing=false; $('clashOverlay').classList.remove('show'); return; }
+  render(); renderClash();
+}
+function renderClash(){
+  const body=$('clashBody'); if(!body)return;
+  if(!clashRows){
+    const alive=tributes.filter(t=>t.alive);
+    let h=`<div class="dec-prompt">Throw any number of tributes into one clash. Tap who is caught in it, then roll. Highest comes out on top, the lowest goes down, and anyone left far behind is wounded.</div>`;
+    h+=`<div class="dec-actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px"><button class="mini" onclick="clashAll()">Select all</button><button class="mini" onclick="clashNone()">Clear</button></div>`;
+    h+='<div class="chips dec-tribs">';
+    alive.forEach(t=>{ const on=clashSet.includes(t.id); h+=`<button class="chip${on?' on':''}" onclick="toggleClashPick(${t.id})">${t.name}${t.sponsors?` \u2726${t.sponsors}`:''}</button>`; });
+    h+='</div>';
+    if(clashSet.length>=2) h+=betPanel(clashSet);
+    h+=`<div class="dec-actions"><button class="btn primary" onclick="rollClash()"${clashSet.length<2?' disabled':''}>Roll the clash (${clashSet.length})</button></div>`;
+    body.innerHTML=h; return;
+  }
+  let h=`<div class="dec-prompt">The clash plays out. Adjust any outcome if you like, then apply.</div>`;
+  clashRows.forEach(r=>{ const t=tributes[r.tid];
+    h+=`<div class="dec-row"><div class="dr-head"><b>${t.name}</b>${r.top?' <span style="color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:.1em">top</span>':''} <span class="dr-roll">${mathStr(r.roll,r.mod)} favour = ${r.score} \u2192 <span style="color:${outcomeColour(r.kind)};text-transform:uppercase">${r.kind}</span></span></div><div class="dr-btns">`;
+    [['survives','survives'],['wounded','wounded'],['falls','falls']].forEach(k=>{ h+=`<button class="dr-btn${k[0]==='falls'?' fall':''}${r.kind===k[0]?' sug':''}" onclick="setClashKind(${r.tid},'${k[0]}')">${k[1]}</button>`; });
+    h+='</div></div>';
+  });
+  h+=`<div class="dec-actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn primary" onclick="applyClash()">Apply the clash \u25B8</button><button class="btn cyan" onclick="showClashToClass()">Show to class</button><button class="btn ghost" onclick="rollClash()">Re-roll</button></div>`;
+  body.innerHTML=h;
+}
+
+/* ===================== FINAL SHOWDOWN ===================== */
+const FINAL_CHOICES=[
+ {text:'Strike first',  bonus:3, line:'[name] strikes first, all aggression.'},
+ {text:'Stand and fight',bonus:1,line:'[name] meets them head on.'},
+ {text:'Turn the arena', bonus:2, line:'[name] turns the arena itself into a weapon.'},
+ {text:'Outlast them',   bonus:0, line:'[name] holds back, waiting for an opening.'}
+];
+const FINAL_TIE_GAP=3;
+function openFinal(){
+  const alive=tributes.filter(t=>t.alive).map(t=>t.id);
+  if(alive.length<2){ alert('You need at least two living tributes for a final showdown.'); return; }
+  finalContenders=alive; finalRound=1; finalChoice={}; finalScores=null; finalWinner=null; finalTie=false; finalClose=[];
+  finalShowing=true; decisionShowing=false; boardShowing=false; confShowing=false;
+  $('finalOverlay').classList.add('show'); pushFeed(); renderFinal();
+}
+function setFinalChoice(tid,ci){ finalChoice[tid]=ci; renderFinal(); }
+function finalAllChosen(){ return finalContenders.every(id=>finalChoice[id]!=null); }
+function finalRoll(){
+  if(!finalAllChosen())return;
+  finalScores={};
+  finalContenders.forEach(id=>{
+    const t=tributes[id], ch=FINAL_CHOICES[finalChoice[id]];
+    const roll=d20(), mod=rollMod(t), score=roll+mod+ch.bonus;
+    finalScores[id]={roll,mod,bonus:ch.bonus,score};
+    addLog('choice', finalRound===1?'Final showdown':'Death match', fill(ch.line,t.name));
+  });
+  const sorted=finalContenders.slice().sort((a,b)=>finalScores[b].score-finalScores[a].score);
+  const top=finalScores[sorted[0]].score;
+  finalClose=sorted.filter(id=>finalScores[id].score>=top-FINAL_TIE_GAP);
+  if(finalClose.length<=1){ finalWinner=sorted[0]; finalTie=false; }
+  else { finalWinner=null; finalTie=true; }
+  const lines=sorted.slice(0,8).map(id=>{ const s=finalScores[id]; return `${tributes[id].name}: ${mathStr(s.roll,s.mod+s.bonus)} = ${s.score}`; });
+  lines.push(finalTie?`Within ${FINAL_TIE_GAP}: a death match`:`${tributes[finalWinner].name} rolls highest`);
+  flashFeed({kind:'roll', accent: finalTie?'ember':'gold', title: finalRound>1?'Death match':'The final showdown', lines});
+  pushFeed(); renderFinal();
+}
+function finalAdvance(){
+  const fallen=[];
+  finalContenders.forEach(id=>{ if(!finalClose.includes(id)){ const t=tributes[id]; if(t.alive){t.alive=false;t.dead=true;t.dayDied=day;} fallen.push(t.name);} });
+  if(fallen.length) addLog('death','Death match', `${joinNames(fallen)} fall as the showdown narrows.`);
+  finalContenders=finalClose.slice(); finalRound++; finalChoice={}; finalScores=null; finalWinner=null; finalTie=false;
+  pushFeed(); renderFinal();
+}
+function finalCrown(){
+  if(finalWinner==null)return;
+  const W=tributes[finalWinner];
+  tributes.forEach(t=>{ if(t.alive && t.id!==finalWinner){ t.alive=false; t.dead=true; t.dayDied=day; } });
+  addLog('death','Final showdown','The last cannons sound across the arena.');
+  finalShowing=false; $('finalOverlay').classList.remove('show');
+  endGame(W);
+}
+function closeFinal(){ finalShowing=false; $('finalOverlay').classList.remove('show'); pushFeed(); render(); }
+function renderFinal(){
+  const body=$('finalBody'); if(!body)return;
+  let h=`<div class="dec-prompt">${finalRound===1?'The last tributes face each other. Assign each a choice, then roll. Highest roll wins. If it is too close, it goes to a death match.':'Too close to call. The death match goes on. Assign choices and roll again.'}</div>`;
+  if(!finalScores){
+    finalContenders.forEach(id=>{
+      const t=tributes[id];
+      h+=`<div class="fin-row"><div class="fin-name"><b>${t.name}</b>${t.sponsors?` <span style="color:var(--gold)">\u2726${t.sponsors}</span>`:''}</div><div class="fin-choices">`;
+      FINAL_CHOICES.forEach((c,ci)=>{ h+=`<button class="dr-btn${finalChoice[id]===ci?' sug':''}" onclick="setFinalChoice(${id},${ci})">${c.text}</button>`; });
+      h+='</div></div>';
+    });
+    h+=`<div class="dec-actions" style="margin-top:12px"><button class="btn primary" onclick="finalRoll()"${finalAllChosen()?'':' disabled'}>Roll the showdown</button></div>`;
+  }else{
+    const sorted=finalContenders.slice().sort((a,b)=>finalScores[b].score-finalScores[a].score);
+    h+='<div class="fin-results">';
+    sorted.forEach((id,i)=>{ const s=finalScores[id], t=tributes[id], lead=i===0; h+=`<div class="fin-res${lead?' lead':''}"><span class="fr-name">${t.name}</span><span class="fr-score">${s.roll}+${s.mod}+${s.bonus} = <b>${s.score}</b></span></div>`; });
+    h+='</div>';
+    if(finalTie){
+      h+=`<div class="dec-roll">Within ${FINAL_TIE_GAP} points at the top. Too close to call: ${joinNames(finalClose.map(id=>tributes[id].name))} go to a death match.</div><div class="dec-actions"><button class="btn primary" onclick="finalAdvance()">To the death match \u25B8</button></div>`;
+    }else{
+      h+=`<div class="dec-roll"><b style="color:var(--sig)">${tributes[finalWinner].name}</b> rolls highest and wins the Games.</div><div class="dec-actions"><button class="btn primary" onclick="finalCrown()">Crown ${tributes[finalWinner].name} \u25B8</button></div>`;
+    }
+  }
+  body.innerHTML=h;
+}
+function renderConf(){
+  const body=$('confBody'); if(!body)return;
+  if(confA==null||confB==null){ body.innerHTML=''; return; }
+  const A=tributes[confA], B=tributes[confB];
+  let h=`<div class="conf-vs"><span class="cv-name">${A.name}${A.sponsors?` <span style="color:var(--gold)">\u2726${A.sponsors}</span>`:''}</span><span class="cv-x">VS</span><span class="cv-name">${B.name}${B.sponsors?` <span style="color:var(--gold)">\u2726${B.sponsors}</span>`:''}</span></div>`;
+  if(!confResult){
+    h+=betPanel([confA,confB]);
+    h+=`<div class="dec-actions" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" onclick="rollConf()">Roll the clash</button><button class="btn ghost" onclick="drawConf()">Draw a different pair</button></div>`;
+  }else{
+    const W=tributes[confResult.winId], L=tributes[confResult.loseId];
+    h+=`<div class="dec-roll" style="margin-top:4px">${W.name} ${confResult.ws} vs ${L.name} ${confResult.ls}. <b>${W.name}</b> comes out on top by ${confResult.margin}. Suggestion for ${L.name}: <b style="text-transform:uppercase;color:${confResult.fate==='falls'?'var(--ember)':confResult.fate==='wounded'?'var(--gold)':'var(--cyan)'}">${confResult.fate}</b>.</div>`;
+    if(!confResult.applied){
+      h+=`<div class="dec-label">Resolve ${L.name}\u2019s fate</div><div class="dec-outcomes" style="display:flex;gap:10px;flex-wrap:wrap">`;
+      h+=`<button class="btn${confResult.fate==='escapes'?' gold':''}" onclick="applyConfFate('escapes')">${L.name} escapes</button>`;
+      h+=`<button class="btn${confResult.fate==='wounded'?' gold':''}" onclick="applyConfFate('wounded')">${L.name} wounded</button>`;
+      h+=`<button class="btn primary" onclick="applyConfFate('falls')">${L.name} falls</button>`;
+      h+=`</div><div class="dec-actions" style="margin-top:12px"><button class="mini" onclick="swapWinner()">Swap winner</button><button class="mini" onclick="drawConf()">New pair</button></div>`;
+    }else{
+      const txt = confResult.applied==='falls' ? `${L.name} falls to ${W.name}.` : confResult.applied==='wounded' ? `${L.name} staggers away wounded.` : `Both break apart and survive.`;
+      h+=`<div class="dec-hint" style="margin-top:10px">${txt}</div>`;
+    }
+  }
+  body.innerHTML=h;
+}
+
+/* ===================== TENSION ===================== */
+let tensionPending=false;
+function openTension(){tensionShowing=true;lastTensionChosen=null;$('tensOverlay').classList.add('show');pushFeed();}
+function closeTension(){tensionShowing=false;lastTensionChosen=null;$('tensOverlay').classList.remove('show');tensionPending=false;render();}
+function logTension(word){
+  addLog('tens','Tension check',`The tension here is ${word}.`);
+  lastTensionChosen=word; pushFeed();
+  setTimeout(closeTension,1700);
+}
+
+/* ===================== WIN ===================== */
+function checkWin(){
+  const alive=tributes.filter(t=>t.alive);
+  if(alive.length<=1){ endGame(alive[0]||null); return true; }
+  return false;
+}
+function endGame(winner){
+  phase='end'; victorName=winner?winner.name:null;
+  if(winner){
+    addLog('start','The victor', fill(pick(victorLine), winner.name));
+    $('endTitle').textContent='We have a victor'; $('endTitle').style.color='var(--gold)';
+    $('endSub').textContent=winner.name+' is the last tribute standing.';
+  }else{
+    addLog('death','The end','The arena falls silent. No tribute remains, and for once the Games end with no victor.');
+    $('endTitle').textContent='No victor'; $('endTitle').style.color='var(--ember)';
+    $('endSub').textContent='The arena claimed them all.';
+  }
+  $('endStory').innerHTML=log.map(e=>`<div class="line"><span class="stg">${e.tag}</span>${e.text}</div>`).join('');
+  $('endOverlay').classList.add('show');
+  if($('endArcBtn')) $('endArcBtn').textContent=arcShown?'Hide the tension arc':'Show the tension arc';
+  render();
+}
+
+/* ===================== LOG ===================== */
+function addLog(type,tag,text){log.push({type,tag,text});renderLog();}
+function renderLog(){
+  const el=$('log'); if(!el)return;
+  if(!log.length){el.innerHTML='<div class="empty">The countdown has not ended.</div>';return;}
+  el.innerHTML=log.map(e=>`<div class="e ${e.type}"><span class="tag">${e.tag}</span>${e.text}</div>`).join('');
+  el.scrollTop=el.scrollHeight;
+}
+function copyStory(){
+  const strip=s=>s.replace(/<[^>]+>/g,'');
+  const txt='THE GAMES — a chronicle of the arena\n\n'+log.map(e=>`[${e.tag}]  ${strip(e.text)}`).join('\n');
+  navigator.clipboard.writeText(txt).then(()=>{
+    const b=$('copyBtn'); if(b){const o=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=o,1600);}
+  }).catch(()=>{
+    const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();
+  });
+}
+
+/* ===================== PLAYER DECISIONS ===================== */
+const SCENARIOS=[
+ {id:'interview',when:'interviews',title:'The Interview',
+  prompt:'Caesar Flickerman calls your name and the Capitol leans in. How do you play the crowd?',
+  options:[
+    {text:'Charm them, witty and warm',risk:'safe',spon:3,sets:'safe',line:'[name] works the crowd with easy charm. The Capitol adores them.'},
+    {text:'Burn with quiet defiance',risk:'bold',spon:2,sets:'safe',line:'[name] stares down the cameras. Dangerous, magnetic, impossible to forget.'},
+    {text:'Win their hearts, let the mask slip',risk:'risky',spon:4,sets:'safe',line:'[name] lets the mask slip for a moment. Half the Capitol is in tears.'},
+    {text:'Give nothing away',risk:'safe',spon:-1,sets:'safe',line:'[name] keeps it short and guarded. Forgettable, but they reveal nothing.'}
+  ]},
+ {id:'gong',when:'arena',title:'The Opening Gong',
+  prompt:'Sixty seconds on the launch plate. The gong is about to sound. What do you do?',
+  options:[
+    {text:'Sprint into the Cornucopia',risk:'deadly',spon:2,sets:'supplied',line:'[name] dives into the heart of the bloodbath, reaching for the supplies.'},
+    {text:'Grab one pack at the edge and run',risk:'risky',spon:1,sets:'supplied',line:'[name] snatches a single pack from the edge and bolts for cover.'},
+    {text:'Run for the trees, take nothing',risk:'safe',spon:0,sets:'safe',line:'[name] turns and runs empty-handed into the treeline.'},
+    {text:'Drop and hide until it ends',risk:'safe',spon:-1,sets:'safe',line:'[name] hides behind the horn and waits for the slaughter to pass.'}
+  ]},
+ {id:'jackers',when:'arena',title:'Tracker Jackers',
+  prompt:'The drone of tracker jackers rises. The nest is right above you. React.',
+  options:[
+    {text:'Run blind, do not look back',risk:'risky',spon:0,sets:'safe',line:'[name] runs blind through the trees, stung but still moving.'},
+    {text:'Cut the nest down onto a rival',risk:'bold',spon:3,sets:'safe',line:'[name] saws the nest free and drops it onto the tributes below.'},
+    {text:'Freeze and stay perfectly still',risk:'deadly',spon:0,sets:'danger',line:'[name] freezes as the swarm settles, praying to be ignored.'},
+    {text:'Climb higher to escape',risk:'risky',spon:1,sets:'safe',line:'[name] climbs for the canopy with the swarm at their heels.'}
+  ]},
+ {id:'water',when:'arena',title:'A Source of Water',
+  prompt:'After days of thirst, you find water. But can you trust it?',
+  options:[
+    {text:'Drink deep and risk it',risk:'risky',spon:0,sets:'danger',line:'[name] drinks deep, too thirsty to care what is in it.'},
+    {text:'Purify it first',risk:'safe',spon:1,sets:'safe',line:'[name] takes the time to make the water safe, and drinks.'},
+    {text:'Leave it, do not trust it',risk:'risky',spon:-1,sets:'danger',line:'[name] backs away from the water, thirst gnawing at them.'}
+  ]},
+ {id:'alliance',when:'arena',title:'An Alliance Offer',
+  prompt:'Another tribute offers an alliance. Do you trust them?',
+  options:[
+    {text:'Accept, and watch your back',risk:'risky',spon:1,sets:'safe',line:'[name] shakes on the alliance, one eye always open.'},
+    {text:'Refuse and go it alone',risk:'safe',spon:0,sets:'safe',line:'[name] turns the offer down and slips away alone.'},
+    {text:'Accept, then plan to betray',risk:'bold',spon:2,sets:'safe',line:'[name] smiles and agrees, already deciding when to strike first.'}
+  ]},
+ {id:'feast',when:'arena',title:'The Feast',
+  prompt:'A feast at the Cornucopia. What you need most is waiting there. Do you go?',
+  options:[
+    {text:'Charge in and take it',risk:'deadly',spon:2,sets:'supplied',line:'[name] breaks cover and sprints for the feast table.'},
+    {text:'Wait and ambush a runner',risk:'bold',spon:3,sets:'safe',line:'[name] waits in the rocks for a tribute to come away laden.'},
+    {text:'Stay away, survive on nothing',risk:'safe',spon:-1,sets:'danger',line:'[name] lets the feast pass and goes hungry, weaker for it.'}
+  ]},
+ {id:'fire',when:'arena',title:'The Wall of Fire',
+  prompt:'A Gamemaker firestorm sweeps toward you. Move.',
+  options:[
+    {text:'Run ahead of the flames',risk:'risky',spon:0,sets:'safe',line:'[name] runs flat out with the heat at their back.'},
+    {text:'Cut sideways out of its path',risk:'safe',spon:1,sets:'safe',line:'[name] reads the wind and cuts clear of the fire line.'},
+    {text:'Shelter in water or mud',risk:'risky',spon:1,sets:'safe',line:'[name] buries into wet ground and lets the fire roll over them.'}
+  ]},
+ {id:'fog',when:'arena',title:'Poison Fog',
+  prompt:'A bank of poison fog rolls in, eating its way across the ground. It is faster than it looks. Move.',
+  options:[
+    {text:'Outrun it to high ground',risk:'risky',spon:0,sets:'safe',line:'[name] runs for higher ground with the fog clawing at their heels.'},
+    {text:'Hold your breath and push through',risk:'deadly',spon:1,sets:'danger',line:'[name] holds their breath and drives straight through the white.'},
+    {text:'Wash it off in water',risk:'safe',spon:1,sets:'safe',line:'[name] finds water and scrubs the blistering fog from their skin.'},
+    {text:'Wait it out behind cover',risk:'risky',spon:-1,sets:'safe',line:'[name] presses low behind rock and waits for the fog to thin.'}
+  ]},
+ {id:'quake',when:'arena',title:'Earthquake',
+  prompt:'The ground splits open. The Gamemakers are tearing the arena apart. React.',
+  options:[
+    {text:'Run for open ground',risk:'risky',spon:0,sets:'safe',line:'[name] sprints clear as the trees come down around them.'},
+    {text:'Brace and ride it out',risk:'safe',spon:0,sets:'safe',line:'[name] wedges into a gap in the rock and rides out the shaking.'},
+    {text:'Turn the chaos on a rival',risk:'bold',spon:3,sets:'safe',line:'[name] uses the tremor to strike a tribute caught off balance.'},
+    {text:'Leap the widening fault',risk:'deadly',spon:2,sets:'danger',line:'[name] throws themselves across the splitting ground.'}
+  ]}
+];
+function beginArena(){ snap();
+  phase='day'; decisionShowing=false; currentDecision=null;
+  addLog('start','The Games begin',`The countdown ends, the gong sounds, and the ${arenaName} comes alive.`);
+  lastBeat=`The gong sounds. The Games begin in the ${arenaName}.`; beatIsDeath=false;
+  render();
+}
+function scenariosForPhase(){ return SCENARIOS.filter(s=> phase==='interviews' ? s.when==='interviews' : s.when==='arena'); }
+function openDecisions(){ activeScenarioIdx=null; resolveSet=[]; pendingRows=[]; resolvedThisDecision=[]; renderDecisions(); $('decOverlay').classList.add('show'); }
+function closeDecisions(){ $('decOverlay').classList.remove('show'); if(decisionShowing){decisionShowing=false;currentDecision=null;pushFeed();} render(); }
+function selectScenario(i){ activeScenarioIdx=i; resolveSet=[]; pendingRows=[]; resolvedThisDecision=[]; if(decisionShowing){showToClass();} renderDecisions(); }
+function toggleResolve(id){ const i=resolveSet.indexOf(id); if(i>=0)resolveSet.splice(i,1); else resolveSet.push(id); renderDecisions(); }
+function selectAllResolve(){ resolveSet=tributes.filter(t=>t.alive && !resolvedThisDecision.includes(t.id) && !pendingRows.some(r=>r.tid===t.id)).map(t=>t.id); renderDecisions(); }
+function clearResolve(){ resolveSet=[]; renderDecisions(); }
+function rollOutcome(risk,trib){
+  const roll=d20(), mod=rollMod(trib), score=roll+mod;
+  const base={safe:[3,3],risky:[9,13],bold:[11,15],deadly:[14,18]}[risk]||[9,13];
+  const r=barRaise(trib.sponsors), band=[base[0]+r, base[1]+r];
+  const kind = score<band[0] ? 'falls' : (score<band[1] ? 'wounded' : 'survives');
+  return {roll,mod,score,kind};
+}
+function applyOption(oi){ snap();
+  const sc=scenariosForPhase()[activeScenarioIdx]; if(!sc)return;
+  const opt=sc.options[oi];
+  const ids=resolveSet.filter(id=>tributes[id].alive);
+  if(ids.length===0){ alert('Tap the tributes who made this choice first (one for an individual roll, several to batch).'); return; }
+  // favour + status apply to everyone in the group right away
+  ids.forEach(id=>{ const t=tributes[id]; t.sponsors+=opt.spon; if(opt.sets==='supplied')t.supplied=true; else if(opt.sets && t.peril!=='danger')t.peril=opt.sets; });
+  const note = opt.spon>0?` (+${opt.spon} favour each)`:(opt.spon<0?` (${opt.spon} favour each)`:'');
+  const note1 = opt.spon>0?` (+${opt.spon} favour)`:(opt.spon<0?` (${opt.spon} favour)`:'');
+  const tag = phase==='interviews'?'Interviews':'Day '+day;
+  if(ids.length===1){ addLog('choice',tag, fill(opt.line,tributes[ids[0]].name)+note1); }
+  else { addLog('choice',tag, `${joinNames(ids.map(id=>tributes[id].name))}: ${opt.text.toLowerCase()}.${note}`); }
+  // arena risky choices roll for life or death; safe choices and interviews do not
+  if(phase!=='interviews' && opt.risk!=='safe'){
+    pendingRows=ids.map(id=>({tid:id, risk:opt.risk, optText:opt.text, suggest:rollOutcome(opt.risk,tributes[id])}));
+  }else{
+    pendingRows=[];
+    ids.forEach(id=>{ if(!resolvedThisDecision.includes(id)) resolvedThisDecision.push(id); });
+  }
+  resolveSet=[];
+  render(); renderDecisions();
+}
+function applyDeath(t){
+  if(t.alive){t.alive=false;t.dead=true;t.dayDied=day;}
+  addLog('death','Day '+day,`The choice costs ${t.name} everything. A cannon fires.`);
+  if(!firstDeathDone){firstDeathDone=true;tensionPending=true;}
+}
+function chooseOutcome(tid,kind){ snap();
+  const t=tributes[tid]; const row=pendingRows.find(r=>r.tid===tid); const s=row?row.suggest:null;
+  if(kind==='falls'){ applyDeath(t); lastBeat=`A cannon fires. <b>${t.name}</b> has fallen.`; beatIsDeath=true; lastDeathCount=1; }
+  else if(kind==='wounded'){ t.peril='danger'; addLog('choice','Day '+day,`${t.name} comes through it, but barely. Wounded now.`); }
+  else { if(t.peril!=='danger'){ t.peril='safe'; addLog('choice','Day '+day,`${t.name} comes through it. The crowd roars.`); } else { addLog('choice','Day '+day,`${t.name} comes through it, still carrying their wounds.`); } }
+  if(s) flashFeed({kind:'roll', accent:outAccent(kind), title:t.name, lines:[`${mathStr(s.roll,s.mod)} favour = ${s.score}`, outWord(kind)]});
+  if(!resolvedThisDecision.includes(tid)) resolvedThisDecision.push(tid);
+  pendingRows=pendingRows.filter(r=>r.tid!==tid);
+  if(checkWin()){ closeDecisions(); return; }
+  render(); renderDecisions();
+}
+function acceptAllSuggestions(){ snap();
+  const fell=[]; const reveal=[];
+  pendingRows.slice().forEach(r=>{
+    const t=tributes[r.tid], kind=r.suggest.kind, s=r.suggest;
+    if(!resolvedThisDecision.includes(r.tid)) resolvedThisDecision.push(r.tid);
+    reveal.push(`${t.name}: ${mathStr(s.roll,s.mod)} favour = ${s.score} \u2192 ${outWord(kind)}`);
+    if(kind==='falls'){ applyDeath(t); fell.push(t.name); }
+    else if(kind==='wounded'){ t.peril='danger'; addLog('choice','Day '+day,`${t.name} comes through it, but barely. Wounded now.`); }
+    else { if(t.peril!=='danger'){ t.peril='safe'; addLog('choice','Day '+day,`${t.name} comes through it. The crowd roars.`); } else { addLog('choice','Day '+day,`${t.name} comes through it, still carrying their wounds.`); } }
+  });
+  if(reveal.length) flashFeed({kind:'roll', accent: fell.length?'ember':'gold', title: reveal.length>1?'The arena answers':tributes[pendingRows[0].tid].name, lines:reveal.slice(0,9)});
+  pendingRows=[];
+  if(fell.length){ const n=fell.length; lastBeat=(n===1?'A cannon fires. ':n+' cannons sound. ')+`<b>${joinNames(fell)}</b> `+(n===1?'has fallen.':'have fallen.'); beatIsDeath=true; lastDeathCount=n; }
+  if(checkWin()){ closeDecisions(); return; }
+  render(); renderDecisions();
+}
+function showToClass(){
+  const sc=scenariosForPhase()[activeScenarioIdx]; if(!sc)return;
+  decisionShowing=true; boardShowing=false; finalShowing=false;
+  currentDecision={title:sc.title, prompt:sc.prompt, options:sc.options.map(o=>o.text)};
+  pushFeed(); renderDecisions();
+}
+function stopShowToClass(){ decisionShowing=false; currentDecision=null; pushFeed(); renderDecisions(); }
+function riskColour(r){ return {safe:'var(--cyan)',risky:'var(--gold)',bold:'var(--gold)',deadly:'var(--ember)'}[r]||'var(--ash)'; }
+function outcomeColour(k){ return k==='falls'?'var(--ember)':k==='wounded'?'var(--gold)':'var(--cyan)'; }
+function renderDecisions(){
+  const list=scenariosForPhase(), body=$('decBody'); if(!body)return;
+  let h='<div class="dec-scenarios">';
+  list.forEach((s,i)=>{ h+=`<button class="chip${i===activeScenarioIdx?' burst':''}" onclick="selectScenario(${i})">${s.title}</button>`; });
+  h+='</div>';
+  if(activeScenarioIdx==null){
+    h+='<div class="dec-hint">Pick a moment to put to your tributes. Show it to the class on the feed, then resolve who lives, who is hurt and who falls. Pick one tribute for an individual roll, or several to batch everyone who made the same choice. Sponsor favour from the interviews tilts every roll.</div>';
+    body.innerHTML=h; return;
+  }
+  const sc=list[activeScenarioIdx];
+  h+=`<div class="dec-prompt">${sc.prompt}</div>`;
+  h+=`<div class="dec-actions"><button class="btn cyan" onclick="${decisionShowing?'stopShowToClass()':'showToClass()'}">${decisionShowing?'Stop showing on feed':'Show to the class'}</button></div>`;
+  const pickable=tributes.filter(t=>t.alive && !resolvedThisDecision.includes(t.id) && !pendingRows.some(r=>r.tid===t.id));
+  h+=`<div class="dec-label">Who made this choice? <span style="color:var(--gold)">${resolveSet.length} selected</span> <button class="mini" onclick="selectAllResolve()">all</button><button class="mini" onclick="clearResolve()">clear</button></div><div class="dec-tribs">`;
+  if(pickable.length===0)h+=`<span class="dec-hint">${tributes.some(t=>t.alive)?'Everyone still standing has already played this decision.':'No tributes left.'}</span>`;
+  pickable.forEach(t=>{ h+=`<button class="chip${resolveSet.includes(t.id)?' burst':''}" onclick="toggleResolve(${t.id})">${t.name}${t.sponsors?` <span style="color:var(--gold)">\u2726${t.sponsors}</span>`:''}</button>`; });
+  h+='</div>';
+  h+='<div class="dec-label">The choices</div><div class="dec-options">';
+  sc.options.forEach((o,oi)=>{
+    const sp=o.spon>0?`+${o.spon}`:(''+o.spon);
+    const cnt=resolveSet.length?` (${resolveSet.length})`:'';
+    h+=`<button class="dec-opt" onclick="applyOption(${oi})"${resolveSet.length===0?' style="opacity:.55"':''}><span class="do-text">${o.text}</span><span class="do-meta"><span style="color:${riskColour(o.risk)}">${o.risk}</span> &middot; <span style="color:var(--gold)">\u2726${sp}</span>${cnt?` &middot; apply${cnt}`:''}</span></button>`;
+  });
+  h+='</div>';
+  if(pendingRows.length){
+    h+=`<div class="dec-resolve"><div class="dec-label" style="margin-top:0">Resolve the outcome <button class="mini gold" onclick="acceptAllSuggestions()">Accept all suggestions</button></div>`;
+    pendingRows.forEach(r=>{
+      const s=r.suggest, nm=tributes[r.tid].name;
+      h+=`<div class="dec-row"><div class="dr-head"><b>${nm}</b> <span class="dr-roll">${s.roll}+${s.mod} favour = ${s.score} \u2192 <span style="color:${outcomeColour(s.kind)};text-transform:uppercase">${s.kind}</span></span></div><div class="dr-btns">`;
+      ['survives','wounded','falls'].forEach(k=>{ h+=`<button class="dr-btn${k===s.kind?' sug':''}${k==='falls'?' fall':''}" onclick="chooseOutcome(${r.tid},'${k}')">${k}</button>`; });
+      h+='</div></div>';
+    });
+    h+='</div>';
+  }
+  body.innerHTML=h;
+}
+
+/* ===================== FAVOUR LEADERBOARD ===================== */
+function boardRows(){
+  return tributes.filter(t=>t.alive)
+    .slice().sort((a,b)=> b.sponsors-a.sponsors || a.name.localeCompare(b.name))
+    .map(t=>({name:t.name,district:t.district,favour:t.sponsors}));
+}
+function openBoard(){ $('boardOverlay').classList.add('show'); renderBoard(); }
+function closeBoard(){ $('boardOverlay').classList.remove('show'); if(boardShowing){ boardShowing=false; pushFeed(); render(); } }
+function toggleBoardFeed(){
+  boardShowing=!boardShowing;
+  if(boardShowing){ decisionShowing=false; currentDecision=null; finalShowing=false; confShowing=false; }
+  pushFeed(); renderBoard();
+}
+function renderBoard(){
+  const body=$('boardBody'); if(!body)return;
+  const rows=boardRows();
+  let h=`<div class="dec-actions"><button class="btn cyan" onclick="toggleBoardFeed()">${boardShowing?'Hide from the feed':'Show on the feed'}</button></div>`;
+  if(rows.length===0){ body.innerHTML=h+'<div class="dec-hint">No tributes left to rank.</div>'; return; }
+  const max=Math.max(1,...rows.map(r=>r.favour));
+  h+='<div class="board-list">';
+  rows.forEach((r,i)=>{
+    const pct=Math.max(0,Math.round((r.favour/max)*100));
+    const lead=i===0&&r.favour>0;
+    h+=`<div class="board-row${lead?' lead':''}"><span class="b-rank">${i+1}</span><span class="b-name">${r.name}${r.district?` <span class="b-dist">D${r.district}</span>`:''}${lead?' \u265B':''}</span><span class="b-bar"><span class="b-fill" style="width:${pct}%"></span></span><span class="b-fav">\u2726${r.favour}</span></div>`;
+  });
+  h+='</div>';
+  body.innerHTML=h;
+}
+
+/* ===================== RENDER (control) ===================== */
+function render(){
+  const pt=$('phaseTag');
+  if(phase==='interviews'){pt.textContent='Interviews';pt.className='phase-tag night';}
+  else if(phase==='day'){pt.textContent='Day '+day;pt.className='phase-tag day';}
+  else if(phase==='night'){pt.textContent='Nightfall '+day;pt.className='phase-tag night';}
+  else if(phase==='end'){pt.textContent='The End';pt.className='phase-tag';}
+
+  $('sAlive').textContent=tributes.filter(t=>t.alive).length;
+  $('sFallen').textContent=tributes.filter(t=>t.dead).length;
+  $('sDay').textContent=day;
+  $('sSpon').textContent=sponsorsSent;
+
+  const ins=$('instruct'), sub=$('subinstruct'), aliveN=tributes.filter(t=>t.alive).length;
+  if(phase==='interviews'){
+    ins.textContent='Caesar Flickerman\u2019s stage.';sub.textContent='Before the arena, win the crowd. Pose the interview to your tributes; their answers set the sponsor favour that can save them later.';
+  }else if(phase==='day'){
+    if(day===1 && !bloodbathDone){ins.textContent='The Cornucopia. The gong sounds.';sub.textContent='Mark the tributes who fall in the bloodbath, then fire the cannons. Tap each one, then confirm.';}
+    else if(aliveN<=3){ins.textContent='The final showdown.';sub.textContent='Only a few remain. Every choice now is climactic. Mark who falls, or twist the arena one last time.';}
+    else if(lastHazard){ins.textContent='The arena turns.';sub.textContent=`${lastHazard.name} is loose. Mark who it claims, or let the survivors run for cover.`;}
+    else if(feastActive){ins.textContent='The feast.';sub.textContent='Tributes are drawn to the Cornucopia. Mark who falls in the scramble, or who slips away with what they need.';}
+    else{ins.textContent='Day '+day+' in the arena.';sub.textContent='Open survival. The tributes hide, hunt and scavenge. Mark who falls, or force the action with a hazard, a feast or a sponsor gift.';}
+  }else if(phase==='night'){
+    ins.textContent='Nightfall.';sub.textContent='The anthem plays and the sky shows the day\u2019s fallen. When you are ready, a new day dawns.';
+  }else{ins.textContent='';sub.textContent='';}
+
+  // banner
+  const ban=$('banner'); const parts=[];
+  if(phase==='day' && lastHazard) parts.push(`<b style="color:var(--gold)">Mutt loose:</b> ${lastHazard.name}. Deaths read as ${lastHazard.name.toLowerCase()} until a new day.`);
+  if(phase==='day' && feastActive) parts.push(`<b style="color:var(--gold)">Feast called.</b> Tributes are drawn to the Cornucopia.`);
+  if(parts.length){ ban.className='banner hz'; ban.innerHTML=parts.join('<br>'); ban.classList.remove('hide'); }
+  else ban.classList.add('hide');
+
+  // tiles
+  const tiles=$('tiles'); tiles.innerHTML='';
+  if(phase!=='end'){
+    tributes.forEach(t=>{
+      const el=document.createElement('div');
+      let cls='tile';
+      const selectable=(phase==='day'&&t.alive);
+      if(selectable)cls+=' selectable';
+      if(t.dead)cls+=' dead';
+      if(selected.includes(t.id))cls+=' sel';
+      if(t.alive&&t.peril==='danger')cls+=' peril-danger';
+      if(t.alive&&t.id===marked)cls+=' marked';
+      el.className=cls;
+      const dist=t.district?`<div class="dist">District ${t.district}</div>`:'';
+      const skull=t.dead?'<span class="skull">&#9760;</span>':'';
+      const fav=(t.alive&&t.sponsors)?`<span class="fav">\u2726${t.sponsors}</span>`:'';
+      const bst=(t.alive&&t.boost)?`<span class="bst">+${t.boost}</span>`:'';
+      const spon=(t.dead&&(t.sponsorTokens||0)>0)?`<span class="spon-ready" title="District sponsor available"></span>`:'';
+      const mrk=(t.alive&&t.id===marked)?`<span class="mark-dot" title="Marked by the mob"></span>`:'';
+      el.innerHTML=`${skull}${fav}${bst}${spon}${mrk}<div class="nm">${t.name}</div>${dist}`;
+      if(selectable)el.onclick=()=>selectTile(t.id);
+      tiles.appendChild(el);
+    });
+  }
+
+  // actions
+  const a=$('actions'); a.innerHTML='';
+  const add=(label,cls,fn,dis)=>{const b=document.createElement('button');b.className='btn '+cls;b.textContent=label;b.onclick=fn;if(dis)b.disabled=true;a.appendChild(b);};
+  const lab=txt=>{const d=document.createElement('div');d.className='act-label';d.textContent=txt;a.appendChild(d);};
+  if(phase==='interviews'){
+    add('Pose the interview','gold',openDecisions);
+    add('Favour leaderboard','cyan'+(boardShowing?' pulse':''),openBoard);
+    add('Tension check'+(tensionPending?' \u2022':''),'gold'+(tensionPending?' pulse':''),openTension);
+    add('Write this moment'+(writeTask?' \u2022':''),'cyan',openWrite);
+    add('To the arena \u25B8','primary',beginArena);
+  }else if(phase==='day'){
+    add('Cannon fire \u25B8'+(selected.length>1?' ('+selected.length+')':''),'primary',confirmFallen,selected.length===0);
+    lab('Conflicts');
+    add('Confrontation','gold',openConf,aliveN<2);
+    add('Group clash','gold',openClash,aliveN<2);
+    add('Final showdown','gold',openFinal,aliveN<2);
+    lab('Gamemaker events');
+    add('Pose a decision','gold',openDecisions);
+    add('Release a muttation','gold',openHaz);
+    add('Call the feast','gold',callFeast);
+    add('Mark for the mob'+(marked!=null?' \u2022':''),'gold',openMark,aliveN<2);
+    add('Tension check'+(tensionPending?' \u2022':''),'gold'+(tensionPending?' pulse':''),openTension);
+    lab('Sponsors & audience');
+    add('Send a sponsor gift','cyan',openSpon,aliveN===0);
+    add('District sponsors','cyan',openFallen,tributes.filter(t=>t.dead).length===0);
+    add('Favour leaderboard','cyan'+(boardShowing?' pulse':''),openBoard);
+    lab('Teaching & tools');
+    add('Write this moment'+(writeTask?' \u2022':''),'cyan',openWrite);
+    add('Improvise a roll','gold',openDice);
+    add('Nightfall \u25B8','ghost',nightfall);
+  }else if(phase==='night'){
+    add('A new day dawns \u25B8','primary',newDawn);
+    lab('Teaching & tools');
+    add('Write this moment'+(writeTask?' \u2022':''),'cyan',openWrite);
+    add('Favour leaderboard','cyan'+(boardShowing?' pulse':''),openBoard);
+    add('Tension check'+(tensionPending?' \u2022':''),'gold'+(tensionPending?' pulse':''),openTension);
+  }else if(phase==='end'){ add(arcShown?'Hide the arc \u25C2':'Show the tension arc \u25B8','cyan'+(arcShown?' pulse':''),toggleArc); }
+  renderLog();
+  pushFeed();
+  if($('boardOverlay')&&$('boardOverlay').classList.contains('show'))renderBoard();
+}
+
+/* ===================== FEED (projected) ===================== */
+function feedSnapshot(){
+  const alive=tributes.filter(t=>t.alive);
+  return {
+    type:'arena-state', phase, day, arena:arenaName, write: writeTask,
+    remaining:alive.length, total:tributes.length,
+    living:alive.map(t=>({name:t.name,district:t.district,sponsors:t.sponsors,wounded:(t.peril==='danger')})),
+    fallenToday:tributes.filter(t=>t.dayDied===day).map(t=>({name:t.name,district:t.district})),
+    beat:lastBeat, beatIsDeath, deathCount:lastDeathCount,
+    hazard:(phase==='day'&&lastHazard)?lastHazard.name:null,
+    decision: (decisionShowing&&currentDecision)?currentDecision:null,
+    showdown: (confShowing&&confA!=null&&confB!=null)?{
+      a:tributes[confA].name, b:tributes[confB].name,
+      winner: confResult&&confResult.applied?tributes[confResult.winId].name:null,
+      fate: confResult&&confResult.applied?confResult.applied:null,
+      text: confResult&&confResult.applied?(confResult.applied==='falls'?`${tributes[confResult.winId].name} stands. ${tributes[confResult.loseId].name} falls.`:confResult.applied==='wounded'?`${tributes[confResult.winId].name} wins. ${tributes[confResult.loseId].name} is wounded.`:`Both break apart and survive.`):null
+    }:null,
+    board: boardShowing ? {rows:boardRows().slice(0,12), more:Math.max(0,boardRows().length-12)} : null,
+    final: finalShowing ? {round:finalRound, names:finalContenders.map(id=>tributes[id].name), winner: finalWinner!=null?tributes[finalWinner].name:null} : null,
+    tensionOpen:tensionShowing, tensionChosen:lastTensionChosen,
+    end: phase==='end' ? {victor:victorName, showArc:arcShown, fallen:tributes.filter(t=>t.dead).map(t=>({name:t.name,district:t.district,day:t.dayDied}))} : null
+  };
+}
+function pushFeed(){ if(feedWin && !feedWin.closed){ try{ feedWin.postMessage(feedSnapshot(),'*'); }catch(e){} } }
+function flashFeed(f){ if(feedWin && !feedWin.closed){ try{ feedWin.postMessage({type:'feed-flash', flash:f},'*'); }catch(e){} } }
+function mathStr(roll,mod){ return `${roll} ${mod>=0?'+':'\u2212'} ${Math.abs(mod)}`; }
+function outWord(kind){ return kind==='falls'?'Falls':kind==='succumbs'?'Succumbs':kind==='wounded'?'Wounded':'Survives'; }
+function outAccent(kind){ return (kind==='falls'||kind==='succumbs')?'ember':kind==='wounded'?'gold':'cyan'; }
+function openFeed(){
+  const url=location.href.split('#')[0]+'#feed';
+  feedWin=window.open(url,'capitolFeed','width=1280,height=800');
+  if(!feedWin){alert('Your browser blocked the new window. Allow pop-ups for this page, then tap Open Capitol feed again.');return;}
+  const b=$('feedBtn'); b.classList.add('live'); b.textContent='Capitol feed is live';
+}
+window.addEventListener('message',e=>{ if(e.data && e.data.type==='feed-ready') pushFeed(); });
+
+/* ===================== FEED-SIDE RENDER ===================== */
+let _prevBeat=null, _endShown=false;
+function buildFanfare(hasVictor){
+  const fe=$('feedEnd'); fe.classList.remove('play'); void fe.offsetWidth; fe.classList.add('play');
+  const dr=$('bloodDrips'); if(dr){ dr.innerHTML='';
+    const n=18;
+    for(let i=0;i<n;i++){
+      const s=document.createElement('span'); s.className='drip';
+      s.style.left=(Math.random()*100)+'%';
+      s.style.width=(6+Math.random()*22)+'px';
+      s.style.animationDelay=(1.25+Math.random()*1.7)+'s';
+      s.style.animationDuration=(1.7+Math.random()*1.5)+'s';
+      dr.appendChild(s);
+    }
+  }
+  if(_sfxOn) setTimeout(()=>{ if(_sfxOn) playWhistle(); }, 900);
+}
+function feedShow(id){['feedDay','feedNight','feedDecision','feedBoard','feedShowdown','feedFinal','feedTens','feedEnd','feedWait','feedWrite','feedArcView'].forEach(s=>{const el=document.getElementById(s);if(el)el.classList.toggle('feed-hide',s!==id);});}
+const ARENA_THEME={'Dense Forest':'arena-forest','Frozen Wastes':'arena-frozen','Desert Ruin':'arena-desert','Flooded City':'arena-flooded','Toxic Jungle':'arena-toxic'};
+function buildArcSVG(counts){
+  const W=900,H=240,padL=44,padR=22,padT=26,padB=36, n=counts.length, maxV=Math.max(1,...counts);
+  const X=i=> padL + (n<=1?(W-padL-padR)/2:(i*(W-padL-padR)/(n-1)));
+  const Y=v=> padT + (H-padT-padB)*(1 - v/maxV);
+  let line='', peak=0; counts.forEach((v,i)=>{ if(v>counts[peak])peak=i; });
+  counts.forEach((v,i)=>{ line+=(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)+' '; });
+  const area='M'+X(0).toFixed(1)+' '+(H-padB)+' '+counts.map((v,i)=>'L'+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ')+' L'+X(n-1).toFixed(1)+' '+(H-padB)+' Z';
+  let dots=''; counts.forEach((v,i)=>{ dots+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${i===peak?6:4}" fill="${i===peak?'var(--ember)':'var(--gold)'}"/>`; });
+  const lab=`<text x="${X(0).toFixed(1)}" y="${H-12}" fill="#a89c7c" font-size="13" text-anchor="middle">Day 1</text>`+(n>1?`<text x="${X(n-1).toFixed(1)}" y="${H-12}" fill="#a89c7c" font-size="13" text-anchor="middle">Day ${n}</text>`:'')+`<text x="${X(peak).toFixed(1)}" y="${(Y(counts[peak])-12).toFixed(1)}" fill="var(--ember)" font-size="12" text-anchor="middle">peak</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto"><line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#5a5240" stroke-width="1"/><path d="${area}" fill="rgba(184,134,11,0.18)"/><path d="${line}" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${dots}${lab}<text x="${padL}" y="${padT-8}" fill="#a89c7c" font-size="12">cannons</text></svg>`;
+}
+function renderFeed(d){
+  const cls=ARENA_THEME[d.arena]||'';
+  document.body.className='feed-mode'+(cls?' '+cls:'');
+  if(!d.end) _endShown=false;
+  if(d.write){
+    $('feedWriteTask').textContent=d.write.t;
+    const tip=$('feedWriteTip'); if(d.write.tip){tip.textContent=d.write.tip;tip.classList.remove('feed-hide');}else tip.classList.add('feed-hide');
+    feedShow('feedWrite'); return;
+  }
+  if(d.end){
+    if(d.end.victor){
+      $('feedEndEyebrow').textContent='The victor of the Games';
+      $('feedVictor').textContent=d.end.victor;
+      $('feedVictor').style.color='var(--gold)';
+      $('feedEndSub').textContent='The last tribute standing.';
+    }else{
+      $('feedEndEyebrow').textContent='These Games are over';
+      $('feedVictor').textContent='No victor';
+      $('feedVictor').style.color='var(--ember)';
+      $('feedEndSub').textContent='The arena claimed them all.';
+    }
+    const fallen=d.end.fallen||[], maxDay=Math.max(1, d.day||1, ...fallen.map(f=>f.day||1));
+    const counts=[]; for(let dd=1; dd<=maxDay; dd++) counts.push(fallen.filter(f=>f.day===dd).length);
+    const arcEl=$('feedArc');
+    if(arcEl){ if(fallen.length){ arcEl.innerHTML='<div class="arc-cap">The shape of your Games \u2014 cannons each day. Trace the bloodbath spike, the quiet middle, and the final surge.</div>'+buildArcSVG(counts); arcEl.classList.remove('feed-hide'); } else arcEl.classList.add('feed-hide'); }
+    if(d.end.showArc){ feedShow('feedArcView'); return; }
+    if(!_endShown){ buildFanfare(d.end.victor); _endShown=true; }
+    feedShow('feedEnd'); return;
+  }
+  if(d.tensionOpen){
+    const c=$('feedTens');
+    c.classList.toggle('chosen',!!d.tensionChosen);
+    c.querySelectorAll('.feed-word').forEach(w=>w.classList.toggle('pick',d.tensionChosen&&w.dataset.w===d.tensionChosen));
+    feedShow('feedTens'); return;
+  }
+  if(d.showdown){
+    $('vsA').textContent=d.showdown.a; $('vsB').textContent=d.showdown.b;
+    const w=d.showdown.winner, fell=d.showdown.fate==='falls';
+    $('vsA').className='vs-name'+(w?(w===d.showdown.a?' win':' lose'+(fell?' fell':'')):'');
+    $('vsB').className='vs-name'+(w?(w===d.showdown.b?' win':' lose'+(fell?' fell':'')):'');
+    const r=$('vsResult');
+    if(d.showdown.text){r.classList.remove('feed-hide');r.textContent=d.showdown.text;}else r.classList.add('feed-hide');
+    feedShow('feedShowdown'); return;
+  }
+  if(d.final){
+    $('feedFinalLabel').textContent = d.final.round>1 ? 'Death Match' : 'The Final Showdown';
+    const g=$('feedFinalNames'); g.innerHTML='';
+    d.final.names.forEach(nm=>{const e=document.createElement('div');e.className='feed-card'+(d.final.winner===nm?' wincard':'');e.innerHTML=`<div>${nm}</div>`;g.appendChild(e);});
+    feedShow('feedFinal'); return;
+  }
+  if(d.board){
+    const list=$('feedBoardList'); list.innerHTML='';
+    const max=Math.max(1,...d.board.rows.map(r=>r.favour));
+    d.board.rows.forEach((r,i)=>{
+      const pct=Math.max(0,Math.round((r.favour/max)*100));
+      const lead=i===0&&r.favour>0;
+      const el=document.createElement('div'); el.className='fb-row'+(lead?' lead':'');
+      el.innerHTML=`<span class="fb-rank">${i+1}</span><span class="fb-name">${r.name}${r.district?` <span class="fb-dist">D${r.district}</span>`:''}${lead?' \u265B':''}</span><span class="fb-bar"><span class="fb-fill" style="width:${pct}%"></span></span><span class="fb-fav">\u2726${r.favour}</span>`;
+      list.appendChild(el);
+    });
+    $('feedBoardMore').textContent = d.board.more>0 ? `and ${d.board.more} more tributes in the running` : '';
+    feedShow('feedBoard'); return;
+  }
+  if(d.decision){
+    $('feedDecEyebrow').textContent=d.decision.title||'A choice';
+    $('feedDecPrompt').textContent=d.decision.prompt;
+    const g=$('feedDecOptions'); g.innerHTML='';
+    d.decision.options.forEach(o=>{const el=document.createElement('div');el.className='feed-card';el.innerHTML=`<div>${o}</div>`;g.appendChild(el);});
+    feedShow('feedDecision'); return;
+  }
+  if(d.phase==='night'){
+    $('feedNightSub').textContent = d.fallenToday.length ? 'The anthem plays. The Capitol shows the day\u2019s fallen.' : 'No cannon sounded today. Every tribute survives the night.';
+    const sky=$('feedSky'); sky.innerHTML='';
+    d.fallenToday.forEach((f,i)=>{
+      const el=document.createElement('div'); el.className='sky-face'; el.style.animationDelay=(i*0.25)+'s';
+      el.innerHTML=f.name+(f.district?`<span class="sd">District ${f.district}</span>`:'');
+      sky.appendChild(el);
+    });
+    feedShow('feedNight'); return;
+  }
+  if(d.phase==='day'||d.phase==='interviews'){
+    const iv=d.phase==='interviews';
+    $('feedArena').textContent = iv?'Capitol Interviews':'The '+d.arena;
+    $('feedCount').textContent=d.remaining;
+    $('feedDayLabel').textContent = iv?'Winning the crowd':'Day '+d.day;
+    const hz=$('feedHazard');
+    if(d.hazard&&!iv){hz.textContent='Hazard: '+d.hazard;hz.classList.remove('feed-hide');}else hz.classList.add('feed-hide');
+    const bt=$('feedBeat');
+    if(d.beat){bt.innerHTML=d.beat;bt.classList.remove('feed-hide');}else bt.classList.add('feed-hide');
+    const g=$('feedGrid'); g.innerHTML='';
+    d.living.forEach(t=>{
+      const el=document.createElement('div');el.className='feed-card'+(t.wounded?' hurt':'');
+      const meta=[t.district?`District ${t.district}`:'', t.sponsors?`\u2726${t.sponsors}`:''].filter(Boolean).join('  \u00b7  ');
+      el.innerHTML=`<div>${t.name}</div>${meta?`<div class="d">${meta}</div>`:''}`;g.appendChild(el);
+    });
+    feedShow('feedDay');
+    if(!iv && d.beatIsDeath && d.beat!==_prevBeat){
+      const fd=$('feedDay'); fd.classList.remove('cannon'); void fd.offsetWidth; fd.classList.add('cannon');
+      fireCannons(d.deathCount||1);
+    }
+    _prevBeat=d.beat;
+    return;
+  }
+  feedShow('feedWait');
+}
+/* ===================== SOUND (feed only, synthesised) ===================== */
+let _ac=null, _sfxOn=false;
+function _actx(){ if(!_ac){ try{ _ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ _ac=null; } } return _ac; }
+function _cannonIR(ac,sec,decay){ const rate=ac.sampleRate, len=Math.max(1,Math.floor(rate*sec)); const b=ac.createBuffer(2,len,rate); for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); for(let i=0;i<len;i++){ d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay); } } return b; }
+function playCannon(gain){
+  const ac=_actx(); if(!ac)return;
+  if(ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+  const t=ac.currentTime, vol=(gain==null?0.95:gain);
+  const out=ac.createGain(); out.gain.value=vol; out.connect(ac.destination);
+  // grand reverb tail
+  const conv=ac.createConvolver(); conv.buffer=_cannonIR(ac,2.8,2.4);
+  const wet=ac.createGain(); wet.gain.value=0.85; conv.connect(wet); wet.connect(out);
+  // rolling echo across the arena
+  const delay=ac.createDelay(1.0); delay.delayTime.value=0.30;
+  const eLP=ac.createBiquadFilter(); eLP.type='lowpass'; eLP.frequency.value=520;
+  const fb=ac.createGain(); fb.gain.value=0.40; delay.connect(eLP); eLP.connect(fb); fb.connect(delay);
+  const eOut=ac.createGain(); eOut.gain.value=0.5; delay.connect(eOut); eOut.connect(out);
+  // soft clip for body, then dry bus feeding the room and both sends
+  const shaper=ac.createWaveShaper(); const cur=new Float32Array(257);
+  for(let i=0;i<257;i++){ const x=i/128-1; cur[i]=Math.tanh(x*1.6); } shaper.curve=cur;
+  const dry=ac.createGain(); dry.gain.value=1; shaper.connect(dry); dry.connect(out);
+  const sendR=ac.createGain(); sendR.gain.value=0.7; dry.connect(sendR); sendR.connect(conv);
+  const sendE=ac.createGain(); sendE.gain.value=0.5; dry.connect(sendE); sendE.connect(delay);
+  // 1) deep sub thump, falling slowly away
+  const o=ac.createOscillator(); o.type='sine'; const og=ac.createGain();
+  o.frequency.setValueAtTime(130,t); o.frequency.exponentialRampToValueAtTime(28,t+0.32);
+  og.gain.setValueAtTime(0.0001,t); og.gain.exponentialRampToValueAtTime(1,t+0.012); og.gain.exponentialRampToValueAtTime(0.0001,t+1.25);
+  o.connect(og); og.connect(shaper); o.start(t); o.stop(t+1.35);
+  // 2) long body boom, filtered noise sweeping down
+  const dur=1.6, n=Math.floor(ac.sampleRate*dur), buf=ac.createBuffer(1,n,ac.sampleRate), dat=buf.getChannelData(0);
+  for(let i=0;i<n;i++) dat[i]=Math.random()*2-1;
+  const noise=ac.createBufferSource(); noise.buffer=buf;
+  const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.setValueAtTime(620,t); lp.frequency.exponentialRampToValueAtTime(55,t+0.8); lp.Q.value=0.7;
+  const ng=ac.createGain(); ng.gain.setValueAtTime(0.0001,t); ng.gain.exponentialRampToValueAtTime(0.85,t+0.012); ng.gain.exponentialRampToValueAtTime(0.0001,t+1.45);
+  noise.connect(lp); lp.connect(ng); ng.connect(shaper); noise.start(t); noise.stop(t+dur);
+  // 3) low thump-front for punch, no snare snap
+  const fl=0.09, fn=Math.floor(ac.sampleRate*fl), fbuf=ac.createBuffer(1,fn,ac.sampleRate), fd=fbuf.getChannelData(0);
+  for(let i=0;i<fn;i++) fd[i]=(Math.random()*2-1)*(1-i/fn);
+  const front=ac.createBufferSource(); front.buffer=fbuf;
+  const flp=ac.createBiquadFilter(); flp.type='lowpass'; flp.frequency.value=240;
+  const fg=ac.createGain(); fg.gain.setValueAtTime(0.6,t); fg.gain.exponentialRampToValueAtTime(0.0001,t+0.14);
+  front.connect(flp); flp.connect(fg); fg.connect(shaper); front.start(t); front.stop(t+fl);
+}
+function fireCannons(count){ if(!_sfxOn)return; const k=Math.max(1,count||1); for(let i=0;i<k;i++) setTimeout(()=>playCannon(), i*800); }
+function playWhistle(){
+  const ac=_actx(); if(!ac||!_sfxOn)return;
+  if(ac.state==='suspended'){ try{ ac.resume(); }catch(e){} }
+  const t0=ac.currentTime+0.04;
+  const out=ac.createGain(); out.gain.value=0.4; out.connect(ac.destination);
+  const conv=ac.createConvolver(); conv.buffer=_cannonIR(ac,1.6,3.0); const wet=ac.createGain(); wet.gain.value=0.16; conv.connect(wet); wet.connect(ac.destination);
+
+  // an original, plaintive minor-key tune, whistled as ONE voice: scooped in, slurring note to note
+  const seq=[[659.25,0.00],[880.00,0.50],[783.99,1.18],[659.25,1.66],[523.25,2.18],[440.00,2.74]];
+  const lastF=seq[seq.length-1][0], DUR=3.9, END=t0+DUR;
+
+  // pitch automation, applied to both the tone and the breath filter so the air tracks the note
+  function schedF(param){
+    param.setValueAtTime(seq[0][0]*0.92, t0);
+    param.exponentialRampToValueAtTime(seq[0][0], t0+0.09);     // lips scoop up into the first note
+    for(let i=1;i<seq.length;i++){ const st=t0+seq[i][1];
+      param.setValueAtTime(seq[i-1][0], st-0.06);               // hold the previous note
+      param.exponentialRampToValueAtTime(seq[i][0], st+0.03);   // then slur into the next (portamento)
+    }
+    param.setValueAtTime(lastF, END-0.45);
+    param.exponentialRampToValueAtTime(lastF*0.95, END);        // a sighing droop to finish
+  }
+
+  // the whistle tone: a near-pure sine
+  const o=ac.createOscillator(); o.type='sine'; schedF(o.frequency);
+
+  // gentle vibrato, deepening a touch, shared by tone and breath
+  const vib=ac.createOscillator(); vib.type='sine'; vib.frequency.setValueAtTime(4.6,t0); vib.frequency.linearRampToValueAtTime(5.6,END);
+  const vg=ac.createGain(); vg.gain.setValueAtTime(1.2,t0); vg.gain.linearRampToValueAtTime(4.5,END);
+  vib.connect(vg); vg.connect(o.frequency); vib.start(t0); vib.stop(END+0.1);
+
+  // amplitude: swell in, articulate each note with a soft breath pulse, never fully break (legato), fade out
+  const amp=ac.createGain(); amp.gain.setValueAtTime(0.0001,t0); amp.gain.exponentialRampToValueAtTime(1.0,t0+0.10);
+  for(let i=1;i<seq.length;i++){ const st=t0+seq[i][1];
+    amp.gain.setValueAtTime(0.62, st-0.02);
+    amp.gain.linearRampToValueAtTime(1.0, st+0.07);
+  }
+  amp.gain.setValueAtTime(1.0, END-0.5); amp.gain.exponentialRampToValueAtTime(0.0001, END);
+  o.connect(amp); amp.connect(out); amp.connect(conv); o.start(t0); o.stop(END+0.1);
+
+  // breath: white noise through a bandpass that tracks the pitch, low and airy -- the human-whistle tell
+  const dur=DUR+0.1, n=Math.floor(ac.sampleRate*dur), nb=ac.createBuffer(1,n,ac.sampleRate), nd=nb.getChannelData(0);
+  for(let i=0;i<n;i++) nd[i]=Math.random()*2-1;
+  const ns=ac.createBufferSource(); ns.buffer=nb;
+  const bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=9; schedF(bp.frequency); vg.connect(bp.frequency);
+  const breath=ac.createGain(); breath.gain.setValueAtTime(0.0001,t0); breath.gain.exponentialRampToValueAtTime(0.10,t0+0.12); breath.gain.setValueAtTime(0.10,END-0.5); breath.gain.exponentialRampToValueAtTime(0.0001,END);
+  ns.connect(bp); bp.connect(breath); breath.connect(out); ns.start(t0); ns.stop(END+0.1);
+}
+function setSndBtn(){ const b=document.getElementById('sndBtn'); if(!b)return; b.textContent=_sfxOn?'\ud83d\udd0a sound on':'\ud83d\udd07 tap for sound'; b.classList.toggle('on',_sfxOn); }
+function toggleSound(){
+  if(!_sfxOn){ const ac=_actx(); if(ac && ac.state==='suspended'){ try{ ac.resume(); }catch(e){} } _sfxOn=true; setSndBtn(); playCannon(0.3); }
+  else { _sfxOn=false; setSndBtn(); }
+}
+function initFeed(){
+  document.body.classList.add('feed-mode');
+  const sb=document.createElement('button'); sb.id='sndBtn'; sb.className='snd-btn'; sb.onclick=toggleSound; document.body.appendChild(sb); setSndBtn();
+  window.addEventListener('message',e=>{ const d=e.data; if(!d)return; if(d.type==='arena-state') renderFeed(d); else if(d.type==='feed-flash') showFlash(d.flash); });
+  try{ if(window.opener) window.opener.postMessage({type:'feed-ready'},'*'); }catch(e){}
+}
+const PARA_SVG='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 27 A27 27 0 0 1 59 27"/><path d="M5 27 L32 47 L59 27"/><path d="M20 27 L32 47 M44 27 L32 47 M32 27 L32 47"/><rect x="27" y="48" width="10" height="9" rx="2" fill="currentColor" stroke="none"/></svg>';
+const MUTT_SVG='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6 C18 16 18 22 14 30"/><path d="M26 4 C30 15 30 22 26 31"/><path d="M38 4 C34 15 34 22 38 31"/><path d="M50 6 C46 16 46 22 50 30"/><path d="M10 34 C10 50 22 60 32 60 C42 60 54 50 54 34"/></svg>';
+const DICE_SVG='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><polygon points="32,4 56,18 56,46 32,60 8,46 8,18"/><polygon points="32,4 56,18 32,30 8,18"/><line x1="32" y1="30" x2="32" y2="60"/><line x1="8" y1="18" x2="32" y2="30"/><line x1="56" y1="18" x2="32" y2="30"/></svg>';
+let _flashT1=null,_flashT2=null;
+function showFlash(f){
+  if(!f)return; const wrap=document.getElementById('feedFlash'); if(!wrap)return;
+  const acc = f.accent==='gold'?'var(--gold)':f.accent==='ember'?'var(--ember)':'var(--cyan)';
+  const icon=document.getElementById('flashIcon'), title=document.getElementById('flashTitle'), lines=document.getElementById('flashLines');
+  icon.style.color=acc; icon.innerHTML = f.kind==='gift'?PARA_SVG:f.kind==='mutt'?MUTT_SVG:DICE_SVG;
+  title.textContent=f.title||''; title.style.color=acc;
+  const arr=f.lines||[];
+  lines.innerHTML=arr.map((l,i)=>`<div class="flash-line${i===arr.length-1&&arr.length>1?' out-line':''}">${l}</div>`).join('');
+  wrap.classList.remove('out','show'); void wrap.offsetWidth; wrap.classList.add('show');
+  const hold = f.kind==='gift'?6000:8500;
+  clearTimeout(_flashT1); clearTimeout(_flashT2);
+  _flashT1=setTimeout(()=>wrap.classList.add('out'), hold);
+  _flashT2=setTimeout(()=>wrap.classList.remove('show','out'), hold+560);
+}
+
+if(location.hash==='#feed'){ initFeed(); }
+else { renderLog(); }
+</script>
+</body>
+</html>
