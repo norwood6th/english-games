@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marooned role cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Oswald:wght@400;500;600;700&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{ --ink:#0d3147; --teal:#1f8f86; --gold:#b8862a; --veng:#c0432c; --edge:rgba(13,49,71,.40); }
+  *{ box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  html,body{ margin:0; }
+  body{ font-family:'Spectral',Georgia,serif; color:var(--ink); background:#9fb0a2; padding:14px; }
+  .note{ max-width:200mm; margin:0 auto 14px; background:#0d3147; color:#e9cf86; font-family:'Oswald',sans-serif; font-size:13px; letter-spacing:.04em; padding:11px 16px; border-radius:8px; }
+  .note b{ color:#fff; }
+  .sheet{ width:210mm; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:5mm; }
+  .card{ position:relative; height:62mm; padding:5mm 5.5mm; overflow:hidden;
+    background:
+      radial-gradient(120% 140% at 0% 0%, #f6edd6 0%, #efe3c6 55%, #e7d8b6 100%);
+    border:1.1px dashed var(--edge); border-radius:2.4mm; break-inside:avoid;
+    display:flex; flex-direction:column; box-shadow:inset 0 0 0 1px rgba(255,255,255,.35); }
+  .card::before{ content:""; position:absolute; left:0; right:0; top:0; height:2.4mm; background:linear-gradient(90deg,var(--gold),#d9b25a); opacity:.9; }
+  .top{ display:flex; justify-content:space-between; align-items:baseline; margin-top:1mm; }
+  .brand{ font-family:'Oswald',sans-serif; font-weight:600; font-size:8px; letter-spacing:.32em; color:var(--gold); }
+  .idx{ font-family:'Oswald',sans-serif; font-size:8px; letter-spacing:.12em; color:rgba(13,49,71,.5); }
+  .name{ font-family:'Cinzel',serif; font-weight:700; font-size:18px; line-height:1.04; margin:0.5mm 0 0; color:var(--ink); }
+  .survivor{ font-style:italic; font-size:9px; color:rgba(13,49,71,.6); margin-top:1mm; display:flex; align-items:baseline; gap:5px; }
+  .survivor .line{ flex:1; border-bottom:1px dotted rgba(13,49,71,.45); height:9px; }
+  .rule{ height:1px; background:linear-gradient(90deg,transparent,rgba(13,49,71,.5),transparent); margin:2mm 0; }
+  .rule.faint{ background:linear-gradient(90deg,transparent,rgba(13,49,71,.25),transparent); margin:1.6mm 0; }
+  .trait{ display:flex; gap:6px; align-items:baseline; margin:0.6mm 0; }
+  .lab{ font-family:'Oswald',sans-serif; font-weight:600; font-size:8px; letter-spacing:.12em; text-transform:uppercase; flex:0 0 16mm; }
+  .lab.str{ color:var(--teal); }
+  .lab.weak{ color:var(--veng); }
+  .txt{ font-size:10.5px; line-height:1.22; flex:1; }
+  .turns{ margin-top:auto; display:flex; flex-direction:column; gap:1mm; }
+  .turn{ display:flex; align-items:baseline; gap:6px; }
+  .tlab{ font-family:'Oswald',sans-serif; font-size:7.5px; letter-spacing:.06em; text-transform:uppercase; flex:0 0 28mm; }
+  .tlab.fall{ color:var(--veng); }
+  .tlab.rise{ color:var(--teal); }
+  .tname{ font-family:'Cinzel',serif; font-weight:600; font-size:11px; }
+  @media print{ body{ background:#fff; padding:0; } .note{ display:none; } .sheet{ gap:4mm; } }
+</style></head>
+<body>
+  <div class="note"><b>Marooned role cards.</b> Print on A4, then cut along the dashed lines. One card per survivor. Each student writes their name and keeps their strength, weakness, and what they may become.</div>
+  <div class="sheet">
+    <div class="card">
+      <div class="top"><span class="brand">MAROONED</span><span class="idx">01 / 14</span></div>
+      <div class="name">DofE Kid</div>
+      <div class="survivor">Survivor <span class="line"></span></div>
+      <div class="rule"></div>
+      <div class="trait"><span class="lab str">Strength</span><span class="txt">At home in foul weather, and never led astray.</span></div>
+      <div class="trait"><span class="lab weak">Weakness</span><span class="txt">Gruff, and slow to throw in with the group.</span></div>
+      <div class="rule faint"></div>
+      <div class="turns">
+        <div class="turn"><span class="tlab fall">If you turn savage</span><span class="tname">The Wildling</span></div>
+        <div class="turn"><span class="tlab rise">If you hold the line</span><span class="tname">The Old Hand</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="top"><span class="brand">MAROONED</span><span class="idx">02 / 14</span></div>
+      <div class="name">Head Student</div>
+      <div class="survivor">Survivor <span class="line"></span></div>
+      <div class="rule"></div>
+      <div class="trait"><span class="lab str">Strength</span><span class="txt">Used to being in charge and looked up to.</span></div>
+      <div class="trait"><span class="lab weak">Weakness</span><span class="txt">Never had to graft.</span></div>
+      <div class="rule faint"></div>
+      <div class="turns">
+        <div class="turn"><span class="tlab fall">If you turn savage</span><span class="tname">The Dictator</span></div>
+        <div class="turn"><span class="tlab rise">If you hold the line</span><span class="tname">The True Leader</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="top"><span class="brand">MAROONED</span><span class="idx">03 / 14</span></div>
+      <div class="name">Rugby Captain</div>
+      <div class="survivor">Survivor <span class="line"></span></div>
+      <div class="rule"></div>
+      <div class="trait"><span class="lab str">Strength</span><span class="txt">Steady when the fear comes, and strong in a fight.</span></div>
+      <div class="trait"><span class="lab weak">Weakness</span><span class="txt">Leads the savage as readily, and drags others down.</span></div>
+      <div class="rule faint"></div>
+      <div class="turns">
+        <div class="turn"><span class="tlab fall">If you turn savage</span><span class="tname">The Brute</span></div>
+        <div class="turn"><span class="tlab rise">If you hold the line</span><span class="tname">The Protector</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="top"><span class="brand">MAROONED</span><span class="idx">04 / 14</span></div>
+      <div class="name">Class Clown</div>
+      <div class="survivor">Survivor <span class="line"></span></div>
+      <div class="rule"></div>
+      <div class="trait"><span class="lab str">Strength</span><span class="txt">Past all fear, nothing rattles them.</span></div>
+      <div class="trait"><span class="lab weak">Weakness</span><span class="txt">Wildly unpredictable, clumsy, and goes feral when idle.</span></div>
+      <div class="rule faint"></div>
+      <div class="turns">
+        <div class="turn"><span class="tlab fall">If you turn savage</span><span class="tname">The Anarchist</span></div>
+        <div class="turn"><span class="tlab rise">If you hold the line</span><span class="tname">The Steadied</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="top"><span class="brand">MAROONED</span><span class="idx">05 / 14</span></div>
+      <div class="name">Forager</div>
+      <div class="survivor">Survivor <span class="line"></span></div>
+      <div class="rule"></div>
+      <div class="trait"><span class="lab str">Strength</span><span class="txt">Makes a meal of nothing, with a hidden stash.</span></div>
+      <div class="trait"><span class="lab weak">Weakness</span><span class="txt">Everyone suspects they hold out.</span></div>
+      <div class="rule faint"></div>
+      <div class="turns">
+        <div class="turn"><span class="tlab fall">If you turn savage</span><span class="tname">The Hoarder</span></div>
+        <div class="turn"><span class="tlab rise">If you hold the line</span><span class="tname">The Provider</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="top"><span class="brand">MAROONED</span><span class="idx">06 / 14</span></div>
+      <div class="name">First-Aider</div>
+      <div class="survivor">Survivor <span class="line"></span></div>
+      <div class="rule"></div>
+      <div class="trait"><span class="lab str">Strength</span><span class="txt">The only one who can treat the wounded.</span></div>
+      <div class="trait"><span class="lab weak">Weakness</span><span class="txt">No fighter.</span></div>
+      <div class="rule faint"></div>
+      <div class="turns">
+        <div class="turn"><span class="tlab fall">If you turn savage</span><span class="tname">The Butcher</span></div>
+        <div class="turn"><span class="tlab rise">If you hold the line</span><span class="tname">The Healer</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="top"><span class="brand">MAROONED</span><span class="idx">07 / 14</span></div>
+      <div class="name">Just Joined</div>
+      <div class="survivor">Survivor <span class="line"></span></div>
+      <div class="rule"></div>
+      <div class="trait"><span class="lab str">Strength</span><span class="txt">Quick and adaptable, and shrugs off a knock once a day.</span></div>
+      <div class="trait"><span class="lab weak">Weakness</span><span class="txt">An outsider who folds when afraid.</span></div>
+      <div class="rule faint"></div>
+      <div class="turns">
+        <div class="turn"><span class="tlab fall">If you turn savage</span><span class="tname">The Stray</span></div>
+        <div class="turn"><span class="tlab rise">If you hold the line</span><span class="tname">The Brave One</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="top"><span class="brand">MAROONED</span><span class="idx">08 / 14</span></div>
+      <div class="name">Year Repeater</div>
+      <div class="survivor">Survivor <span class="line"></span></div>
+      <div class="rule"></div>
+      <div class="trait"><span class="lab str">Strength</span><span class="txt">Older, with a bit more strength and standing.</span></div>
+      <div class="trait"><span class="lab weak">Weakness</span><span class="txt">Not quick, and the nightmares hit them hard.</span></div>
+      <div class="rule faint"></div>
+      <div class="turns">
+        <div class="turn"><span class="tlab fall">If you turn savage</span><span class="tname">The Dropout</span></div>
+        <div class="turn"><span class="tlab rise">If you hold the line</span><span class="tname">The Mentor</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="top"><span class="brand">MAROONED</span><span class="idx">09 / 14</span></div>
+      <div class="name">Mechanic’s Child</div>
+      <div class="survivor">Survivor <span class="line"></span></div>
+      <div class="rule"></div>
+      <div class="trait"><span class="lab str">Strength</span><span class="txt">Good with their hands, and hard to wear down.</span></div>
+      <div class="trait"><span class="lab weak">Weakness</span><span class="txt">Slow and heavy.</span></div>
+      <div class="rule faint"></div>
+      <div class="turns">
+        <div class="turn"><span class="tlab fall">If you turn savage</span><span class="tname">The Wrecker</span></div>
+        <div class="turn"><span class="tlab rise">If you hold the line</span><span class="tname">The Engineer</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="top"><span class="brand">MAROONED</span><span class="idx">10 / 14</span></div>
+      <div class="name">Hall Monitor</div>
+      <div class="survivor">Survivor <span class="line"></span></div>
+      <div class="rule"></div>
+      <div class="trait"><span class="lab str">Strength</span><span class="txt">Believes in the old rules, and climbs back to civilised fast.</span></div>
+      <div class="trait"><span class="lab weak">Weakness</span><span class="txt">A hypocrite is despised, and weak in a fight.</span></div>
+      <div class="rule faint"></div>
+      <div class="turns">
+        <div class="turn"><span class="tlab fall">If you turn savage</span><span class="tname">The Corrupted Law</span></div>
+        <div class="turn"><span class="tlab rise">If you hold the line</span><span class="tname">The Lawkeeper</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="top"><span class="brand">MAROONED</span><span class="idx">11 / 14</span></div>
+      <div class="name">Bully</div>
+      <div class="survivor">Survivor <span class="line"></span></div>
+      <div class="rule"></div>
+      <div class="trait"><span class="lab str">Strength</span><span class="txt">Starts hard and strong, and throwing their weight about costs little.</span></div>
+      <div class="trait"><span class="lab weak">Weakness</span><span class="txt">Distrusted, and slow to climb back.</span></div>
+      <div class="rule faint"></div>
+      <div class="turns">
+        <div class="turn"><span class="tlab fall">If you turn savage</span><span class="tname">The Thug</span></div>
+        <div class="turn"><span class="tlab rise">If you hold the line</span><span class="tname">The Tamed</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="top"><span class="brand">MAROONED</span><span class="idx">12 / 14</span></div>
+      <div class="name">Brainbox</div>
+      <div class="survivor">Survivor <span class="line"></span></div>
+      <div class="rule"></div>
+      <div class="trait"><span class="lab str">Strength</span><span class="txt">Plans ahead, and keeps a clear head when the nightmares come.</span></div>
+      <div class="trait"><span class="lab weak">Weakness</span><span class="txt">Hopeless physically and panics in a fight.</span></div>
+      <div class="rule faint"></div>
+      <div class="turns">
+        <div class="turn"><span class="tlab fall">If you turn savage</span><span class="tname">The Schemer</span></div>
+        <div class="turn"><span class="tlab rise">If you hold the line</span><span class="tname">The Mastermind</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="top"><span class="brand">MAROONED</span><span class="idx">13 / 14</span></div>
+      <div class="name">Lead Actor</div>
+      <div class="survivor">Survivor <span class="line"></span></div>
+      <div class="rule"></div>
+      <div class="trait"><span class="lab str">Strength</span><span class="txt">Born persuasive, a voice that swings the conch and the coalition.</span></div>
+      <div class="trait"><span class="lab weak">Weakness</span><span class="txt">It is all make-believe, useless with their hands and at real graft.</span></div>
+      <div class="rule faint"></div>
+      <div class="turns">
+        <div class="turn"><span class="tlab fall">If you turn savage</span><span class="tname">The Manipulator</span></div>
+        <div class="turn"><span class="tlab rise">If you hold the line</span><span class="tname">The Leading Voice</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="top"><span class="brand">MAROONED</span><span class="idx">14 / 14</span></div>
+      <div class="name">Loner</div>
+      <div class="survivor">Survivor <span class="line"></span></div>
+      <div class="rule"></div>
+      <div class="trait"><span class="lab str">Strength</span><span class="txt">Nightmares and the suspicion of others wash off them, and hard to single out.</span></div>
+      <div class="trait"><span class="lab weak">Weakness</span><span class="txt">Almost no sway, and slow to bond.</span></div>
+      <div class="rule faint"></div>
+      <div class="turns">
+        <div class="turn"><span class="tlab fall">If you turn savage</span><span class="tname">The Outcast</span></div>
+        <div class="turn"><span class="tlab rise">If you hold the line</span><span class="tname">The Self-Reliant</span></div>
+      </div>
+    </div>
+  </div>
+</body></html>
