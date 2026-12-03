@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Classroom Games</title>
+<meta name="theme-color" content="#f6f1e7">
+<meta name="apple-mobile-web-app-title" content="Class Games">
+<link rel="manifest" href="games.webmanifest">
+<link rel="apple-touch-icon" href="games-icon-180.png">
+<link rel="icon" type="image/png" href="games-icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f1e7; --panel:#fffdf9; --line:rgba(60,45,30,.14);
+    --txt:#221d17; --fog:#6a6157; --fog-dim:#8d8478;
+    --disp:'Source Serif 4',Georgia,'Times New Roman',serif;
+    --body:'Source Serif 4',Georgia,'Times New Roman',serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{font-family:var(--body);color:var(--txt);min-height:100vh;-webkit-font-smoothing:antialiased;
+    background:radial-gradient(1000px 520px at 50% -12%,#fffdf8,transparent 70%),var(--bg)}
+  .wrap{max-width:1100px;margin:0 auto;padding:56px 24px 48px}
+  header{text-align:center;margin-bottom:40px}
+  h1{font-family:var(--disp);font-weight:600;font-size:clamp(34px,5vw,54px);letter-spacing:.02em;line-height:1.1}
+  header p{color:var(--fog);font-size:18px;margin-top:10px;font-style:italic}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .game{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;
+    background:color-mix(in srgb,var(--accent) 5%,var(--panel));
+    border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:14px;padding:24px 26px 22px;
+    box-shadow:0 1px 2px rgba(60,45,30,.06),0 6px 18px rgba(60,45,30,.06);transition:.18s ease}
+  a.game:hover,a.game:focus-visible,div.game:hover,div.game:focus-within{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 14px 30px rgba(60,45,30,.14);outline:none}
+  .game .tag{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  .game h2{font-family:var(--disp);font-weight:600;font-size:30px;line-height:1.15}
+  .game p{font-size:17px;line-height:1.5;color:#3d362e}
+  .game .go{text-decoration:none;margin-top:auto;padding-top:8px;font-family:var(--disp);font-weight:600;font-size:18px;color:var(--accent)}
+  .sec{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--fog);font-weight:600;margin:0 0 14px}
+  .sec.second{margin-top:40px}
+  .links{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:baseline;margin-top:auto;padding-top:8px}
+  .links .go{margin-top:0;padding-top:0}
+  .trk{font-size:16px;color:var(--txt);text-decoration:none;border-bottom:1.5px solid var(--accent);padding-bottom:1px}
+  .trk:hover{color:var(--accent)}
+  .jacks{--accent:#b3262f} .bod{--accent:#23766a} .village{--accent:#8a6212} .arena{--accent:#c4471b}
+  .macbeth{--accent:#6b2d82} .creation{--accent:#1d6fa5} .edna{--accent:#a8325e} .poverty{--accent:#5d6b1f} .authority{--accent:#c2410c}
+  .how{margin-top:36px;border-top:1px solid var(--line);padding-top:24px;color:var(--fog);font-size:16px;line-height:1.6;max-width:760px}
+  .how b{color:var(--txt);font-weight:600}
+  .how a{color:var(--txt)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>English Classroom Games</h1>
+    <p>Choose a game to open it on this screen.</p>
+  </header>
+
+  <h2 class="sec">Classroom games</h2>
+  <main class="grid">
+    <a class="game jacks" href="Find_the_Jacks.html">
+      <span class="tag">The Graveyard Book &middot; Speaking and debate</span>
+      <h2>Find the Jacks</h2>
+      <p>A hidden-role game. A few students are secretly Jacks of All Trades. Each day the town holds an inquest, with accusations, timed defences, a ghost's summary and a vote.</p>
+      <span class="go">Open the game &#9656;</span>
+    </a>
+    <a class="game bod" href="Hide_Bod.html">
+      <span class="tag">The Graveyard Book &middot; Speaking and debate</span>
+      <h2>Hide Bod</h2>
+      <p>A co-operative game. The class are the graveyard's ghosts and must keep Bod hidden from the man Jack until dawn. Stronger arguments earn better dice rolls.</p>
+      <span class="go">Open the game &#9656;</span>
+    </a>
+    <a class="game village" href="Werewolf.html">
+      <span class="tag">Writing with tension</span>
+      <h2>The Village</h2>
+      <p>A werewolf hides among the villagers. Tension checks pause the game so the class can name the stage of the story, and the log becomes a plot for their writing.</p>
+      <span class="go">Open the game &#9656;</span>
+    </a>
+    <a class="game arena" href="Hunger_Games_Arena.html">
+      <span class="tag">The Hunger Games &middot; Writing with tension</span>
+      <h2>The Arena</h2>
+      <p>The class are tributes and you are the Head Gamemaker. Hazards, sponsor gifts and confrontations shape the story, and the Chronicle becomes the plot for their writing.</p>
+      <span class="go">Open the game &#9656;</span>
+    </a>
+  </main>
+
+  <h2 class="sec second">Revision games</h2>
+  <section class="grid">
+    <div class="game macbeth">
+      <span class="tag">Macbeth &middot; Revision</span>
+      <h2>The Court of Macbeth</h2>
+      <p>Each student is a Scottish thane under Macbeth's rule. They balance Prestige, Gold, Suspicion and Loyalty to survive to the final battle.</p>
+      <div class="links"><a class="go" href="The_Court_of_Macbeth.html">Open the game &#9656;</a><a class="trk" href="The_Court_of_Macbeth_Tracker.pdf" target="_blank" rel="noopener">Student tracker (PDF)</a></div>
+    </div>
+    <div class="game creation">
+      <span class="tag">Frankenstein &middot; Revision</span>
+      <h2>The Creation Game</h2>
+      <p>Each student is Victor Frankenstein. They manage Reputation, Sanity, Knowledge and Relationships, and see whether they can avoid his fate.</p>
+      <div class="links"><a class="go" href="The_Creation_Game.html">Open the game &#9656;</a><a class="trk" href="The_Creation_Game_Tracker.pdf" target="_blank" rel="noopener">Student tracker (PDF)</a></div>
+    </div>
+    <div class="game edna">
+      <span class="tag">An Inspector Calls &middot; Revision</span>
+      <h2>Edna's Evening</h2>
+      <p>Each student is the Birlings' maid on the night of the engagement party. They manage Strain, Awareness and Reputation, and decide what to do with the secrets they learn.</p>
+      <div class="links"><a class="go" href="Ednas_Evening.html">Open the game &#9656;</a><a class="trk" href="Ednas_Evening_Tracker.pdf" target="_blank" rel="noopener">Student tracker (PDF)</a></div>
+    </div>
+    <div class="game poverty">
+      <span class="tag">A Christmas Carol &middot; Revision</span>
+      <h2>The Poverty Game</h2>
+      <p>Each student is a labourer's child in London in 1843. They must make one week's wages last and keep their family out of the workhouse.</p>
+      <div class="links"><a class="go" href="The_Poverty_Game.html">Open the game &#9656;</a><a class="trk" href="The_Poverty_Game_Tracker.pdf" target="_blank" rel="noopener">Student tracker (PDF)</a></div>
+    </div>
+    <div class="game authority">
+      <span class="tag">Power and Conflict poetry &middot; Revision</span>
+      <h2>The Authority Game</h2>
+      <p>Students rule a powerful state in councils of three to five, each with a secret role. They balance Power, Security and Legacy through war and unrest, and score points by linking each round to the anthology poems.</p>
+      <div class="links"><a class="go" href="The_Authority_Game.html">Open the game &#9656;</a><a class="trk" href="The_Authority_Game_Tracker.pdf" target="_blank" rel="noopener">Student tracker (PDF)</a><a class="trk" href="The_Authority_Game_Role_Cards.pdf" target="_blank" rel="noopener">Role cards (PDF)</a></div>
+    </div>
+  </section>
+
+  <section class="how">
+    <p><b>Before the lesson.</b> Open a game on your own laptop, because the teacher screen shows the secret roles and rolls. Paste in your class list, one name per line. The list never leaves your browser.</p>
+    <p style="margin-top:10px"><b>On the projector.</b> Click <b>Open class view</b> and drag the new window onto the projector screen. In The Village the button is called <b>Open student view</b>, and in The Arena it is called <b>Open Capitol feed</b>. If nothing opens, allow pop-ups for this site and click the button again.</p>
+    <p style="margin-top:10px"><b>Revision games.</b> You can run these from your laptop and enter each student's choice, or students can open the link on their own phones and choose <b>Play on my own</b>. Each one has a printable student tracker, so every student records their choices and scores as they play. In The Authority Game, students play in councils, so enter group names instead of a class list and hand out the role cards first.</p>
+  </section>
+</div>
+</body>
+</html>
